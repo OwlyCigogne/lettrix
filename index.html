@@ -26,6 +26,7 @@ main{max-width:1240px;margin:0 auto;padding:16px;display:grid;grid-template-colu
 .wd{height:46px;line-height:46px;text-align:center;font-size:36px;font-weight:800;letter-spacing:2px;white-space:nowrap;overflow:hidden}
 .wd.long{font-size:22px;letter-spacing:1px}
 .wd:empty::before{content:"Glisse sur les lettres";font-size:16px;font-weight:500;letter-spacing:0;color:var(--mute)}
+html[lang=en] .wd:empty::before{content:"Swipe across the letters"}
 .wd.good{color:var(--ok);animation:pop .25s}.wd.bad{color:#ff8f78;animation:shake .3s}
 .say .msg{text-align:center;margin:0 0 8px;height:24px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
@@ -180,6 +181,7 @@ input,select{border:3px solid var(--line);border-radius:14px}
   /* pendant la manche, toute la place va à la grille ; l'en-tête ne revient qu'en cas de souci de connexion */
   body.live header:not(:has(.status.err)){display:none}
   body.live main{padding:8px}
+  #in select{flex:1 1 40%}
   #board>*{max-width:max(280px,calc(100svh - 250px))}
   .cell{font-size:clamp(30px,min(12vw,7svh),64px)}.cell.q{font-size:clamp(24px,min(9vw,5.4svh),50px)}
   .note,.you,.status,.feed,.msg{font-size:15px}.chip{font-size:16px}h2{font-size:23px}
@@ -202,7 +204,8 @@ input,select{border:3px solid var(--line);border-radius:14px}
 <header>
   <h1 aria-label="Lettrix"><span aria-hidden="true">L</span><span aria-hidden="true">e</span><span aria-hidden="true">t</span><span aria-hidden="true">t</span><span aria-hidden="true">r</span><span aria-hidden="true">i</span><span aria-hidden="true">x</span></h1>
   <div class="status" id="st"><i></i><span>Hors salon</span></div>
-  <button id="snd" type="button" class="alt" style="margin-left:auto;background:var(--card)" aria-pressed="true">Son : oui</button>
+  <button id="ui" type="button" class="alt" style="margin-left:auto;background:var(--card);flex:none">EN</button>
+  <button id="snd" type="button" class="alt" style="background:var(--card)" aria-pressed="true">🔊</button>
 </header>
 
 <main>
@@ -275,6 +278,7 @@ input,select{border:3px solid var(--line);border-radius:14px}
           <select id="du" aria-label="Durée"><option value="60">1 min</option><option value="120">2 min</option><option value="180" selected>3 min</option><option value="240">4 min</option></select>
           <select id="mi" aria-label="Lettres minimum"><option value="3" selected>3 lettres min.</option><option value="4">4 lettres min.</option><option value="5">5 lettres min.</option></select>
           <select id="rd" aria-label="Nombre de manches"><option value="0">Manches libres</option><option value="3" selected>3 manches</option><option value="5">5 manches</option><option value="10">10 manches</option></select>
+          <select id="lg" aria-label="Langue des mots"><option value="fr">Mots français</option><option value="en">Mots anglais</option></select>
         </div>
         <p class="note" id="cf" hidden></p>
         <div class="cta">
@@ -299,7 +303,7 @@ input,select{border:3px solid var(--line);border-radius:14px}
 </main>
 
 <div class="rules">
-  <p><b>Règles.</b> Relie des lettres voisines (y compris en diagonale) sans réutiliser un dé. Le minimum de lettres (3, 4 ou 5) se choisit au lancement de la partie ; le mot doit exister dans l'ODS8, le dictionnaire officiel du Scrabble francophone (conjugaisons et pluriels acceptés, accents ignorés). À la fin, les mots trouvés par plusieurs joueurs sont barrés ; touche le mot d'un autre joueur pour le contester : contesté par la moitié des autres joueurs, il ne compte pas. Si la personne qui a créé le salon ferme sa page, le salon s'arrête.</p>
+  <p><b>Règles.</b> Relie des lettres voisines (y compris en diagonale) sans réutiliser un dé. Le minimum de lettres (3, 4 ou 5) se choisit au lancement de la partie ; le mot doit exister dans le dictionnaire du Scrabble (ODS8 en français, Collins en anglais), conjugaisons et pluriels compris. En français, tape sans t'occuper des accents : le jeu les ajoute. À la fin, les mots trouvés par plusieurs joueurs sont barrés ; touche le mot d'un autre joueur pour le contester : contesté par la moitié des autres joueurs, il ne compte pas. Si la personne qui a créé le salon ferme sa page, le salon s'arrête.</p>
   <div class="scale"><span>3–4 lettres : 1 pt</span><span>5 : 2 pts</span><span>6 : 3 pts</span><span>7 : 5 pts</span><span>8+ : 11 pts</span></div>
 </div>
 
@@ -320,6 +324,7 @@ input,select{border:3px solid var(--line);border-radius:14px}
 <script>
 {
 const DICE=["ETUKNO","EVGTIN","DECAMP","IELRUW","EHIFSE","RECALS","ENTDOS","OFXRIA","NAVEDZ","EIOATA","GLENYU","BMAQJO","TLIBRA","SPULTE","AIMSOR","ENHRIS"];
+const DICE_EN=["EAOTNS","EIARTL","EOUSTH","EATHNR","EOSLDC","EINGTM","EURSPB","EALDKW","EOTNFY","EISCVH","EARMGX","AINTBJ","AORLPZ","OISHFY","OUTNDQ","IUGWMC"];
 const COLORS=["#ff5a3c","#5fd38a","#4fb3ff","#f2b705","#d86bff","#ff8fb1","#3fd6c9","#c2e04a"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -327,6 +332,44 @@ const norm=s=>String(s).replace(/[œŒ]/g,"oe").replace(/[æÆ]/g,"ae").normaliz
 const cleanName=s=>String(s||"").replace(/[\u0000-\u001f]/g,"").trim().slice(0,20);
 const pts=w=>{const n=w.length;return n<3?0:n<5?1:n==5?2:n==6?3:n==7?5:11};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* langue de l'interface, propre à chaque joueur. T("phrase") cherche dans la table, tr(fr,en) sert aux phrases composées */
+const EN={
+"Grille de lettres":"Letter grid","Ou tape un mot ici":"Or type a word here","Mot":"Word","Mes mots":"My words","Aucun mot pour l'instant.":"No words yet.","Aucun mot.":"No words.",
+"Jeu":"Game","Personnalisation":"Customize","Ma couleur":"My colour","Les autres joueurs la voient à côté de ton prénom.":"Other players see it next to your name.",
+"Thème du jeu":"Game theme","Le thème change seulement ton écran.":"The theme only changes your own screen.","Ma phrase de victoire":"My victory line","Laisse vide pour une phrase surprise":"Leave empty for a surprise line",
+"Elle s'affiche chez tout le monde quand tu gagnes. Tes réglages restent enregistrés dans ce navigateur.":"Everyone sees it when you win. Your settings are saved in this browser.",
+"Salon":"Room","Ton prénom":"Your name","Créer un salon":"Create a room","ou":"or","Code du salon":"Room code","Rejoindre":"Join","Copier le lien":"Copy link","Quitter":"Leave",
+"Durée":"Duration","Lettres minimum":"Minimum letters","3 lettres min.":"3+ letters","4 lettres min.":"4+ letters","5 lettres min.":"5+ letters",
+"Nombre de manches":"Number of rounds","Manches libres":"Endless rounds","3 manches":"3 rounds","5 manches":"5 rounds","10 manches":"10 rounds","Langue des mots":"Word language","Mots français":"French words","Mots anglais":"English words",
+"Tableau des scores":"Scoreboard","Partager":"Share","Remettre à zéro":"Reset","Confirmer la remise à zéro":"Confirm reset","Les scores s'additionnent ici de manche en manche.":"Scores add up here round after round.",
+"Règles.":"Rules.",
+"Relie des lettres voisines (y compris en diagonale) sans réutiliser un dé. Le minimum de lettres (3, 4 ou 5) se choisit au lancement de la partie ; le mot doit exister dans le dictionnaire du Scrabble (ODS8 en français, Collins en anglais), conjugaisons et pluriels compris. En français, tape sans t'occuper des accents : le jeu les ajoute. À la fin, les mots trouvés par plusieurs joueurs sont barrés ; touche le mot d'un autre joueur pour le contester : contesté par la moitié des autres joueurs, il ne compte pas. Si la personne qui a créé le salon ferme sa page, le salon s'arrête.":"Link neighbouring letters (diagonals included) without using a tile twice. The host picks the minimum word length (3, 4 or 5). Words must be in the Scrabble dictionary (Collins for English, ODS8 for French), plurals and verb forms included. In French, ignore the accents while typing: the game adds them. At the end, words found by several players are crossed out. Tap another player's word to challenge it: if half of the other players challenge it, it doesn't count. If the person who created the room closes their page, the room ends.",
+"3–4 lettres : 1 pt":"3–4 letters: 1 pt","5 : 2 pts":"5: 2 pts","6 : 3 pts":"6: 3 pts","7 : 5 pts":"7: 5 pts","8+ : 11 pts":"8+: 11 pts",
+"Partager les scores":"Share the scores","Récapitulatif des scores en image":"Picture of the scores","Partager l'image":"Share picture","Télécharger l'image":"Download picture","Copier le texte":"Copy text","Fermer":"Close","Voir le texte du récap":"Show the recap text",
+"Rouge":"Red","Vert":"Green","Bleu":"Blue","Jaune":"Yellow","Violet":"Purple","Rose":"Pink","Turquoise":"Turquoise","Citron":"Lime","Crépuscule":"Twilight","Forêt":"Forest","Volcan":"Volcano","Lagon":"Lagoon","Minuit":"Midnight",
+"Joueur":"Player","Un joueur":"A player","Joueurs":"Players","Hors salon":"Not in a room","Module de connexion non chargé":"Connection module not loaded","Impossible de charger le module de connexion. Vérifie ta connexion internet puis recharge la page.":"Could not load the connection module. Check your internet connection, then reload the page.",
+"Reconnexion au relais…":"Reconnecting…","Relais injoignable, nouvelle tentative…":"Relay unreachable, trying again…","Ouverture du salon…":"Opening the room…","Salon ouvert":"Room open","Hors ligne : mode solo":"Offline: solo mode",
+"Entre le code du salon (5 caractères).":"Enter the room code (5 characters).","Connexion au relais…":"Connecting…","Recherche du salon…":"Looking for the room…","Connecté":"Connected","Salon introuvable":"Room not found",
+"Aucun salon ouvert avec ce code. Vérifie le code, ou demande à l'hôte de garder sa page ouverte.":"No open room with this code. Check the code, or ask the host to keep their page open.","L'hôte ne répond plus…":"The host is not responding…",
+"Une personne crée le salon et envoie le lien (ou le code) aux autres. Aucun compte nécessaire.":"One person creates the room and sends the link (or the code) to the others. No account needed.",
+"Tu es l'hôte : toi seul(e) choisis les réglages et lances les manches. Garde cette page ouverte et envoie le lien à tes amis.":"You are the host: only you choose the settings and start the rounds. Keep this page open and send the link to your friends.",
+"Tu as rejoint le salon. L'hôte choisit les réglages et lance quand tout le monde a dit OK.":"You joined the room. The host chooses the settings and starts once everyone is ready.",
+"Dictionnaire en cours de chargement, réessaie dans une seconde.":"The dictionary is still loading, try again in a second.","Dictionnaire indisponible : seuls les mots contestés seront refusés.":"Dictionary unavailable: only challenged words will be refused.",
+"Une partie est déjà en cours.":"A round is already running.","Crée un salon ou rejoins celui d'un ami, puis lance la partie.":"Create a room or join a friend's, then start the game.","Prépare-toi…":"Get ready…","Fin !":"Time!","Compare tes mots avec les autres à droite.":"Compare your words with the others.",
+"Nouvelle manche":"New round","Nouvelle partie":"New game","Lancer sans attendre ?":"Start without waiting?","C'est noté (annuler)":"Ready! (cancel)","OK, on peut lancer !":"I'm ready!","Tout le monde est OK, tu peux lancer !":"Everyone is ready, you can start!","Tout le monde est OK, l'hôte peut lancer.":"Everyone is ready, the host can start.",
+"Résultats de la manche":"Round results","Classement général":"Overall ranking","Plus long mot possible":"Longest possible word","Joué entre amis sur Lettrix":"Played with friends on Lettrix","Total":"Total","Victoires":"Wins","Manches":"Rounds","Record":"Best",
+"Inclut la manche qui vient de se terminer (les contestations peuvent encore la modifier).":"Includes the round that just ended (challenges can still change it).","Crée ou rejoins un salon pour jouer.":"Create or join a room to play.","Personne d'autre pour l'instant. Envoie le lien à tes amis.":"Nobody else yet. Send the link to your friends.",
+"Touche un mot d'un autre joueur pour le contester.":"Tap another player's word to challenge it.","Contester ce mot":"Challenge this word","Recherche du plus long mot possible…":"Looking for the longest possible word…","Joue au moins une manche pour partager les scores.":"Play at least one round to share the scores.",
+"Préparation de l'image…":"Preparing the picture…","Le partage n'a pas fonctionné : télécharge l'image à la place.":"Sharing did not work: download the picture instead.","Image téléchargée.":"Picture downloaded.","Texte copié : colle-le dans ta discussion.":"Text copied: paste it in your chat.","Sélectionné : fais Ctrl+C (ou Copier).":"Selected: press Ctrl+C (or Copy).",
+"Entre ton prénom puis clique sur Rejoindre.":"Enter your name, then click Join.","Partie terminée":"Game over","Manche blanche":"Scoreless round","(toi)":"(you)","(a quitté)":"(left)","hôte":"host","1er":"1st"
+};
+let UI=store.get("lx-ui",null);if(UI!="fr"&&UI!="en")UI=/^fr/i.test(navigator.language||"fr")?"fr":"en";
+const T=s=>UI=="en"&&EN[s]||s,tr=(fr,en)=>UI=="en"?en:fr,loc=()=>tr("fr-FR","en-GB"),s_=n=>(UI=="en"?n!=1:n>1)?"s":"";
+/* textes fixes de la page : on garde l'original français pour pouvoir revenir en arrière */
+const FIXED=[];
+{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode,o=n.nodeValue,k=o.trim();if(EN[k])FIXED.push(v=>{n.nodeValue=o.replace(k,()=>T(k))})}
+ for(const a of ["placeholder","aria-label","alt"])for(const el of document.querySelectorAll(`[${a}]`)){const k=el.getAttribute(a);if(EN[k])FIXED.push(()=>el.setAttribute(a,T(k)))}}
 
 /* état local */
 let game=null,cells=[],found=[],contest=new Set(),phase="idle",offset=0;
@@ -354,10 +397,10 @@ const SFX={
   other:n=>{tone(330,.09,"sine",.09);tone(n>=6?494:392,.12,"sine",.08,.07)}
 };
 const snd=$("snd");
-const showMute=()=>{snd.textContent="Son : "+(muted?"non":"oui");snd.setAttribute("aria-pressed",String(!muted))};
+const showMute=()=>{snd.textContent=muted?"🔇":"🔊";snd.setAttribute("aria-label",tr("Son","Sound"));snd.title=tr("Son","Sound");snd.setAttribute("aria-pressed",String(!muted))};
 snd.addEventListener("click",()=>{muted=!muted;store.set("lx-mute",muted);showMute();unlock();if(!muted)SFX.join()});
 showMute();nm.value=store.get("lx-name","");
-const myName=()=>cleanName(nm.value)||"Joueur";
+const myName=()=>cleanName(nm.value)||T("Joueur");
 
 /* personnalisation : gardée dans ce navigateur */
 const cleanPhrase=s=>String(s||"").replace(/[\u0000-\u001f]/g," ").trim().slice(0,80);
@@ -376,8 +419,8 @@ $("vp").value=cleanPhrase(store.get("lx-phrase",""));
 const profile=()=>({n:myName(),k:myCol,v:cleanPhrase($("vp").value)});
 function applyTheme(){const t=THEMES[myTheme];for(const k of ["bg","card","tray","tray2","sky1","sky2","hill"])document.documentElement.style.setProperty("--"+k,t[k])}
 function renderPerso(){
-  $("cols").innerHTML=COLORS.map((c,i)=>`<button type="button" class="sw" data-k="${i}" style="background:${c}" aria-label="${COLNAMES[i]}" title="${COLNAMES[i]}" aria-pressed="${i===myCol}"></button>`).join("");
-  $("ths").innerHTML=THEMES.map((t,i)=>`<button type="button" class="th" data-t="${i}" aria-pressed="${i===myTheme}"><i style="background:${t.tray}"></i>${t.n}</button>`).join("");
+  $("cols").innerHTML=COLORS.map((c,i)=>`<button type="button" class="sw" data-k="${i}" style="background:${c}" aria-label="${T(COLNAMES[i])}" title="${T(COLNAMES[i])}" aria-pressed="${i===myCol}"></button>`).join("");
+  $("ths").innerHTML=THEMES.map((t,i)=>`<button type="button" class="th" data-t="${i}" aria-pressed="${i===myTheme}"><i style="background:${t.tray}"></i>${T(t.n)}</button>`).join("");
 }
 function shareProfile(){if(roomCode)send({t:"n",...profile()});renderPlayers()}
 function showTab(p){$("tabP").hidden=!p;$("tabJ").hidden=p;$("tbP").setAttribute("aria-selected",String(p));$("tbJ").setAttribute("aria-selected",String(!p))}
@@ -389,11 +432,12 @@ $("vp").addEventListener("change",()=>{const v=cleanPhrase($("vp").value);$("vp"
 applyTheme();renderPerso();
 
 /* réseau : un hôte fait autorité ; tout passe par un relais MQTT public (WebSocket sécurisé) */
-const BROKER="wss://broker.hivemq.com:8884/mqtt",TOPIC="lettrix-jeu-v1/";
+const BROKER="wss://broker.hivemq.com:8884/mqtt",TOPIC="lettrix-jeu-v2/";
 let cli=null,isHost=false,myId=null,roomCode="",timers=[],seen=new Map(),lastState=0,gotState=false;
 /* état partagé (tenu par l'hôte) ; b = tableau des scores, bk = dernière manche comptée, m = partie {n: manches prévues (0 = libre), k: manche en cours} */
 let S={g:null,p:{},b:{},bk:0,m:null,c:null};   // c = réglages choisis par l'hôte
-const readCfg=()=>({dur:+$("du").value,min:+$("mi").value,rounds:+$("rd").value});
+const lang2=l=>l=="en"?"en":"fr";
+const readCfg=()=>({dur:+$("du").value,min:+$("mi").value,rounds:+$("rd").value,lang:lang2($("lg").value)});
 const validCfg=c=>c&&typeof c=="object"&&[60,120,180,240].includes(c.dur)&&[3,4,5].includes(c.min)&&ROUNDS.includes(c.rounds);
 const ROUNDS=[0,3,5,10];
 const validMatch=m=>m&&typeof m=="object"&&ROUNDS.includes(m.n)&&Number.isInteger(m.k)&&m.k>=1;
@@ -407,14 +451,16 @@ function setProfile(p,d,pid){
   p.n=n;p.k=validCol(d.k)?d.k:null;p.v=cleanPhrase(d.v);
 }
 
-function setStatus(t,k){const s=$("st");s.className="status"+(k?" "+k:"");s.querySelector("span").textContent=t}
+let lastStatus="Hors salon";
+function setStatus(t,k){const s=$("st");lastStatus=t;s.className="status"+(k?" "+k:"");s.querySelector("span").textContent=T(t)}
+function renderHint(){$("hint").textContent=T(!roomCode||$("in").hidden?"Une personne crée le salon et envoie le lien (ou le code) aux autres. Aucun compte nécessaire.":isHost?"Tu es l'hôte : toi seul(e) choisis les réglages et lances les manches. Garde cette page ouverte et envoie le lien à tes amis.":"Tu as rejoint le salon. L'hôte choisit les réglages et lance quand tout le monde a dit OK.")}
 function newCode(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ";let c="";for(let i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];return c}
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 function enterRoom(code){
   roomCode=code;$("cd").textContent=code;$("out").hidden=true;$("in").hidden=false;
   $("go").disabled=phase=="play"||phase=="count";
   try{history.replaceState(null,"","#"+code)}catch(e){location.hash=code}
-  $("hint").textContent=isHost?"Tu es l'hôte : toi seul(e) choisis les réglages et lances les manches. Garde cette page ouverte et envoie le lien à tes amis.":"Tu as rejoint le salon. L'hôte choisit les réglages et lance quand tout le monde a dit OK.";
+  renderHint();
 }
 function leaveRoom(){
   for(const t of timers)clearInterval(t),clearTimeout(t);timers=[];
@@ -506,7 +552,7 @@ function handle(pid,d){               // côté hôte uniquement
     const rounds=ROUNDS.includes(+d.rounds)?+d.rounds:0,m=S.m;
     if(!m||(m.n>0?m.k>=m.n:rounds>0)){S.m={n:rounds,k:1};S.b={}}else m.k++;
     for(const k of Object.keys(S.p))if(S.p[k].off){delete S.p[k];seen.delete(k)}
-    S.g={id:now,seed:Math.floor(Math.random()*2**31),start:now+4000,dur,min};
+    S.g={id:now,seed:Math.floor(Math.random()*2**31),start:now+4000,dur,min,lang:lang2(d.lang)};
     for(const k in S.p){S.p[k].w=null;S.p[k].x=null;S.p[k].c=0;S.p[k].r=0}
   }else if(d.t=="reset"){
     S.b={};
@@ -524,10 +570,10 @@ function broadcast(){
 let feedTimer=null;
 function onEvent(e){
   if(!e||e.pid===myId||phase!="play")return;
-  const len=Math.min(16,Math.max(3,+e.len||3)),who=cleanName(e.n)||"Un joueur";
+  const len=Math.min(16,Math.max(3,+e.len||3)),who=cleanName(e.n)||T("Un joueur");
   if(S.p[e.pid])S.p[e.pid].c=+e.c||0;
   SFX.other(len);
-  const fd=$("fd");fd.textContent=`${who} vient de trouver un mot de ${len} lettres`;
+  const fd=$("fd");fd.textContent=tr(`${who} vient de trouver un mot de ${len} lettres`,`${who} just found a ${len}-letter word`);
   clearTimeout(feedTimer);feedTimer=setTimeout(()=>{fd.textContent=""},3000);
   renderPlayers();
 }
@@ -536,13 +582,14 @@ function onState(s,hostNow){
   const before=Object.keys(S.p).length;
   S={g:validGame(s.g)?s.g:null,p:s.p&&typeof s.p=="object"?s.p:{},b:s.b&&typeof s.b=="object"?s.b:{},bk:Number.isFinite(s.bk)?s.bk:0,m:validMatch(s.m)?s.m:null,c:validCfg(s.c)?s.c:null};
   if(before>=1&&Object.keys(S.p).length>before)SFX.join();
+  if(S.c)ensureDict(lang2(S.c.lang));
   if(S.g&&(!game||S.g.id!==game.id))adopt(S.g);
   renderPlayers();
 }
 
 /* grille */
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function roll(seed){const r=rng(seed);const d=DICE.slice();for(let i=d.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d.map(f=>{const c=f[Math.floor(r()*6)];return c=="Q"?"QU":c})}
+function roll(seed,lang){const r=rng(seed);const d=(lang=="en"?DICE_EN:DICE).slice();for(let i=d.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d.map(f=>{const c=f[Math.floor(r()*6)];return c=="Q"?"QU":c})}
 const G=$("g");
 function drawGrid(){
   const L=cells.length?cells:Array(16).fill("");
@@ -626,27 +673,27 @@ function showDrag(){say("");showWord(drag.map(i=>cells[i]).join(""))}
 $("w").addEventListener("input",()=>{const w=norm($("w").value);showWord(w);light(w?findPath(w)||[]:[],"hint")});
 $("f").addEventListener("submit",e=>{e.preventDefault();const w=norm($("w").value);$("w").value="";light([],"hint");if(w)submit(w)});
 
-function say(t,k){for(const id of ["m","m2"]){const m=$(id);m.textContent=t;m.className="msg"+(k?" "+k:"")}}
+function say(t,k){for(const id of ["m","m2"]){const m=$(id);m.textContent=T(t);m.className="msg"+(k?" "+k:"")}}
 const validPath=p=>Array.isArray(p)&&p.every((i,k)=>Number.isInteger(i)&&i>=0&&i<16&&p.indexOf(i)==k&&(k==0||near(p[k-1],i)));
 function submit(w,path){
   if(phase!="play")return;
   const no=t=>{SFX.bad();showWord(w,"bad");say(t,"bad")};
-  if(w.length<game.min)return no(`${game.min} lettres minimum dans cette partie.`);
-  if(found.includes(w))return no(w+" : déjà trouvé.");
+  if(w.length<game.min)return no(tr(`${game.min} lettres minimum dans cette partie.`,`${game.min} letters minimum in this game.`));
+  if(found.includes(w))return no(nice(w)+tr(" : déjà trouvé."," : already found."));
   path=path&&validPath(path)&&path.map(i=>cells[i]).join("")===w?path:findPath(w);
-  if(!path)return no(w+" n'est pas dans la grille.");
+  if(!path)return no(w+tr(" n'est pas dans la grille."," is not in the grid."));
   if(DICT===null)return no("Dictionnaire en cours de chargement, réessaie dans une seconde.");
-  if(DICT&&!DICT.has(w))return no(w+" n'est pas dans le dictionnaire.");
-  found.push(w);store.set("lx-found",{id:game.id,l:found});SFX.ok(w.length);flashPath(path);send({t:"f",len:w.length});showWord(`${w} +${pts(w)}`,"good");say("");renderMine();
+  if(DICT&&!DICT.has(w))return no(w+tr(" n'est pas dans le dictionnaire."," is not in the dictionary."));
+  found.push(w);store.set("lx-found",{id:game.id,l:found});SFX.ok(w.length);flashPath(path);send({t:"f",len:w.length});showWord(`${nice(w)} +${pts(w)}`,"good");say("");renderMine();
 }
 function renderMine(){
-  $("mc").textContent=found.length?`${found.length} mot${found.length>1?"s":""}`:"";
-  $("fw").innerHTML=found.length?found.slice().reverse().map(w=>`<span class="chip">${esc(w)}<small>${pts(w)}</small></span>`).join(""):'<span class="note">Aucun mot pour l\'instant.</span>';
+  $("mc").textContent=found.length?`${found.length} ${tr("mot","word")}${s_(found.length)}`:"";
+  $("fw").innerHTML=found.length?found.slice().reverse().map(w=>`<span class="chip">${esc(nice(w))}<small>${pts(w)}</small></span>`).join(""):`<span class="note">${T("Aucun mot pour l'instant.")}</span>`;
 }
 
 /* déroulé d'une partie */
 function adopt(g){
-  game={id:g.id,seed:g.seed,start:g.start-offset,dur:g.dur,min:g.min||3};cells=roll(game.seed);
+  game={id:g.id,seed:g.seed,start:g.start-offset,dur:g.dur,min:g.min||3,lang:lang2(g.lang)};cells=roll(game.seed,game.lang);useDict(game.lang);
   showTab(false);
   const saved=store.get("lx-found",null);found=saved&&saved.id==game.id?saved.l:[];
   contest=new Set();drawGrid();arrows([]);renderMine();say("");showWord("");phase="";tick();
@@ -661,10 +708,10 @@ $("go").addEventListener("click",()=>{
   send({t:"go",...readCfg()});
 });
 $("ry").addEventListener("click",()=>{const me=S.p[myId];if(!me||isHost)return;const v=me.r?0:1;me.r=v;send({t:"r",v});renderMatch()});
-for(const id of ["du","mi","rd"])$(id).addEventListener("change",()=>{if(isHost)send({t:"cfg"})});
+for(const id of ["du","mi","rd","lg"])$(id).addEventListener("change",()=>{if(id=="lg"){store.set("lx-words",$("lg").value);ensureDict($("lg").value)}if(isHost)send({t:"cfg"})});
 $("rz").addEventListener("click",()=>{
-  const b=$("rz");if(b.dataset.sure){delete b.dataset.sure;b.textContent="Remettre à zéro";send({t:"reset"});return}
-  b.dataset.sure="1";b.textContent="Confirmer la remise à zéro";setTimeout(()=>{delete b.dataset.sure;b.textContent="Remettre à zéro"},4000);
+  const b=$("rz");if(b.dataset.sure){delete b.dataset.sure;b.textContent=T("Remettre à zéro");send({t:"reset"});return}
+  b.dataset.sure="1";b.textContent=T("Confirmer la remise à zéro");setTimeout(()=>{delete b.dataset.sure;b.textContent=T("Remettre à zéro")},4000);
 });
 $("mk").addEventListener("click",()=>createRoom());
 $("jn").addEventListener("click",()=>joinRoom($("code").value));
@@ -672,7 +719,7 @@ $("code").addEventListener("keydown",e=>{if(e.key=="Enter")joinRoom($("code").va
 $("qt").addEventListener("click",leaveRoom);
 $("cp").addEventListener("click",async()=>{
   const link=location.href.split("#")[0]+"#"+roomCode;
-  try{await navigator.clipboard.writeText(link);say("Lien copié : "+link,"good")}catch(e){say("Lien à envoyer : "+link)}
+  try{await navigator.clipboard.writeText(link);say(tr("Lien copié : ","Link copied: ")+link,"good")}catch(e){say(tr("Lien à envoyer : ","Link to send: ")+link)}
 });
 nm.addEventListener("change",()=>{const v=cleanName(nm.value);nm.value=v;store.set("lx-name",v);shareProfile()});
 
@@ -693,12 +740,25 @@ let lastSec=null;
 function onPhase(){
   const cv=$("cv"),play=phase=="play";
   $("w").disabled=!play;$("ok").disabled=!play;$("go").disabled=play||phase=="count"||!roomCode;
-  if(phase=="count"){cv.hidden=false;cv.querySelector("span").textContent="Prépare-toi…"}
+  if(phase=="count"){cv.hidden=false;renderCover()}
   else if(play){cv.hidden=true;G.classList.remove("drop");void G.offsetWidth;G.classList.add("drop");setTimeout(()=>G.classList.remove("drop"),700);SFX.go();if(matchMedia("(pointer:fine)").matches)$("w").focus({preventScroll:true})}   // pas de clavier qui surgit sur téléphone
-  else if(phase=="done"){cv.hidden=false;if(Date.now()-(game.start+game.dur*1000)<3000)SFX.end();cv.querySelector("b").textContent="Fin !";cv.querySelector("span").textContent="Compare tes mots avec les autres à droite.";endDrag(false);light([],"hint");$("w").value="";say("");send({t:"w",r:game.id,l:found});showBestOnCover()}
+  else if(phase=="done"){cv.hidden=false;if(Date.now()-(game.start+game.dur*1000)<3000)SFX.end();renderCover();endDrag(false);light([],"hint");$("w").value="";say("");send({t:"w",r:game.id,l:found});showBestOnCover()}
   renderPlayers();
   if(!play&&matchMedia("(max-width:820px)").matches)scrollTo(0,0);
 }
+function renderCover(){
+  const b=$("cv").querySelector("b"),s=$("cv").querySelector("span");
+  if(phase=="count")s.textContent=T("Prépare-toi…");
+  else if(phase=="done"){b.textContent=T("Fin !");s.textContent=T("Compare tes mots avec les autres à droite.");showBestOnCover()}
+  else if(!game)s.textContent=T("Crée un salon ou rejoins celui d'un ami, puis lance la partie.");
+}
+/* changer la langue de l'interface */
+function applyUI(){
+  document.documentElement.lang=UI;for(const f of FIXED)f();
+  $("ui").textContent=UI=="en"?"FR":"EN";$("ui").setAttribute("aria-label",tr("Switch to English","Passer en français"));$("ui").title=tr("English","Français");
+  showMute();renderPerso();setStatus(lastStatus,$("st").className.replace("status","").trim());say("");renderHint();renderCover();renderMine();renderPlayers();
+}
+$("ui").addEventListener("click",()=>{UI=UI=="en"?"fr":"en";store.set("lx-ui",UI);applyUI()});
 /* l'état de l'écran, utilisé par la mise en page */
 function setView(){const c=document.body.classList;c.toggle("room",!!roomCode&&!$("in").hidden);c.toggle("live",phase=="play"||phase=="count");c.toggle("done",phase=="done")}
 
@@ -709,7 +769,7 @@ function peerList(){
     if(!p||typeof p!="object")continue;
     const me=pid===myId;
     const ok=o=>o&&typeof o=="object"&&game&&o.r===game.id&&Array.isArray(o.l);
-    out.push({pid,me,off:!!p.off,name:cleanName(p.n)||(me?myName():"Joueur"),c:me?found.length:(+p.c||0),
+    out.push({pid,me,off:!!p.off,name:cleanName(p.n)||(me?myName():T("Joueur")),c:me?found.length:(+p.c||0),
       words:me?(phase=="done"?found:null):ok(p.w)?wordList(p.w.l):null,
       cont:me?[...contest]:ok(p.x)?wordList(p.x.l):[]});
   }
@@ -753,13 +813,22 @@ function boardView(){            // tableau + manche terminée pas encore compt�
 function renderBoard(){
   const {b,live}=boardView(),rows=Object.entries(b).filter(([,e])=>e&&Number.isFinite(e.t)).sort((x,y)=>y[1].t-x[1].t||y[1].v-x[1].v);
   $("rz").hidden=!rows.length||!isHost;$("sh").hidden=!rows.length;
-  $("sb").innerHTML=rows.length?`<table><thead><tr><th>Joueur</th><th>Total</th><th>Manches</th><th>Victoires</th><th>Record</th></tr></thead><tbody>${rows.map(([n,e],i)=>`<tr class="${i==0?"lead":""}"><td>${i+1}. ${esc(n)}</td><td class="tot">${e.t}</td><td>${e.m}</td><td>${e.v}</td><td>${e.best}</td></tr>`).join("")}</tbody></table>`
-    +(live?'<p class="note">Inclut la manche qui vient de se terminer (les contestations peuvent encore la modifier).</p>':"")
-    :'<p class="note">Les scores s\'additionnent ici de manche en manche.</p>';
+  $("sb").innerHTML=rows.length?`<table><thead><tr>${["Joueur","Total","Manches","Victoires","Record"].map(h=>`<th>${T(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(([n,e],i)=>`<tr class="${i==0?"lead":""}"><td>${i+1}. ${esc(n)}</td><td class="tot">${e.t}</td><td>${e.m}</td><td>${e.v}</td><td>${e.best}</td></tr>`).join("")}</tbody></table>`
+    +(live?`<p class="note">${T("Inclut la manche qui vient de se terminer (les contestations peuvent encore la modifier).")}</p>`:"")
+    :`<p class="note">${T("Les scores s'additionnent ici de manche en manche.")}</p>`;
 }
 const colorOf=new Map();
 function col(pid){const k=pid=="me"?myCol:S.p[pid]&&S.p[pid].k;if(validCol(k))return COLORS[k];if(!colorOf.has(pid))colorOf.set(pid,COLORS[colorOf.size%COLORS.length]);return colorOf.get(pid)}
 /* le mot de la fin : choisi d'après l'identifiant de la manche, donc identique chez tout le monde */
+const LINES_EN={
+  win:["{n} had a dictionary for breakfast.","The dictionary is asking {n} for an autograph.","Is {n} really a human name? We demand an investigation.","{n} left a few crumbs for the others. How generous.","Vowels obey {n} without question.","Even the consonants are applauding {n}.","{n} sees words everywhere. Someone should probably check on that.","The letters line up by themselves when {n} walks in."],
+  close:["{n} wins by a hair. A thin one.","{n} just made it. A rematch is in order.","One syllable away from a different winner. Well done {n}!"],
+  crush:["{n} didn't win the round, {n} moved out with the whole grid.","Missing: everyone else's points. Main suspect: {n}.","{n} is playing, the others are background actors."],
+  tie:["It's a tie! Nobody lost, everybody gets to brag.","Great minds think alike, and score alike."],
+  zero:["Zero points all round. The grid wins this one.","No points. The letters feel misunderstood."],
+  solo:["Playing solo, {n} finishes first. And also last.","{n} beats every opponent, meaning nobody."],
+  final:["A statue for {n}, quickly, with a dictionary under one arm.","{n} may now correct everybody's messages.","Legend says {n} even knows the words that don't exist.","{n} goes down in history. The others go back to studying."]
+};
 const LINES={
   win:["{n} a mangé un dictionnaire au petit-déjeuner.","Le dictionnaire demande un autographe à {n}.","{n} est-il vraiment un prénom humain ? On demande une vérification.","{n} a laissé quelques miettes aux autres. Quelle générosité.","Les voyelles obéissent à {n} au doigt et à l'œil.","Même les consonnes applaudissent {n}.","{n} voit des mots partout. Il faudrait peut-être consulter.","Les lettres se rangent toutes seules quand {n} arrive."],
   close:["Victoire d'un cheveu pour {n}. Et encore, un cheveu fin.","{n} gagne de justesse. La revanche s'impose.","À une syllabe près, c'était quelqu'un d'autre. Bravo {n} !"],
@@ -770,17 +839,17 @@ const LINES={
   final:["Une statue pour {n}, vite, avec un dictionnaire sous le bras.","{n} peut désormais corriger les messages de tout le monde.","Selon la légende, {n} connaît même les mots qui n'existent pas.","{n} entre dans l'histoire. Les autres entrent en révision."]
 };
 let goArmed=null;
-const notReady=()=>Object.entries(S.p).filter(([k,p])=>k!="host"&&p&&!p.off&&!p.r).map(([,p])=>cleanName(p.n)||"Joueur");
+const notReady=()=>Object.entries(S.p).filter(([k,p])=>k!="host"&&p&&!p.off&&!p.r).map(([,p])=>cleanName(p.n)||T("Joueur"));
 const isFinal=()=>!!(S.m&&S.m.n>0&&S.m.k>=S.m.n&&game&&S.bk!==game.id);
 function verdict(){
   const r=results();if(!r||!r.length||peerList().some(p=>!p.words))return null;
-  const pick=(k,n)=>{const a=LINES[k];return a[game.id%a.length].split("{n}").join(n||"")};
-  const fin=isFinal(),unit=fin?"partie":"manche";
+  const pick=(k,n)=>{const a=(UI=="en"?LINES_EN:LINES)[k];return a[game.id%a.length].split("{n}").join(n||"")};
+  const fin=isFinal(),unit=fin?tr("partie","game"):tr("manche","round");
   const rows=(fin?Object.entries(boardView().b).map(([name,e])=>({name,s:e.t})):r.map(p=>({name:p.name,s:p.score}))).sort((a,b)=>b.s-a.s);
   const top=rows[0].s,win=rows.filter(x=>x.s==top),names=win.map(x=>x.name);
-  if(top<=0)return{fin,title:fin?"Partie terminée":"Manche blanche",text:pick("zero")};
-  if(win.length>1)return{fin,title:`Égalité entre ${names.slice(0,-1).join(", ")} et ${names[names.length-1]}`,text:pick("tie")};
-  const n=names[0],title=rows.length>1?`${n} remporte la ${unit} !`:`${n} : ${top} pt${top>1?"s":""}`;
+  if(top<=0)return{fin,title:T(fin?"Partie terminée":"Manche blanche"),text:pick("zero")};
+  if(win.length>1)return{fin,title:`${tr("Égalité entre","Tie between")} ${names.slice(0,-1).join(", ")} ${tr("et","and")} ${names[names.length-1]}`,text:pick("tie")};
+  const n=names[0],title=rows.length>1?tr(`${n} remporte la ${unit} !`,`${n} wins the ${unit}!`):`${n} : ${top} pt${top>1?"s":""}`;
   const pl=Object.values(S.p).find(p=>p&&p.n===n),own=pl?cleanPhrase(pl.v):"";
   if(own)return{fin,title,text:`« ${own} »`};
   if(rows.length<2)return{fin,title,text:pick("solo",n)};
@@ -788,43 +857,44 @@ function verdict(){
   return{fin,title,text:pick(fin?"final":gap<=2?"close":gap>=8&&top>=2*rows[1].s?"crush":"win",n)};
 }
 function verdictHTML(){const v=verdict();return v?`<div class="verdict${v.fin?" final":""}"><b>${esc(v.title)}</b>${esc(v.text)}</div>`:""}
-const roundLabel=()=>S.m?`Manche ${S.m.k}${S.m.n?"/"+S.m.n:""}`:"";
+const roundLabel=()=>S.m?`${tr("Manche","Round")} ${S.m.k}${S.m.n?"/"+S.m.n:""}`:"";
 function renderMatch(){
   const m=S.m,live=phase=="play"||phase=="count",inMatch=!!(m&&m.n>0&&(m.k<m.n||live));
   $("rd").disabled=inMatch||live;if(inMatch)$("rd").value=String(m.n);
-  $("go").textContent=m&&m.n>0&&m.k<m.n?`Lancer la manche ${m.k+1}/${m.n}`:m&&m.n==0&&$("rd").value=="0"?"Nouvelle manche":"Nouvelle partie";
+  $("go").textContent=m&&m.n>0&&m.k<m.n?`${tr("Lancer la manche","Start round")} ${m.k+1}/${m.n}`:T(m&&m.n==0&&$("rd").value=="0"?"Nouvelle manche":"Nouvelle partie");
   // l'hôte voit les réglages et le bouton de lancement, les autres le bouton OK
   const me=S.p[myId],guests=Object.entries(S.p).filter(([k,p])=>k!="host"&&p&&!p.off).length,wait=notReady();
-  for(const id of ["du","mi","rd","go"])$(id).hidden=!isHost;
+  for(const id of ["du","mi","rd","lg","go"])$(id).hidden=!isHost;
   $("go").disabled=live||!roomCode;
-  if(goArmed&&!live)$("go").textContent="Lancer sans attendre ?";
+  if(goArmed&&!live)$("go").textContent=T("Lancer sans attendre ?");
   $("ry").hidden=isHost;$("ry").disabled=live||!me;
-  const ok=!!(me&&me.r);$("ry").textContent=ok?"C'est noté (annuler)":"OK, on peut lancer !";
+  const ok=!!(me&&me.r);$("ry").textContent=T(ok?"C'est noté (annuler)":"OK, on peut lancer !");
   $("ry").className=ok?"alt":"";$("ry").setAttribute("aria-pressed",String(ok));
   const c=S.c;$("cf").hidden=isHost||!c;
-  if(c)$("cf").textContent=`Réglages de l'hôte : ${c.dur/60} min · ${c.min} lettres min. · ${c.rounds?c.rounds+" manches":"manches libres"}`;
-  $("rs").textContent=live||!guests?"":wait.length?`En attente du OK de : ${wait.join(", ")}`:isHost?"Tout le monde est OK, tu peux lancer !":"Tout le monde est OK, l'hôte peut lancer.";
-  $("mn").textContent=game?[roundLabel(),`Mots de ${game.min} lettres minimum`].filter(Boolean).join(" · "):"";
+  if(c)$("cf").textContent=[tr("Réglages de l'hôte : ","Host settings: ")+c.dur/60+" min",T(c.min+" lettres min."),T(c.rounds?c.rounds+" manches":"Manches libres"),T(wordsLabel(c.lang))].join(" · ");
+  $("rs").textContent=live||!guests?"":wait.length?tr("En attente du OK de : ","Waiting for: ")+wait.join(", "):T(isHost?"Tout le monde est OK, tu peux lancer !":"Tout le monde est OK, l'hôte peut lancer.");
+  $("mn").textContent=game?[roundLabel(),T(wordsLabel(game.lang)),T(game.min+" lettres min.")].filter(Boolean).join(" · "):"";
 }
+const wordsLabel=l=>l=="en"?"Mots anglais":"Mots français";
 $("rd").addEventListener("change",renderMatch);
 function renderPlayers(){
   setView();renderBoard();renderMatch();showBestOnCover();
   const r=results(),el=$("pl"),totals=Object.fromEntries(Object.entries(boardView().b).map(([n,e])=>[n,e.t]));
   if(r){
-    $("pt").textContent="Résultats de la manche";
+    $("pt").textContent=T("Résultats de la manche");
     const waiting=peerList().filter(p=>!p.words).length;
-    el.innerHTML=verdictHTML()+bestHTML()+r.map((p,i)=>`<div class="pl"><span class="dot" style="background:${col(p.pid)}"></span><strong>${i==0&&p.score>0&&r.length>1?'<span style="color:var(--tray)">1er · </span>':""}${esc(p.name)}${p.me?' <span class="you">(toi)</span>':p.off?' <span class="you">(a quitté)</span>':""}</strong><span class="pts">${p.score}</span>
-      <div class="chips">${p.list.length?p.list.map(x=>{const meta=`<small>${x.pts||""}${x.c?" · contesté ×"+x.c:""}</small>`;
-        return p.me?`<span class="chip ${x.st}">${esc(x.w)}${meta}</span>`:`<button class="chip ${x.st}${contest.has(x.w)?" mine":""}" data-w="${esc(x.w)}" title="Contester ce mot">${esc(x.w)}${meta}</button>`}).join(""):'<span class="note">Aucun mot.</span>'}</div></div>`).join("")
-      +(waiting?`<p class="note">En attente de ${waiting} joueur${waiting>1?"s":""}…</p>`:"")
-      +(r.length>1?'<p class="note">Touche un mot d\'un autre joueur pour le contester.</p>':"")
+    el.innerHTML=verdictHTML()+bestHTML()+r.map((p,i)=>`<div class="pl"><span class="dot" style="background:${col(p.pid)}"></span><strong>${i==0&&p.score>0&&r.length>1?'<span style="color:var(--tray)">'+T("1er")+' · </span>':""}${esc(p.name)}${p.me?` <span class="you">${T("(toi)")}</span>`:p.off?` <span class="you">${T("(a quitté)")}</span>`:""}</strong><span class="pts">${p.score}</span>
+      <div class="chips">${p.list.length?p.list.map(x=>{const meta=`<small>${x.pts||""}${x.c?tr(" · contesté ×"," · challenged ×")+x.c:""}</small>`;
+        return p.me?`<span class="chip ${x.st}">${esc(nice(x.w))}${meta}</span>`:`<button class="chip ${x.st}${contest.has(x.w)?" mine":""}" data-w="${esc(x.w)}" title="${T("Contester ce mot")}">${esc(nice(x.w))}${meta}</button>`}).join(""):`<span class="note">${T("Aucun mot.")}</span>`}</div></div>`).join("")
+      +(waiting?`<p class="note">${tr("En attente de","Waiting for")} ${waiting} ${tr("joueur","player")}${s_(waiting)}…</p>`:"")
+      +(r.length>1?`<p class="note">${T("Touche un mot d'un autre joueur pour le contester.")}</p>`:"")
       +(()=>{const all=possible();if(!all)return"";const got=new Set(r.flatMap(p=>p.list.map(x=>x.w)));const miss=all.filter(w=>!got.has(w)).slice(0,12);
-        return `<p class="note">Cette grille contenait ${all.length} mots.${miss.length?" Les plus longs que personne n'a trouvés :":""}</p>`+(miss.length?`<div class="chips" style="margin-top:6px">${miss.map(w=>`<span class="chip">${esc(w)}<small>${pts(w)}</small></span>`).join("")}</div>`:"")})();
+        return `<p class="note">${tr(`Cette grille contenait ${all.length} mots.`,`This grid had ${all.length} words.`)}${miss.length?tr(" Les plus longs que personne n'a trouvés :"," The longest ones nobody found:"):""}</p>`+(miss.length?`<div class="chips" style="margin-top:6px">${miss.map(w=>`<span class="chip">${esc(nice(w))}<small>${pts(w)}</small></span>`).join("")}</div>`:"")})();
   }else{
-    $("pt").textContent="Joueurs";
+    $("pt").textContent=T("Joueurs");
     const ps=peerList();
-    el.innerHTML=ps.map(p=>`<div class="pl"><span class="dot" style="background:${col(p.pid)}"></span><strong>${esc(p.name)}${p.me?' <span class="you">(toi)</span>':""}${p.pid=="host"?' <span class="you">hôte</span>':""}</strong><span class="you">${phase=="play"?`${p.c||0} mot${p.c>1?"s":""}`:totals[p.name]?totals[p.name]+" pts":""}</span></div>`).join("")
-      +(!roomCode?'<p class="note">Crée ou rejoins un salon pour jouer.</p>':ps.length<2?'<p class="note">Personne d\'autre pour l\'instant. Envoie le lien à tes amis.</p>':"");
+    el.innerHTML=ps.map(p=>`<div class="pl"><span class="dot" style="background:${col(p.pid)}"></span><strong>${esc(p.name)}${p.me?` <span class="you">${T("(toi)")}</span>`:""}${p.pid=="host"?` <span class="you">${T("hôte")}</span>`:""}</strong><span class="you">${phase=="play"?`${p.c||0} ${tr("mot"+s_(p.c),"word"+(p.c==1?"":"s"))}`:totals[p.name]?totals[p.name]+" pts":""}</span></div>`).join("")
+      +(!roomCode?`<p class="note">${T("Crée ou rejoins un salon pour jouer.")}</p>`:ps.length<2?`<p class="note">${T("Personne d'autre pour l'instant. Envoie le lien à tes amis.")}</p>`:"");
   }
 }
 $("pl").addEventListener("click",e=>{const b=e.target.closest("button[data-w]");if(!b||!game)return;const w=b.dataset.w;contest.has(w)?contest.delete(w):contest.add(w);send({t:"x",r:game.id,l:[...contest]});renderPlayers()});
@@ -832,14 +902,14 @@ $("pl").addEventListener("click",e=>{const b=e.target.closest("button[data-w]");
 /* le plus long mot possible de la grille */
 function longest(){const all=possible();if(!all||!all.length)return null;const L=all[0].length;return{L,list:all.filter(w=>w.length==L).slice(0,4)}}
 function bestHTML(){
-  const b=longest();if(!b)return DICT===null?'<p class="best">Recherche du plus long mot possible…</p>':"";
+  const b=longest();if(!b)return DICT===null?`<p class="best">${T("Recherche du plus long mot possible…")}</p>`:"";
   const got=new Set(peerList().flatMap(p=>p.words||[]));
-  const who=b.list.map(w=>{const f=peerList().filter(p=>(p.words||[]).includes(w)).map(p=>p.name);return `<b>${esc(w)}</b>${f.length?` <span class="you" style="color:#1b2433">(trouvé par ${esc(f.join(", "))})</span>`:""}`});
-  return `<p class="best">Plus long mot possible (${b.L} lettres, ${pts(b.list[0])} pt${pts(b.list[0])>1?"s":""}) : ${who.join(", ")}</p>`;
+  const who=b.list.map(w=>{const f=peerList().filter(p=>(p.words||[]).includes(w)).map(p=>p.name);return `<b>${esc(nice(w))}</b>${f.length?` <span class="you" style="color:#1b2433">(${tr("trouvé par","found by")} ${esc(f.join(", "))})</span>`:""}`});
+  return `<p class="best">${T("Plus long mot possible")} (${b.L} ${tr("lettres","letters")}, ${pts(b.list[0])} pt${s_(pts(b.list[0]))})${tr(" :",":")} ${who.join(", ")}</p>`;
 }
 function showBestOnCover(){
   if(phase!="done")return;const b=longest(),v=verdict();
-  const t=[v&&v.title,b&&`Le plus long mot possible : ${b.list[0]} (${b.L} lettres)`].filter(Boolean);
+  const t=[v&&v.title,b&&`${T("Plus long mot possible")}${tr(" :",":")} ${nice(b.list[0])} (${b.L} ${tr("lettres","letters")})`].filter(Boolean);
   if(t.length)$("cv").querySelector("span").innerText=t.join("\n");
 }
 
@@ -847,17 +917,17 @@ function showBestOnCover(){
 function recapData(){
   const r=results()||[],{b}=boardView();
   const board=Object.entries(b).filter(([,e])=>e&&Number.isFinite(e.t)).sort((x,y)=>y[1].t-x[1].t||y[1].v-x[1].v);
-  const rows=r.map(p=>{const ok=p.list.filter(x=>x.st=="uniq");const best=(ok[0]||p.list[0]||{}).w||"";return{name:p.name,score:p.score,n:ok.length,best,pid:p.pid}});
+  const rows=r.map(p=>{const ok=p.list.filter(x=>x.st=="uniq");const best=nice((ok[0]||p.list[0]||{}).w||"");return{name:p.name,score:p.score,n:ok.length,best,pid:p.pid}});
   return{rows,board,verdict:verdict(),round:roundLabel(),best:longest(),game:r.length?game:null,cells:r.length?cells.slice():null};
 }
 function recapText(d){
-  const L=[`Lettrix · ${new Date().toLocaleDateString("fr-FR")}`];
-  if(d.game){L.push(`${d.round||"Manche"} : ${d.game.dur/60} min, ${d.game.min} lettres min.`);
+  const L=[`Lettrix · ${new Date().toLocaleDateString(loc())}`],c=tr(" :",":");
+  if(d.game){L.push(`${d.round||tr("Manche","Round")}${c} ${d.game.dur/60} min, ${T(d.game.min+" lettres min.")}, ${T(wordsLabel(d.game.lang))}`);
     if(d.verdict)L.push(`${d.verdict.title} ${d.verdict.text}`);
-    d.rows.forEach((p,i)=>L.push(`${i==0&&p.score>0?"🏆":(i+1)+"."} ${p.name} : ${p.score} pt${p.score>1?"s":""} (${p.n} mot${p.n>1?"s":""})${p.best?" · meilleur mot : "+p.best:""}`));
+    d.rows.forEach((p,i)=>L.push(`${i==0&&p.score>0?"🏆":(i+1)+"."} ${p.name}${c} ${p.score} pt${s_(p.score)} (${p.n} ${tr("mot","word")}${s_(p.n)})${p.best?tr(" · meilleur mot : "," · best word: ")+p.best:""}`));
     if(d.best){const w=d.best.list[0];const by=d.rows.filter(p=>results().find(x=>x.name==p.name)?.list.some(x=>x.w==w)).map(p=>p.name);
-      L.push(`Plus long mot possible : ${w} (${d.best.L} lettres)${by.length?" · trouvé par "+by.join(", "):" · personne ne l'a trouvé !"}`)}}
-  if(d.board.length){L.push("",`Classement général :`);d.board.forEach(([n,e],i)=>L.push(`${i+1}. ${n} : ${e.t} pt${e.t>1?"s":""} · ${e.m} manche${e.m>1?"s":""} · ${e.v} victoire${e.v>1?"s":""}`))}
+      L.push(`${T("Plus long mot possible")}${c} ${nice(w)} (${d.best.L} ${tr("lettres","letters")})${by.length?tr(" · trouvé par "," · found by ")+by.join(", "):tr(" · personne ne l'a trouvé !"," · nobody found it!")}`)}}
+  if(d.board.length){L.push("",T("Classement général")+c);d.board.forEach(([n,e],i)=>L.push(`${i+1}. ${n}${c} ${e.t} pt${s_(e.t)} · ${e.m} ${tr("manche","round")}${s_(e.m)} · ${e.v} ${tr("victoire","win")}${s_(e.v)}`))}
   return L.join("\n");
 }
 async function recapImage(d){
@@ -873,7 +943,7 @@ async function recapImage(d){
   x.textBaseline="alphabetic";x.font='84px "Lilita One", Rubik, sans-serif';x.fillStyle="#f4f1e8";x.fillText("Lettr",P,118);
   const lw=x.measureText("Lettr").width;x.fillStyle="#ffb92e";x.fillText("ix",P+lw,118);
   x.font=F("500 28px");x.fillStyle="#d9d0f2";
-  x.fillText(`${new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}${d.game&&d.round?` · ${d.round}`:""}${d.game?` · ${d.game.dur/60} min · ${d.game.min} lettres min.`:""}`,P,160);
+  x.fillText(`${new Date().toLocaleDateString(loc(),{weekday:"long",day:"numeric",month:"long"})}${d.game&&d.round?` · ${d.round}`:""}${d.game?` · ${d.game.dur/60} min · ${T(d.game.min+" lettres min.")} · ${T(wordsLabel(d.game.lang))}`:""}`,P,160);
   let y=190;
   // grille de la manche
   if(d.cells){
@@ -886,31 +956,31 @@ async function recapImage(d){
   if(verH){x.fillStyle="#ffb92e";x.fillText(fit(d.verdict.title,W-2*P,F("800 38px")),P,y+36);
     x.fillStyle="#f4f1e8";x.fillText(fit(d.verdict.text,W-2*P,F("500 26px")),P,y+78);y+=verH}
   // plus long mot
-  if(bestH){rr(P,y,W-2*P,92,20,"#ffb92e");x.fillStyle="#1b2433";x.font=F("500 26px");x.fillText("Plus long mot possible",P+28,y+36);
-    x.font=F("800 38px");x.fillText(fit(`${d.best.list[0]} · ${d.best.L} lettres`,W-2*P-56,F("800 38px")),P+28,y+76);y+=bestH}
+  if(bestH){rr(P,y,W-2*P,92,20,"#ffb92e");x.fillStyle="#1b2433";x.font=F("500 26px");x.fillText(T("Plus long mot possible"),P+28,y+36);
+    x.font=F("800 38px");x.fillText(fit(`${nice(d.best.list[0])} · ${d.best.L} ${tr("lettres","letters")}`,W-2*P-56,F("800 38px")),P+28,y+76);y+=bestH}
   // résultats de la manche
-  if(roundH){x.font=F("700 34px");x.fillStyle="#f4f1e8";x.fillText("Résultats de la manche",P,y+44);y+=70;
+  if(roundH){x.font=F("700 34px");x.fillStyle="#f4f1e8";x.fillText(T("Résultats de la manche"),P,y+44);y+=70;
     d.rows.forEach((p,i)=>{rr(P,y,W-2*P,72,18,"#43308a");x.fillStyle=col(p.pid);x.beginPath();x.arc(P+34,y+36,10,0,7);x.fill();
       x.fillStyle="#f4f1e8";x.font=F("700 30px");x.fillText(fit(`${i+1}. ${p.name}`,360,F("700 30px")),P+58,y+46);
-      x.fillStyle="#d9d0f2";x.font=F("500 24px");x.fillText(fit(`${p.n} mot${p.n>1?"s":""}${p.best?" · "+p.best:""}`,360,F("500 24px")),P+440,y+45);
+      x.fillStyle="#d9d0f2";x.font=F("500 24px");x.fillText(fit(`${p.n} ${tr("mot","word")}${s_(p.n)}${p.best?" · "+p.best:""}`,360,F("500 24px")),P+440,y+45);
       x.fillStyle="#ffb92e";x.font=F("800 40px");x.textAlign="right";x.fillText(`${p.score} pt${p.score>1?"s":""}`,W-P-24,y+50);x.textAlign="left";y+=84});
     y+=20}
   // classement général
-  if(boardH){x.font=F("700 34px");x.fillStyle="#f4f1e8";x.fillText("Classement général",P,y+44);y+=76;
+  if(boardH){x.font=F("700 34px");x.fillStyle="#f4f1e8";x.fillText(T("Classement général"),P,y+44);y+=76;
     x.font=F("500 22px");x.fillStyle="#d9d0f2";x.textAlign="right";
-    [["Total",W-P-20],["Victoires",W-P-170],["Manches",W-P-330]].forEach(([t,X])=>x.fillText(t,X,y+10));x.textAlign="left";y+=30;
+    [["Total",W-P-20],["Victoires",W-P-170],["Manches",W-P-330]].forEach(([t,X])=>x.fillText(T(t),X,y+10));x.textAlign="left";y+=30;
     d.board.forEach(([n,e],i)=>{x.fillStyle="rgba(255,255,255,.1)";x.fillRect(P,y,W-2*P,2);
       x.fillStyle="#f4f1e8";x.font=F(i==0?"700 30px":"500 30px");x.fillText(fit(`${i+1}. ${n}`,W-2*P-420,F("700 30px")),P,y+44);
       x.textAlign="right";x.font=F("500 30px");x.fillText(String(e.m),W-P-330,y+44);x.fillText(String(e.v),W-P-170,y+44);
       x.fillStyle="#ffb92e";x.font=F("800 34px");x.fillText(String(e.t),W-P-20,y+45);x.textAlign="left";y+=62});
   }
-  x.font=F("500 22px");x.fillStyle="#d9d0f2";x.fillText("Joué entre amis sur Lettrix",P,H-36);
+  x.font=F("500 22px");x.fillStyle="#d9d0f2";x.fillText(T("Joué entre amis sur Lettrix"),P,H-36);
   return new Promise(res=>c.toBlob(b=>res({blob:b,url:c.toDataURL("image/png")}),"image/png"));
 }
 let recap=null;
 async function openRecap(){
   const d=recapData();if(!d.rows.length&&!d.board.length)return say("Joue au moins une manche pour partager les scores.","bad");
-  const dl=$("dl");$("dm").textContent="Préparation de l'image…";$("dimg").removeAttribute("src");
+  const dl=$("dl");$("dm").textContent=T("Préparation de l'image…");$("dimg").removeAttribute("src");
   const text=recapText(d);$("dtxt").value=text;
   if(typeof dl.showModal=="function")dl.showModal();else dl.setAttribute("open","");
   const img=await recapImage(d);recap={...img,text};$("dimg").src=img.url;$("dm").textContent="";
@@ -919,25 +989,30 @@ async function openRecap(){
 }
 $("sh").addEventListener("click",openRecap);
 $("dcl").addEventListener("click",()=>{const dl=$("dl");dl.close?dl.close():dl.removeAttribute("open")});
-$("dsh").addEventListener("click",async()=>{if(!recap)return;try{await navigator.share({files:[recap.file],text:recap.text,title:"Scores Lettrix"})}catch(e){if(e.name!="AbortError")$("dm").textContent="Le partage n'a pas fonctionné : télécharge l'image à la place."}});
-$("ddl").addEventListener("click",()=>{if(!recap)return;const a=document.createElement("a");a.href=URL.createObjectURL(recap.blob);a.download="lettrix-scores.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);$("dm").textContent="Image téléchargée."});
-$("dtx").addEventListener("click",async()=>{const t=$("dtxt").value;try{await navigator.clipboard.writeText(t);$("dm").textContent="Texte copié : colle-le dans ta discussion."}catch(e){$("dtxt").select();$("dm").textContent="Sélectionné : fais Ctrl+C (ou Copier)."}});
+$("dsh").addEventListener("click",async()=>{if(!recap)return;try{await navigator.share({files:[recap.file],text:recap.text,title:"Scores Lettrix"})}catch(e){if(e.name!="AbortError")$("dm").textContent=T("Le partage n'a pas fonctionné : télécharge l'image à la place.")}});
+$("ddl").addEventListener("click",()=>{if(!recap)return;const a=document.createElement("a");a.href=URL.createObjectURL(recap.blob);a.download="lettrix-scores.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);$("dm").textContent=T("Image téléchargée.")});
+$("dtx").addEventListener("click",async()=>{const t=$("dtxt").value;try{await navigator.clipboard.writeText(t);$("dm").textContent=T("Texte copié : colle-le dans ta discussion.")}catch(e){$("dtxt").select();$("dm").textContent=T("Sélectionné : fais Ctrl+C (ou Copier).")}});
 
 /* dictionnaire : ODS8, la liste officielle du Scrabble francophone (411 000 mots, conjugaisons et pluriels compris).
    Repli sur l'ancienne liste si le premier fichier ne se charge pas. */
-let DICT=null,DICT_NAME="";const solved=new Map();
+let DICT=null,dictLang="fr",ACC=null;const DICTS={fr:null,en:null},loading={},solved=new Map();
+/* la forme accentuée d'un mot français, pour l'affichage seulement (les comparaisons se font sans accents) */
+const nice=w=>ACC&&game&&game.lang=="fr"&&ACC.get(w)||w;
 function possible(){
   if(!DICT||!game)return null;if(solved.has(game.id))return solved.get(game.id);
   const have=new Set(cells.join("")),out=[];
   for(const w of DICT){if(w.length<game.min)continue;let ok=true;for(const ch of w)if(!have.has(ch)){ok=false;break}if(ok&&findPath(w))out.push(w)}
   out.sort((a,b)=>b.length-a.length||a.localeCompare(b));solved.set(game.id,out);return out;
 }
-const SOURCES=[
+const SOURCES={fr:[
   {name:"ODS8 (Scrabble)",url:"https://cdn.jsdelivr.net/npm/scrabble-dictionary@1.3.0/fr/ods8.txt",parse:t=>t.split(/\r?\n/)},
   {name:"liste de secours",url:"https://cdn.jsdelivr.net/npm/an-array-of-french-words@2.0.0/index.json",parse:t=>JSON.parse(t).filter(x=>typeof x=="string"&&!/[\s'’-]/.test(x))}
-];
-async function loadDict(){
-  for(const src of SOURCES){
+],en:[
+  {name:"Collins (Scrabble)",url:"https://cdn.jsdelivr.net/npm/scrabble-dictionary@1.3.0/en/sowpods.txt",parse:t=>t.split(/\r?\n/)},
+  {name:"backup list",url:"https://cdn.jsdelivr.net/npm/an-array-of-english-words@2.0.0/index.json",parse:t=>JSON.parse(t).filter(x=>typeof x=="string"&&/^[a-z]+$/.test(x))}
+]};
+async function loadDict(lang){
+  for(const src of SOURCES[lang]){
     for(let attempt=0;attempt<2;attempt++){
       try{
         const r=await fetch(src.url);if(!r.ok)throw 0;
@@ -949,15 +1024,27 @@ async function loadDict(){
   }
   return null;
 }
-loadDict().then(res=>{
-  if(!res){DICT=false;say("Dictionnaire indisponible : seuls les mots contestés seront refusés.","bad");return}
-  DICT=res.s;DICT_NAME=res.name;solved.clear();
+/* accents.txt : une forme accentuée par ligne ; sans ce fichier, les mots s'affichent simplement sans accents */
+async function loadAccents(){
+  try{const r=await fetch("accents.txt");if(!r.ok)return;const m=new Map();
+    for(const x of (await r.text()).split(/\r?\n/))if(x&&x[0]!="#")m.set(norm(x),x.toUpperCase());
+    ACC=m;renderMine();renderPlayers()}catch(e){}
+}
+function ensureDict(l){
+  if(DICTS[l]||loading[l])return;loading[l]=true;
+  loadDict(l).then(res=>{loading[l]=false;DICTS[l]=res?res.s:false;if(l==dictLang)dictReady();if(l=="fr"&&!ACC)loadAccents()});
+}
+function useDict(l){dictLang=l;DICT=DICTS[l]||null;ensureDict(l)}
+function dictReady(){
+  if(!DICTS[dictLang]){DICT=false;say("Dictionnaire indisponible : seuls les mots contestés seront refusés.","bad");return}
+  DICT=DICTS[dictLang];solved.clear();if(!game||game.lang!=dictLang)return;
   const bad=found.filter(w=>!DICT.has(w));
-  if(bad.length){found=found.filter(w=>DICT.has(w));if(game)store.set("lx-found",{id:game.id,l:found});renderMine();say("Retirés (hors dictionnaire) : "+bad.join(", "),"bad")}
+  if(bad.length){found=found.filter(w=>DICT.has(w));if(game)store.set("lx-found",{id:game.id,l:found});renderMine();say(tr("Retirés (hors dictionnaire) : ","Removed (not in the dictionary): ")+bad.join(", "),"bad")}
   renderPlayers();showBestOnCover();
-});
+}
+$("lg").value=lang2(store.get("lx-words",UI));useDict($("lg").value);
 
-drawGrid();renderMine();renderPlayers();setInterval(tick,250);
+drawGrid();applyUI();setInterval(tick,250);
 const h=norm(location.hash);if(h){$("code").value=h;$("jn").className="";$("mk").className="alt";say("Entre ton prénom puis clique sur Rejoindre.")}
 }
 </script>
