@@ -171,7 +171,10 @@ textarea{width:100%;margin-top:8px;font:14px/1.4 Rubik,system-ui,sans-serif;back
           <select id="mi" aria-label="Lettres minimum"><option value="3" selected>3 lettres min.</option><option value="4">4 lettres min.</option><option value="5">5 lettres min.</option></select>
           <select id="rd" aria-label="Nombre de manches"><option value="0">Manches libres</option><option value="3" selected>3 manches</option><option value="5">5 manches</option><option value="10">10 manches</option></select>
           <button id="go" type="button">Nouvelle partie</button>
+          <button id="ry" type="button" aria-pressed="false" hidden>OK, on peut lancer !</button>
         </div>
+        <p class="note" id="cf" hidden></p>
+        <p class="note" id="rs" aria-live="polite" style="color:var(--ink);overflow-wrap:anywhere"></p>
       </div>
       <p class="note" id="hint">Une personne crée le salon et envoie le lien (ou le code) aux autres. Aucun compte nécessaire.</p>
     </div>
@@ -285,7 +288,9 @@ applyTheme();renderPerso();
 const BROKER="wss://broker.hivemq.com:8884/mqtt",TOPIC="lettrix-jeu-v1/";
 let cli=null,isHost=false,myId=null,roomCode="",timers=[],seen=new Map(),lastState=0,gotState=false;
 /* état partagé (tenu par l'hôte) ; b = tableau des scores, bk = dernière manche comptée, m = partie {n: manches prévues (0 = libre), k: manche en cours} */
-let S={g:null,p:{},b:{},bk:0,m:null};
+let S={g:null,p:{},b:{},bk:0,m:null,c:null};   // c = réglages choisis par l'hôte
+const readCfg=()=>({dur:+$("du").value,min:+$("mi").value,rounds:+$("rd").value});
+const validCfg=c=>c&&typeof c=="object"&&[60,120,180,240].includes(c.dur)&&[3,4,5].includes(c.min)&&ROUNDS.includes(c.rounds);
 const ROUNDS=[0,3,5,10];
 const validMatch=m=>m&&typeof m=="object"&&ROUNDS.includes(m.n)&&Number.isInteger(m.k)&&m.k>=1;
 /* identifiant gardé pendant la vie de l'onglet : recharger la page ne crée pas un deuxième joueur */
@@ -305,12 +310,12 @@ function enterRoom(code){
   roomCode=code;$("cd").textContent=code;$("out").hidden=true;$("in").hidden=false;
   $("go").disabled=phase=="play"||phase=="count";
   try{history.replaceState(null,"","#"+code)}catch(e){location.hash=code}
-  $("hint").textContent=isHost?"Tu es l'hôte : garde cette page ouverte pendant la partie. Envoie le lien à tes amis.":"Tu as rejoint le salon. N'importe qui peut lancer une nouvelle partie.";
+  $("hint").textContent=isHost?"Tu es l'hôte : toi seul(e) choisis les réglages et lances les manches. Garde cette page ouverte et envoie le lien à tes amis.":"Tu as rejoint le salon. L'hôte choisit les réglages et lance quand tout le monde a dit OK.";
 }
 function leaveRoom(){
   for(const t of timers)clearInterval(t),clearTimeout(t);timers=[];
   try{cli&&cli.end(true)}catch(e){}
-  cli=null;isHost=false;myId=null;roomCode="";S={g:null,p:{},b:{},bk:0,m:null};seen.clear();gotState=false;
+  cli=null;isHost=false;myId=null;roomCode="";S={g:null,p:{},b:{},bk:0,m:null,c:null};seen.clear();gotState=false;
   $("out").hidden=false;$("in").hidden=true;setStatus("Hors salon");
   try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
   renderPlayers();
@@ -327,7 +332,7 @@ function connect(onConnect,onMessage){
 function pub(sub,obj){if(cli&&cli.connected)try{cli.publish(TOPIC+roomCode+"/"+sub,JSON.stringify(obj))}catch(e){}}
 
 function createRoom(){
-  leaveRoom();isHost=true;myId="host";S={g:null,p:{host:{...profile(),w:null,x:null}},b:{},bk:0,m:null};
+  leaveRoom();isHost=true;myId="host";S={g:null,p:{host:{...profile(),w:null,x:null}},b:{},bk:0,m:null,c:readCfg()};
   const code=newCode();enterRoom(code);broadcast();
   setStatus("Ouverture du salon…");
   cli=connect(()=>{cli.subscribe(TOPIC+code+"/up");setStatus("Salon ouvert","live");broadcast()},
@@ -385,6 +390,9 @@ function handle(pid,d){               // côté hôte uniquement
   if(d.t=="hi"||d.t=="n")setProfile(p,d,pid);
   else if(d.t=="w"&&S.g&&d.r===S.g.id)p.w={r:d.r,l:wordList(d.l)};
   else if(d.t=="x"&&S.g&&d.r===S.g.id)p.x={r:d.r,l:wordList(d.l)};
+  else if(d.t=="r"){if(S.g&&Date.now()<S.g.start+S.g.dur*1000)return;p.r=d.v?1:0}
+  else if((d.t=="go"||d.t=="reset"||d.t=="cfg")&&pid!="host")return;   // réservé à l'hôte
+  else if(d.t=="cfg")S.c=readCfg();
   else if(d.t=="go"){
     const now=Date.now();
     if(S.g&&now<S.g.start+S.g.dur*1000)return;
@@ -395,7 +403,7 @@ function handle(pid,d){               // côté hôte uniquement
     if(!m||(m.n>0?m.k>=m.n:rounds>0)){S.m={n:rounds,k:1};S.b={}}else m.k++;
     for(const k of Object.keys(S.p))if(S.p[k].off){delete S.p[k];seen.delete(k)}
     S.g={id:now,seed:Math.floor(Math.random()*2**31),start:now+4000,dur,min};
-    for(const k in S.p){S.p[k].w=null;S.p[k].x=null;S.p[k].c=0}
+    for(const k in S.p){S.p[k].w=null;S.p[k].x=null;S.p[k].c=0;S.p[k].r=0}
   }else if(d.t=="reset"){
     S.b={};
     if(S.g&&Date.now()<S.g.start+S.g.dur*1000)S.m={n:S.m?S.m.n:0,k:1}; // la manche en cours devient la première
@@ -422,7 +430,7 @@ function onEvent(e){
 function onState(s,hostNow){
   if(Number.isFinite(hostNow))offset=hostNow-Date.now();
   const before=Object.keys(S.p).length;
-  S={g:validGame(s.g)?s.g:null,p:s.p&&typeof s.p=="object"?s.p:{},b:s.b&&typeof s.b=="object"?s.b:{},bk:Number.isFinite(s.bk)?s.bk:0,m:validMatch(s.m)?s.m:null};
+  S={g:validGame(s.g)?s.g:null,p:s.p&&typeof s.p=="object"?s.p:{},b:s.b&&typeof s.b=="object"?s.b:{},bk:Number.isFinite(s.bk)?s.bk:0,m:validMatch(s.m)?s.m:null,c:validCfg(s.c)?s.c:null};
   if(before>=1&&Object.keys(S.p).length>before)SFX.join();
   if(S.g&&(!game||S.g.id!==game.id))adopt(S.g);
   renderPlayers();
@@ -536,8 +544,15 @@ function adopt(g){
 }
 $("go").addEventListener("click",()=>{
   if(phase=="play"||phase=="count")return say("Une partie est déjà en cours.","bad");
-  send({t:"go",dur:+$("du").value,min:+$("mi").value,rounds:+$("rd").value});
+  if(!isHost)return;
+  if(notReady().length&&!goArmed){       // quelqu'un n'a pas dit OK : demander confirmation
+    goArmed=setTimeout(()=>{goArmed=null;renderMatch()},4000);renderMatch();return;
+  }
+  clearTimeout(goArmed);goArmed=null;
+  send({t:"go",...readCfg()});
 });
+$("ry").addEventListener("click",()=>{const me=S.p[myId];if(!me||isHost)return;const v=me.r?0:1;me.r=v;send({t:"r",v});renderMatch()});
+for(const id of ["du","mi","rd"])$(id).addEventListener("change",()=>{if(isHost)send({t:"cfg"})});
 $("rz").addEventListener("click",()=>{
   const b=$("rz");if(b.dataset.sure){delete b.dataset.sure;b.textContent="Remettre à zéro";send({t:"reset"});return}
   b.dataset.sure="1";b.textContent="Confirmer la remise à zéro";setTimeout(()=>{delete b.dataset.sure;b.textContent="Remettre à zéro"},4000);
@@ -625,7 +640,7 @@ function boardView(){            // tableau + manche terminée pas encore compt�
 }
 function renderBoard(){
   const {b,live}=boardView(),rows=Object.entries(b).filter(([,e])=>e&&Number.isFinite(e.t)).sort((x,y)=>y[1].t-x[1].t||y[1].v-x[1].v);
-  $("rz").hidden=!rows.length||!roomCode;$("sh").hidden=!rows.length;
+  $("rz").hidden=!rows.length||!isHost;$("sh").hidden=!rows.length;
   $("sb").innerHTML=rows.length?`<table><thead><tr><th>Joueur</th><th>Total</th><th>Manches</th><th>Victoires</th><th>Record</th></tr></thead><tbody>${rows.map(([n,e],i)=>`<tr class="${i==0?"lead":""}"><td>${i+1}. ${esc(n)}</td><td class="tot">${e.t}</td><td>${e.m}</td><td>${e.v}</td><td>${e.best}</td></tr>`).join("")}</tbody></table>`
     +(live?'<p class="note">Inclut la manche qui vient de se terminer (les contestations peuvent encore la modifier).</p>':"")
     :'<p class="note">Les scores s\'additionnent ici de manche en manche.</p>';
@@ -642,6 +657,8 @@ const LINES={
   solo:["En solo, {n} finit à la première place. Et à la dernière aussi.","{n} bat tous ses adversaires, c'est-à-dire personne."],
   final:["Une statue pour {n}, vite, avec un dictionnaire sous le bras.","{n} peut désormais corriger les messages de tout le monde.","Selon la légende, {n} connaît même les mots qui n'existent pas.","{n} entre dans l'histoire. Les autres entrent en révision."]
 };
+let goArmed=null;
+const notReady=()=>Object.entries(S.p).filter(([k,p])=>k!="host"&&p&&!p.off&&!p.r).map(([,p])=>cleanName(p.n)||"Joueur");
 const isFinal=()=>!!(S.m&&S.m.n>0&&S.m.k>=S.m.n&&game&&S.bk!==game.id);
 function verdict(){
   const r=results();if(!r||!r.length||peerList().some(p=>!p.words))return null;
@@ -664,6 +681,17 @@ function renderMatch(){
   const m=S.m,live=phase=="play"||phase=="count",inMatch=!!(m&&m.n>0&&(m.k<m.n||live));
   $("rd").disabled=inMatch||live;if(inMatch)$("rd").value=String(m.n);
   $("go").textContent=m&&m.n>0&&m.k<m.n?`Lancer la manche ${m.k+1}/${m.n}`:m&&m.n==0&&$("rd").value=="0"?"Nouvelle manche":"Nouvelle partie";
+  // l'hôte voit les réglages et le bouton de lancement, les autres le bouton OK
+  const me=S.p[myId],guests=Object.entries(S.p).filter(([k,p])=>k!="host"&&p&&!p.off).length,wait=notReady();
+  for(const id of ["du","mi","rd","go"])$(id).hidden=!isHost;
+  $("go").disabled=live||!roomCode;
+  if(goArmed&&!live)$("go").textContent="Lancer sans attendre ?";
+  $("ry").hidden=isHost;$("ry").disabled=live||!me;
+  const ok=!!(me&&me.r);$("ry").textContent=ok?"C'est noté (annuler)":"OK, on peut lancer !";
+  $("ry").className=ok?"alt":"";$("ry").setAttribute("aria-pressed",String(ok));
+  const c=S.c;$("cf").hidden=isHost||!c;
+  if(c)$("cf").textContent=`Réglages de l'hôte : ${c.dur/60} min · ${c.min} lettres min. · ${c.rounds?c.rounds+" manches":"manches libres"}`;
+  $("rs").textContent=live||!guests?"":wait.length?`En attente du OK de : ${wait.join(", ")}`:isHost?"Tout le monde est OK, tu peux lancer !":"Tout le monde est OK, l'hôte peut lancer.";
   $("mn").textContent=game?[roundLabel(),`Mots de ${game.min} lettres minimum`].filter(Boolean).join(" · "):"";
 }
 $("rd").addEventListener("change",renderMatch);
