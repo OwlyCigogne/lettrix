@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="lettrix-version" content="2026-12-16-4">
+<meta name="lettrix-version" content="2026-12-16-5">
 <title>Lettrix entre amis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -179,7 +179,8 @@ input,select{border:3px solid var(--line);border-radius:14px}
 /* créneaux du château au-dessus de la grille */
 .cren{position:absolute;left:50%;transform:translateX(-50%);top:-18px;width:calc(100% - 36px);width:calc(round(down,100% - 18px,56px) - 18px);height:18px;pointer-events:none}
 .cren rect.m{fill:var(--tray);stroke:var(--line);stroke-width:4}
-.cell{border:3px solid var(--line);border-radius:14px;box-shadow:inset 0 3px 0 #fff,inset 0 -6px 0 #e2cfa4}
+.cell{border:3px solid var(--line);border-radius:14px;box-shadow:inset 0 3px 0 var(--cube3,#fff),inset 0 -6px 0 var(--cube2,#e2cfa4)}
+.cell.hint,.cell.okc,.cell.again{color:#24163f}
 .cell.on{box-shadow:inset 0 3px 0 rgba(255,255,255,.4),inset 0 -6px 0 #c2331b}
 .cell.okc{box-shadow:inset 0 3px 0 #fff,inset 0 -6px 0 #7fcf9b}
 .cell.again{background:#cdeaff;box-shadow:inset 0 3px 0 #fff,inset 0 -6px 0 #86bfe6}
@@ -214,6 +215,7 @@ input,select{border:3px solid var(--line);border-radius:14px}
 #cxp button{flex:1 1 0;min-width:0;min-height:56px;padding:4px 6px;line-height:1.2;color:#140c30;animation:beat .6s 2}
 #cxp small{display:block;font:500 13px/1.2 Rubik,system-ui,sans-serif;letter-spacing:0}
 #cxG{background:#7be0a0;box-shadow:inset 0 -4px 0 #4db877}#cxB{background:#ff9a86;box-shadow:inset 0 -4px 0 #e0654d}
+.cell.gold:not(.on),.cell.tip1:not(.on),.cell.tip2:not(.on){color:#24163f}
 .cell.gold:not(.on){background:#ffc928;box-shadow:inset 0 3px 0 #fff0a8,inset 0 -6px 0 #d18f00}
 .cell.tip1:not(.on),.cell.tip2:not(.on){background:#c9b8ff;box-shadow:inset 0 3px 0 #fff,inset 0 -6px 0 #9478e0}
 .cell.tip1::before,.cell.tip2::before{content:"1";position:absolute;top:4%;left:9%;font-size:.36em;line-height:1.2;z-index:3}.cell.tip2::before{content:"2"}
@@ -226,10 +228,34 @@ input,select{border:3px solid var(--line);border-radius:14px}
 @keyframes crawl{from{transform:translateX(100%)}to{transform:translateX(-30px)}}
 #hen{position:absolute;z-index:5;width:44%;aspect-ratio:1;min-height:0;padding:0;border:0;background:none;box-shadow:none;display:grid;place-items:center;line-height:1;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;transition:left .45s cubic-bezier(.4,1.5,.6,1),top .45s cubic-bezier(.4,1.5,.6,1)}
 #hen[hidden]{display:none}#hen span{display:block;animation:wig .3s ease-in-out infinite alternate;pointer-events:none}
-.pw{display:grid;grid-template-columns:26px 30px minmax(0,1fr);gap:8px;align-items:center;min-height:48px;padding:4px 0;cursor:pointer}
-.pw input{width:24px;height:24px;min-height:0;margin:0;padding:0;accent-color:var(--tray);cursor:inherit}
-.pw i{font-style:normal;font-size:22px;line-height:1.2}.pw small{display:block;font-size:14px;color:var(--mute)}
-.pw.off i,.pw.off b{opacity:.45}.pw.lock{cursor:default}#pwB{margin-bottom:8px}#cxi h3{margin:14px 0 2px}
+/* pouvoirs : des tuiles à allumer ou éteindre */
+#pwG,#pwB{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.pw{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);gap:2px 6px;align-content:start;align-items:center;padding:9px 10px 10px;background:var(--bg);border:3px solid var(--tray);border-radius:14px;cursor:pointer}
+.pw input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:inherit}
+.pw:has(input:focus-visible){outline:3px solid var(--ink);outline-offset:2px}
+.pw i{font-style:normal;font-size:22px;line-height:1.2}.pw b{font-family:var(--fun);font-weight:400;font-size:17px;line-height:1.15;padding-right:20px}.pw small{grid-column:1/3;font-size:13px;line-height:1.35;color:var(--mute)}
+.pw::after{content:"✓";position:absolute;top:7px;right:7px;width:20px;height:20px;border-radius:50%;background:var(--tray);color:#140c30;font:800 13px/20px Rubik,sans-serif;text-align:center}
+.pw.off{border-color:var(--line)}.pw.off::after{content:"";background:none;box-shadow:inset 0 0 0 2px var(--mute);opacity:.6}.pw.off i,.pw.off b,.pw.off small{opacity:.6}
+.pw.lock{cursor:default}#cxi h3,#tabP h3{font-family:var(--fun);font-weight:400;font-size:18px;margin:16px 0 8px}
+/* réglages du salon */
+.flds{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:8px;margin-top:14px}
+.fld{display:block;font-size:13px;color:var(--mute)}.fld select{display:block;width:100%;margin-top:3px}.fld:has(select[hidden]){display:none}
+#pwl{width:100%;margin-top:10px}
+.cta button{width:100%;min-height:52px;font-size:19px}
+summary{cursor:pointer;min-height:32px}.rules summary b{font-family:var(--fun);font-weight:400;font-size:18px}.rules p{margin:6px 0 10px}
+/* avatars et personnalisation */
+.av{display:inline-grid;place-items:center;flex:none;width:32px;height:32px;border:2px solid var(--line);border-radius:10px;font:400 18px/1 var(--fun);color:#140c30}
+#cxs .av{width:24px;height:24px;border-radius:8px;font-size:14px}#cxs span.av{padding:0;display:inline-grid}
+.pv{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pv .av{width:64px;height:64px;border-width:3px;border-radius:18px;font-size:36px}.pv strong{font:400 24px/1.1 var(--fun);display:block;overflow-wrap:anywhere}.pv>div{flex:1 1 130px}
+.avs{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+.avs button{min-height:46px;padding:0;font-size:24px;line-height:1;background:var(--bg);box-shadow:none}.avs [aria-pressed=true]{border-color:var(--tray);background:var(--card)}
+.th .cb{width:30px;height:30px;display:grid;place-items:center;border:2px solid var(--line);border-radius:8px;font:400 18px/1 var(--fun);font-style:normal}
+.th .sk{width:30px;height:30px;border:2px solid var(--line);border-radius:8px}
+#fxl{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:60}
+#fxl i{position:absolute;top:-8vh;font-style:normal;font-size:30px;line-height:1;animation:fall 3s cubic-bezier(.3,.2,.7,1) both}#fxl i.c{width:11px;height:18px;border-radius:3px}
+#fxl i.up{animation-name:rise}
+@keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(116vh) rotate(var(--r))}}
+@keyframes rise{from{transform:translateY(116vh)}to{transform:translateY(-10vh) rotate(12deg)}}
 .cell.ice{background:#bfe9ff;color:#5d93b5;box-shadow:inset 0 3px 0 #fff,inset 0 -6px 0 #86c3e6;cursor:not-allowed}
 .cell.ice::before{content:"❄️";position:absolute;top:3%;right:6%;font-size:.42em;line-height:1.2;z-index:3}
 #cxs{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;scrollbar-width:none}
@@ -306,19 +332,27 @@ input,select{border:3px solid var(--line);border-radius:14px}
     </div>
     <div id="tabP" role="tabpanel" aria-labelledby="tbP" hidden>
       <div class="panel">
-        <h2>Ma couleur</h2>
+        <div class="pv"><span id="pva"></span><div><strong id="pvn"></strong><span class="you">Les autres te voient comme ça.</span></div><button id="rnd" type="button">Surprends-moi !</button></div>
+        <h3>Mon avatar</h3>
+        <div class="avs" id="avs"></div>
+        <h3>Ma couleur</h3>
         <div class="row" id="cols"></div>
-        <p class="note">Les autres joueurs la voient à côté de ton prénom.</p>
       </div>
       <div class="panel">
-        <h2>Thème du jeu</h2>
-        <div class="row" id="ths"></div>
-        <p class="note">Le thème change seulement ton écran.</p>
-      </div>
-      <div class="panel">
-        <h2><label for="vp">Ma phrase de victoire</label></h2>
+        <h2>Ma victoire</h2>
+        <label for="vp" class="you">Ma phrase de victoire</label>
         <input id="vp" maxlength="80" placeholder="Laisse vide pour une phrase surprise" style="width:100%">
-        <p class="note">Elle s'affiche chez tout le monde quand tu gagnes. Tes réglages restent enregistrés dans ce navigateur.</p>
+        <h3>Mon effet de victoire</h3>
+        <div class="row" id="efs"></div>
+        <p class="note">La phrase et l'effet s'affichent chez tout le monde quand tu gagnes.</p>
+      </div>
+      <div class="panel">
+        <h2>Mon écran</h2>
+        <h3>Thème du jeu</h3>
+        <div class="row" id="ths"></div>
+        <h3>Style des lettres</h3>
+        <div class="row" id="cubs"></div>
+        <p class="note">Le thème et les lettres changent ton écran et l'image des scores que tu partages. Tes réglages restent enregistrés dans ce navigateur.</p>
       </div>
     </div>
     <div id="tabJ" role="tabpanel" aria-labelledby="tbJ">
@@ -338,13 +372,14 @@ input,select{border:3px solid var(--line);border-radius:14px}
           <div><div class="you">Code du salon</div><div class="big" id="cd"></div></div>
           <div class="row"><button id="cp" type="button" class="alt">Copier le lien</button><button id="qt" type="button" class="alt">Quitter</button></div>
         </div>
-        <div class="row" style="margin-top:12px">
-          <select id="du" aria-label="Durée"><option value="60">1 min</option><option value="120">2 min</option><option value="180" selected>3 min</option><option value="240">4 min</option></select>
-          <select id="mi" aria-label="Lettres minimum"><option value="3" selected>3 lettres min.</option><option value="4">4 lettres min.</option><option value="5">5 lettres min.</option></select>
-          <select id="rd" aria-label="Nombre de manches"><option value="0">Manches libres</option><option value="3" selected>3 manches</option><option value="5">5 manches</option><option value="10">10 manches</option></select>
-          <select id="lg" aria-label="Langue des mots"><option value="fr">Mots français</option><option value="en">Mots anglais</option><option value="es">Mots espagnols</option></select>
+        <div class="flds">
+          <label class="fld">Durée<select id="du" aria-label="Durée"><option value="60">1 min</option><option value="120">2 min</option><option value="180" selected>3 min</option><option value="240">4 min</option></select></label>
+          <label class="fld">Lettres minimum<select id="mi" aria-label="Lettres minimum"><option value="3" selected>3 lettres min.</option><option value="4">4 lettres min.</option><option value="5">5 lettres min.</option></select></label>
+          <label class="fld">Nombre de manches<select id="rd" aria-label="Nombre de manches"><option value="0">Manches libres</option><option value="3" selected>3 manches</option><option value="5">5 manches</option><option value="10">10 manches</option></select></label>
+          <label class="fld">Langue des mots<select id="lg" aria-label="Langue des mots"><option value="fr">Mots français</option><option value="en">Mots anglais</option><option value="es">Mots espagnols</option></select></label>
         </div>
         <p class="note" id="cf" hidden></p>
+        <button id="pwl" type="button" class="alt" hidden></button>
         <div class="cta">
           <p class="note" id="rs" aria-live="polite" style="color:var(--ink);overflow-wrap:anywhere"></p>
           <button id="go" type="button">Nouvelle partie</button>
@@ -353,6 +388,14 @@ input,select{border:3px solid var(--line);border-radius:14px}
       </div>
       <p class="msg" id="m2" aria-live="polite" style="margin-bottom:0;overflow-wrap:anywhere"></p>
       <p class="note" id="hint">Une personne crée le salon et envoie le lien (ou le code) aux autres. Aucun compte nécessaire.</p>
+    </div>
+    <div class="panel inroom" id="res">
+      <h2 id="pt">Joueurs</h2>
+      <div id="pl"></div>
+    </div>
+    <div class="panel inroom">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Tableau des scores</h2><div class="row"><button id="sh" type="button" hidden>Partager</button><button id="rz" type="button" class="alt" hidden>Remettre à zéro</button></div></div>
+      <div id="sb"><p class="note">Les scores s'additionnent ici de manche en manche.</p></div>
     </div>
     <div class="panel" id="cxi" hidden>
       <h2>Mode Chaos</h2>
@@ -364,20 +407,12 @@ input,select{border:3px solid var(--line);border-radius:14px}
       <p class="note" id="pwn" aria-live="polite" style="color:var(--ink)"></p>
       <p class="note">Personne ne perd de points, et après une attaque on est protégé 15 secondes.</p>
     </div>
-    <div class="panel inroom" id="res">
-      <h2 id="pt">Joueurs</h2>
-      <div id="pl"></div>
-    </div>
-    <div class="panel inroom">
-      <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Tableau des scores</h2><div class="row"><button id="sh" type="button" hidden>Partager</button><button id="rz" type="button" class="alt" hidden>Remettre à zéro</button></div></div>
-      <div id="sb"><p class="note">Les scores s'additionnent ici de manche en manche.</p></div>
-    </div>
     </div>
   </section>
 </main>
 
 <div class="rules">
-  <p><b>Règles.</b> Relie des lettres voisines (y compris en diagonale) sans réutiliser un dé. Le minimum de lettres (3, 4 ou 5) se choisit au lancement de la partie ; le mot doit exister dans le dictionnaire du Scrabble (ODS8 en français, Collins en anglais, FILE en espagnol), conjugaisons et pluriels compris. Tape sans t'occuper des accents : le jeu les ajoute. En espagnol, le Ñ est une lettre à part. À la fin, les mots trouvés par plusieurs joueurs sont en jaune et rapportent la moitié de leurs points à chacun. Touche un mot pour voir sa définition. Si la personne qui a créé le salon ferme sa page, les autres l'attendent : il suffit de rouvrir le jeu sur le même appareil pour retrouver le salon et les scores.</p>
+  <details><summary><b>Règles.</b></summary><p>Relie des lettres voisines (y compris en diagonale) sans réutiliser un dé. Le minimum de lettres (3, 4 ou 5) se choisit au lancement de la partie ; le mot doit exister dans le dictionnaire du Scrabble (ODS8 en français, Collins en anglais, FILE en espagnol), conjugaisons et pluriels compris. Tape sans t'occuper des accents : le jeu les ajoute. En espagnol, le Ñ est une lettre à part. À la fin, les mots trouvés par plusieurs joueurs sont en jaune et rapportent la moitié de leurs points à chacun. Touche un mot pour voir sa définition. Si la personne qui a créé le salon ferme sa page, les autres l'attendent : il suffit de rouvrir le jeu sur le même appareil pour retrouver le salon et les scores.</p></details>
   <div class="scale"><span>3 lettres : 2 pts</span><span>4 : 4 pts</span><span>5 : 6 pts</span><span>6 : 8 pts</span><span>7 : 10 pts</span><span>8+ : 14 pts</span><span>Trouvé à plusieurs : moitié</span></div>
 </div>
 
@@ -409,7 +444,7 @@ const DICE=["ETUKNO","EVGTIN","DECAMP","IELRUW","EHIFSE","RECALS","ENTDOS","OFXR
 const DICE_EN=["EAOTNS","EIARTL","EOUSTH","EATHNR","EOSLDC","EINGTM","EURSPB","EALDKW","EOTNFY","EISCVH","EARMGX","AINTBJ","AORLPZ","OISHFY","OUTNDQ","IUGWMC"];
 /* 16 dés espagnols, composés d'après la fréquence des lettres ; le Ñ est une vraie lettre */
 const DICE_ES=["AEQRSI","AOÑNLE","EUJDTA","AOZRCE","EIFLNO","AUHSDE","AOVRNI","EAYLTS","AEBMCO","IOBRDA","AEGNLU","EOGSTI","AIMPDR","EOMCNL","AUPSTR","EIPDCN"];
-const COLORS=["#ff5a3c","#5fd38a","#4fb3ff","#f2b705","#d86bff","#ff8fb1","#3fd6c9","#c2e04a"];
+const COLORS=["#ff5a3c","#5fd38a","#4fb3ff","#f2b705","#d86bff","#ff8fb1","#3fd6c9","#c2e04a","#ff9d3c","#8f7bff","#f4ead2","#a9b8cc"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* majuscules sans accents ; le Ñ est gardé, car AÑO et ANO sont deux mots différents en espagnol */
@@ -428,7 +463,12 @@ const EN={
 "Elle s'affiche chez tout le monde quand tu gagnes. Tes réglages restent enregistrés dans ce navigateur.":"Everyone sees it when you win. Your settings are saved in this browser.",
 "Salon":"Room","Ton prénom":"Your name","Créer un salon":"Create a room","ou":"or","Code du salon":"Room code","Rejoindre":"Join","Copier le lien":"Copy link","Quitter":"Leave",
 "Durée":"Duration","Lettres minimum":"Minimum letters","3 lettres min.":"3+ letters","4 lettres min.":"4+ letters","5 lettres min.":"5+ letters",
-"Nombre de manches":"Number of rounds","Manches libres":"Endless rounds","3 manches":"3 rounds","5 manches":"5 rounds","10 manches":"10 rounds","Langue des mots":"Word language","Mots français":"French words","Chaos":"Chaos","Mode Chaos":"Chaos mode","Chaque mot remplit ta jauge, plus vite si tu es derrière les autres. Une fois pleine, elle te propose deux pouvoirs : un pour toi, un contre tous les autres. Tu n'en choisis qu'un ! Sur ordinateur, les touches 1 et 2 marchent aussi.":"Every word fills your gauge, faster when you are behind. Once full, it offers two powers: one for you, one against everyone else. You can only pick one! On a computer, keys 1 and 2 work too.",
+"Nombre de manches":"Number of rounds","Manches libres":"Endless rounds","3 manches":"3 rounds","5 manches":"5 rounds","10 manches":"10 rounds","Langue des mots":"Word language","Mots français":"French words","Chaos":"Chaos","Les autres te voient comme ça.":"This is how others see you.","Surprends-moi !":"Surprise me!","Mon avatar":"My avatar","Ma victoire":"My victory","Mon effet de victoire":"My victory effect","La phrase et l'effet s'affichent chez tout le monde quand tu gagnes.":"Everyone sees the line and the effect when you win.",
+"Mon écran":"My screen","Style des lettres":"Letter style","Le thème et les lettres changent ton écran et l'image des scores que tu partages. Tes réglages restent enregistrés dans ce navigateur.":"The theme and letters change your screen and the score image you share. Your settings are saved in this browser.",
+"Orange":"Orange","Indigo":"Indigo","Crème":"Cream","Argent":"Silver","Barbe à papa":"Cotton candy","Automne":"Autumn","Banquise":"Ice floe","Néon":"Neon","Ivoire":"Ivory","Bonbon":"Candy","Menthe":"Mint","Ciel":"Sky","Bois":"Wood","Ardoise":"Slate",
+"Confettis":"Confetti","Étoiles":"Stars","Cœurs":"Hearts","Ballons":"Balloons","Poules":"Hens","Fleurs":"Flowers","Aucun":"None",
+"Choisis tes réglages, puis lance la partie !":"Pick your settings, then start the game!","L'hôte va bientôt lancer la partie.":"The host will start the game soon.",
+"Mode Chaos":"Chaos mode","Chaque mot remplit ta jauge, plus vite si tu es derrière les autres. Une fois pleine, elle te propose deux pouvoirs : un pour toi, un contre tous les autres. Tu n'en choisis qu'un ! Sur ordinateur, les touches 1 et 2 marchent aussi.":"Every word fills your gauge, faster when you are behind. Once full, it offers two powers: one for you, one against everyone else. You can only pick one! On a computer, keys 1 and 2 work too.",
 "Indice":"Hint","montre les 2 premières cases d'un mot pas encore trouvé":"shows the first 2 tiles of a word you haven't found","Case en or":"Golden tile","pendant 15 secondes, un mot qui passe par elle compte double":"for 15 seconds, words going through it count double",
 "Brouillard":"Fog","floute la grille pendant 6 secondes, sauf autour du doigt":"blurs the grid for 6 seconds, except around your finger","Mots longs":"Long words","pendant 10 secondes, 5 lettres minimum":"for 10 seconds, 5 letters minimum","Fourmis":"Ants","les lettres gigotent pendant 8 secondes":"letters wriggle for 8 seconds",
 "Chasser la poule":"Shoo the hen away","Poule":"Hen","se promène sur la grille et cache des lettres ; touche-la 3 fois pour la chasser":"walks over the grid and hides letters; tap her 3 times to shoo her away","Roulette":"Roulette","ton prochain mot compte de 1 à 4 fois ses points, au hasard":"your next word is worth 1 to 4 times its points, at random",
@@ -463,6 +503,11 @@ const EN={
 };
 /* espagnol : même principe ; sert aussi aux petits bouts de phrase passés à tr() */
 const ES={
+"Les autres te voient comme ça.":"Así te ven los demás.","Surprends-moi !":"¡Sorpréndeme!","Mon avatar":"Mi avatar","Ma victoire":"Mi victoria","Mon effet de victoire":"Mi efecto de victoria","La phrase et l'effet s'affichent chez tout le monde quand tu gagnes.":"Todos ven la frase y el efecto cuando ganas.",
+"Mon écran":"Mi pantalla","Style des lettres":"Estilo de las letras","Le thème et les lettres changent ton écran et l'image des scores que tu partages. Tes réglages restent enregistrés dans ce navigateur.":"El tema y las letras cambian tu pantalla y la imagen de puntos que compartes. Tus ajustes se guardan en este navegador.",
+"Orange":"Naranja","Indigo":"Índigo","Crème":"Crema","Argent":"Plata","Barbe à papa":"Algodón de azúcar","Automne":"Otoño","Banquise":"Banquisa","Néon":"Neón","Ivoire":"Marfil","Bonbon":"Caramelo","Menthe":"Menta","Ciel":"Cielo","Bois":"Madera","Ardoise":"Pizarra",
+"Confettis":"Confeti","Étoiles":"Estrellas","Cœurs":"Corazones","Ballons":"Globos","Poules":"Gallinas","Fleurs":"Flores","Aucun":"Ninguno",
+"Choisis tes réglages, puis lance la partie !":"Elige los ajustes y empieza la partida.","L'hôte va bientôt lancer la partie.":"El anfitrión empezará pronto la partida.",
 "Mode Chaos":"Modo Caos","Chaos":"Caos","Chaque mot remplit ta jauge, plus vite si tu es derrière les autres. Une fois pleine, elle te propose deux pouvoirs : un pour toi, un contre tous les autres. Tu n'en choisis qu'un ! Sur ordinateur, les touches 1 et 2 marchent aussi.":"Cada palabra llena tu barra, más rápido si vas por detrás. Cuando está llena, te ofrece dos poderes: uno para ti y otro contra todos los demás. ¡Solo puedes elegir uno! En el ordenador también sirven las teclas 1 y 2.",
 "Indice":"Pista","montre les 2 premières cases d'un mot pas encore trouvé":"muestra las 2 primeras casillas de una palabra que no has encontrado","Case en or":"Casilla de oro","pendant 15 secondes, un mot qui passe par elle compte double":"durante 15 segundos, las palabras que pasan por ella valen el doble",
 "Brouillard":"Niebla","floute la grille pendant 6 secondes, sauf autour du doigt":"difumina el tablero durante 6 segundos, salvo alrededor del dedo","Mots longs":"Palabras largas","pendant 10 secondes, 5 lettres minimum":"durante 10 segundos, mínimo 5 letras","Fourmis":"Hormigas","les lettres gigotent pendant 8 secondes":"las letras se mueven durante 8 segundos",
@@ -559,22 +604,64 @@ const myName=()=>cleanName(nm.value)||T("Joueur");
 /* personnalisation : gardée dans ce navigateur */
 const cleanPhrase=s=>String(s||"").replace(/[\u0000-\u001f]/g," ").trim().slice(0,80);
 const validCol=k=>Number.isInteger(k)&&k>=0&&k<COLORS.length;
-const COLNAMES=["Rouge","Vert","Bleu","Jaune","Violet","Rose","Turquoise","Citron"];
+const COLNAMES=["Rouge","Vert","Bleu","Jaune","Violet","Rose","Turquoise","Citron","Orange","Indigo","Crème","Argent"];
+const AVATARS=["🦊","🐱","🐶","🐼","🐸","🐵","🦁","🐯","🐨","🐰","🐙","🦄","🐲","🦉","🐧","🐝","🦋","🐢","🦖","🐔","👻","🤖","👽","🧙","🧛","🥷","👑","🍄","🌵","🍕","🍩","🚀"];
+const validAv=a=>Number.isInteger(a)&&a>=0&&a<AVATARS.length;
+/* style des cases de la grille ; hi : reflet du haut */
+const STYLES=[
+  {n:"Ivoire",cube:"#fff6df",cube2:"#e2cfa4",hi:"#ffffff",ink:"#24163f"},
+  {n:"Bonbon",cube:"#ffd9ec",cube2:"#f09cc4",hi:"#ffffff",ink:"#6b1445"},
+  {n:"Menthe",cube:"#d8f8e5",cube2:"#92d4ad",hi:"#ffffff",ink:"#0f3f33"},
+  {n:"Ciel",cube:"#dceeff",cube2:"#97c1ec",hi:"#ffffff",ink:"#12315c"},
+  {n:"Bois",cube:"#e9c088",cube2:"#b9854a",hi:"#f8dcb0",ink:"#3d210c"},
+  {n:"Ardoise",cube:"#4a4468",cube2:"#2b2644",hi:"#756d9c",ink:"#fff8ea"}
+];
+/* effets de victoire : [nom, emojis] ; vide = confettis de couleur, null = aucun */
+const EFFECTS=[["Confettis",""],["Étoiles","⭐🌟✨"],["Cœurs","💖💜💛"],["Ballons","🎈"],["Poules","🐔🥚🐣"],["Fleurs","🌸🌼🌷"],["Aucun",null]];
+const validEf=e=>Number.isInteger(e)&&e>=0&&e<EFFECTS.length;
 const THEMES=[
   {n:"Crépuscule",bg:"#1f1548",card:"#3a2a78",tray:"#ffb92e",tray2:"#d98a12",sky1:"#2a1b66",sky2:"#8a3f8f",hill:"#1a1140"},
   {n:"Forêt",bg:"#0f3330",card:"#1d5a4f",tray:"#8be06a",tray2:"#5cb03e",sky1:"#123c4a",sky2:"#226b55",hill:"#0a2a2a"},
   {n:"Volcan",bg:"#3a1424",card:"#6a2438",tray:"#ff9a5a",tray2:"#dd6a2c",sky1:"#3d1238",sky2:"#9a3540",hill:"#260a1c"},
   {n:"Lagon",bg:"#0c2f55",card:"#17528a",tray:"#5fd6f5",tray2:"#2fa5cc",sky1:"#123a7a",sky2:"#1f6f9c",hill:"#0a2547"},
-  {n:"Minuit",bg:"#15151f",card:"#2c2c3d",tray:"#e9e4f7",tray2:"#b7aed2",sky1:"#0d0d18",sky2:"#34345a",hill:"#07070e"}
+  {n:"Minuit",bg:"#15151f",card:"#2c2c3d",tray:"#e9e4f7",tray2:"#b7aed2",sky1:"#0d0d18",sky2:"#34345a",hill:"#07070e"},
+  {n:"Barbe à papa",bg:"#4a1538",card:"#7f2a60",tray:"#ff9fcf",tray2:"#d8699f",sky1:"#5a1b5e",sky2:"#d8648f",hill:"#380f33"},
+  {n:"Automne",bg:"#33200f",card:"#643f1d",tray:"#ffb347",tray2:"#d27d1e",sky1:"#3a2140",sky2:"#b5582f",hill:"#25140b"},
+  {n:"Banquise",bg:"#1a2f4b",card:"#2f567d",tray:"#d7f3ff",tray2:"#92c5dd",sky1:"#1d3a66",sky2:"#6fa6c9",hill:"#14283f"},
+  {n:"Néon",bg:"#10261c",card:"#1e4632",tray:"#c6f04d",tray2:"#8db824",sky1:"#0b1c16",sky2:"#2b5c3c",hill:"#081510"}
 ];
 let myCol=store.get("lx-col",null),myTheme=store.get("lx-theme",0);
 if(!validCol(myCol))myCol=null;if(!THEMES[myTheme])myTheme=0;
+let myAv=store.get("lx-av",null),myStyle=store.get("lx-style",0),myEf=store.get("lx-ef",0);
+if(!validAv(myAv))myAv=null;if(!STYLES[myStyle])myStyle=0;if(!validEf(myEf))myEf=0;
+const avOf=pid=>{const a=pid=="me"||pid===myId?myAv:(S.p[pid]||{}).a;return validAv(a)?a:null};
+const initial=n=>([...String(n||"?")][0]||"?").toUpperCase();
+/* la pastille d'un joueur : son avatar, ou son initiale, sur sa couleur */
+const badge=(pid,name)=>{const a=avOf(pid);return `<span class="av" aria-hidden="true" style="background:${col(pid)}">${a==null?esc(initial(name)):AVATARS[a]}</span>`};
 $("vp").value=cleanPhrase(store.get("lx-phrase",""));
-const profile=()=>({n:myName(),k:myCol,v:cleanPhrase($("vp").value)});
-function applyTheme(){const t=THEMES[myTheme];for(const k of ["bg","card","tray","tray2","sky1","sky2","hill"])document.documentElement.style.setProperty("--"+k,t[k])}
+const profile=()=>({n:myName(),k:myCol,v:cleanPhrase($("vp").value),a:myAv,e:myEf});
+function applyTheme(){const t=THEMES[myTheme];for(const k of ["bg","card","tray","tray2","sky1","sky2","hill"])document.documentElement.style.setProperty("--"+k,t[k]);
+  const c=STYLES[myStyle],r=document.documentElement.style;r.setProperty("--cube",c.cube);r.setProperty("--cube2",c.cube2);r.setProperty("--cube3",c.hi);r.setProperty("--cubeInk",c.ink)}
 function renderPerso(){
   $("cols").innerHTML=COLORS.map((c,i)=>`<button type="button" class="sw" data-k="${i}" style="background:${c}" aria-label="${T(COLNAMES[i])}" title="${T(COLNAMES[i])}" aria-pressed="${i===myCol}"></button>`).join("");
-  $("ths").innerHTML=THEMES.map((t,i)=>`<button type="button" class="th" data-t="${i}" aria-pressed="${i===myTheme}"><i style="background:${t.tray}"></i>${T(t.n)}</button>`).join("");
+  $("ths").innerHTML=THEMES.map((t,i)=>`<button type="button" class="th" data-t="${i}" aria-pressed="${i===myTheme}"><i class="sk" style="background:linear-gradient(${t.sky1},${t.sky2} 62%,${t.tray} 62%)"></i>${T(t.n)}</button>`).join("");
+  $("avs").innerHTML=AVATARS.map((a,i)=>`<button type="button" data-a="${i}" aria-label="Avatar ${a}" aria-pressed="${i===myAv}">${a}</button>`).join("");
+  $("cubs").innerHTML=STYLES.map((c,i)=>`<button type="button" class="th" data-s="${i}" aria-pressed="${i===myStyle}"><i class="cb" style="background:${c.cube};color:${c.ink};box-shadow:inset 0 -4px 0 ${c.cube2}">A</i>${T(c.n)}</button>`).join("");
+  $("efs").innerHTML=EFFECTS.map(([n,e],i)=>`<button type="button" class="th" data-e="${i}" aria-pressed="${i===myEf}">${e?[...e][0]:e===null?"🚫":"🎉"} ${T(n)}</button>`).join("");
+  $("pva").innerHTML=badge(myCol==null&&myId&&S.p[myId]?myId:"me",myName());$("pvn").textContent=myName();
+}
+/* l'effet du gagnant, par-dessus la page ; les essais depuis la personnalisation passent aussi par là */
+function burst(e){
+  const s=EFFECTS[validEf(e)?e:0][1];if(s===null||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const old=$("fxl");if(old)old.remove();const box=document.createElement("div");box.id="fxl";box.setAttribute("aria-hidden","true");const em=[...s],R=Math.random;
+  box.innerHTML=Array.from({length:em.length?34:70},()=>`<i class="${em.length?(s=="🎈"?"up":""):"c"}" style="left:${(R()*98).toFixed(1)}%;--r:${Math.round(R()*900-450)}deg;animation-duration:${(2.2+R()*1.8).toFixed(2)}s;animation-delay:${(R()*1.2).toFixed(2)}s;${em.length?"":"background:"+COLORS[Math.floor(R()*8)]}">${em.length?em[Math.floor(R()*em.length)]:""}</i>`).join("");
+  document.body.appendChild(box);setTimeout(()=>box.remove(),5400);
+}
+let partied=0;
+function celebrate(){
+  const v=verdict();if(!v||!v.win||partied===game.id)return;partied=game.id;
+  const p=Object.values(S.p).find(p=>p&&p.n===v.win);
+  if(p&&peerList().length>1&&Date.now()-(game.start+game.dur*1000)<25000)burst(p.e);
 }
 function shareProfile(){if(roomCode)send({t:"n",...profile()});renderPlayers()}
 /* onglets Jeu et Chaos : le même écran, mais pas le même mode. Dans un salon, c'est celui de l'hôte qui compte */
@@ -583,7 +670,7 @@ const modeNow=()=>roomCode&&S.c?(S.c.x?1:0):mode;
 function renderTabs(){
   const p=!$("tabP").hidden,x=modeNow();
   $("tbP").setAttribute("aria-selected",String(p));$("tbJ").setAttribute("aria-selected",String(!p&&!x));$("tbC").setAttribute("aria-selected",String(!p&&!!x));
-  $("cxi").hidden=!x||phase=="play"||phase=="count";renderPowers();
+  $("cxi").hidden=!x||phase=="play"||phase=="count";$("pwl").hidden=!x;renderPowers();
 }
 /* pouvoirs du mode Chaos : l'hôte coche ceux de la partie, les invités voient son choix */
 const GOOD=["shield","star","hint","gold","spin","luck"],BAD=["ink","ice","fog","long","ants","hen"],POWERS=[...GOOD,...BAD];
@@ -600,10 +687,11 @@ let powers,pwUI="";
 function renderPowers(){
   if($("cxi").hidden)return;
   if(pwUI!==UI){pwUI=UI;
-    for(const [id,l] of [["pwG",GOOD],["pwB",BAD]])$(id).innerHTML=l.map(k=>`<label class="pw"><input type="checkbox" data-p="${k}"><i aria-hidden="true">${ICON[k]}</i><span><b>${esc(T(ITEMNAME[k]))}</b><small>${esc(T(ITEMTEXT[k]))}</small></span></label>`).join("");
+    for(const [id,l] of [["pwG",GOOD],["pwB",BAD]])$(id).innerHTML=l.map(k=>`<label class="pw"><input type="checkbox" data-p="${k}"><i aria-hidden="true">${ICON[k]}</i><b>${esc(T(ITEMNAME[k]))}</b><small>${esc(T(ITEMTEXT[k]))}</small></label>`).join("");
   }
   const guest=!!roomCode&&!isHost,on=guest?cleanPw(S.c&&S.c.pw):powers;
   for(const c of document.querySelectorAll("#cxi [data-p]")){c.checked=on.includes(c.dataset.p);c.disabled=guest;c.parentNode.classList.toggle("off",!c.checked);c.parentNode.classList.toggle("lock",guest)}
+  $("pwl").textContent=tr(`⚙️ Pouvoirs : ${on.length} sur ${POWERS.length}`,`⚙️ Powers: ${on.length} of ${POWERS.length}`,`⚙️ Poderes: ${on.length} de ${POWERS.length}`);
   $("pwn").textContent=T(guest?"C'est l'hôte qui choisit les pouvoirs.":"Décoche les pouvoirs que tu ne veux pas dans la partie.");
 }
 $("cxi").addEventListener("change",e=>{
@@ -621,16 +709,25 @@ function pickMode(x){
 }
 $("tbJ").addEventListener("click",()=>pickMode(0));
 $("tbC").addEventListener("click",()=>pickMode(1));
-$("tbP").addEventListener("click",()=>showTab(true));
+$("tbP").addEventListener("click",()=>{showTab(true);renderPerso()});
+$("pwl").addEventListener("click",()=>$("cxi").scrollIntoView({behavior:"smooth",block:"start"}));
 $("cols").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;myCol=+b.dataset.k;store.set("lx-col",myCol);renderPerso();shareProfile()});
 $("ths").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;myTheme=+b.dataset.t;store.set("lx-theme",myTheme);applyTheme();renderPerso()});
+$("avs").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=+b.dataset.a;myAv=a===myAv?null:a;store.set("lx-av",myAv);renderPerso();shareProfile()});
+$("cubs").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;myStyle=+b.dataset.s;store.set("lx-style",myStyle);applyTheme();renderPerso()});
+$("efs").addEventListener("click",e=>{const b=e.target.closest("[data-e]");if(!b)return;myEf=+b.dataset.e;store.set("lx-ef",myEf);renderPerso();shareProfile();burst(myEf)});
+$("rnd").addEventListener("click",()=>{
+  const r=n=>Math.floor(Math.random()*n);myAv=r(AVATARS.length);myCol=r(COLORS.length);myTheme=r(THEMES.length);myStyle=r(STYLES.length);myEf=r(EFFECTS.length-1);
+  for(const [k,v] of [["av",myAv],["col",myCol],["theme",myTheme],["style",myStyle],["ef",myEf]])store.set("lx-"+k,v);
+  applyTheme();renderPerso();shareProfile();burst(myEf);
+});
 $("vp").addEventListener("change",()=>{const v=cleanPhrase($("vp").value);$("vp").value=v;store.set("lx-phrase",v);shareProfile()});
-applyTheme();renderPerso();
+applyTheme();
 
 /* réseau : un hôte fait autorité ; tout passe par des relais MQTT publics (WebSocket sécurisé).
    Chacun est branché aux deux relais à la fois et y envoie tout : si l'un tombe, l'autre continue, sans bascule à faire.
    Chaque message porte un numéro q qui ne fait que monter : le double (ou un message en retard) est ignoré */
-const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"],TOPIC="lettrix-jeu-v6/";   // v3 : depuis l'espagnol, une ancienne page ne peut pas entrer dans un nouveau salon
+const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"],TOPIC="lettrix-jeu-v7/";   // v3 : depuis l'espagnol, une ancienne page ne peut pas entrer dans un nouveau salon
 let lastSent=0,lastQ=0;const ups=new Map(),nextQ=()=>lastSent=Math.max(Date.now(),lastSent+1);
 let cli=null,isHost=false,myId=null,roomCode="",timers=[],seen=new Map(),lastState=0,gotState=false;
 /* état partagé (tenu par l'hôte) ; b = tableau des scores, bk = dernière manche comptée, m = partie {n: manches prévues (0 = libre), k: manche en cours} */
@@ -647,7 +744,7 @@ function setProfile(p,d,pid){
   const base=cleanName(d.n)||"Joueur";let n=base,i=2;
   while(Object.entries(S.p).some(([q,o])=>q!==pid&&o.n===n))n=base.slice(0,17)+" "+i++;
   if(p.n&&p.n!==n&&S.b[p.n]&&!S.b[n]){S.b[n]=S.b[p.n];delete S.b[p.n]}
-  p.n=n;p.k=validCol(d.k)?d.k:null;p.v=cleanPhrase(d.v);
+  p.n=n;p.k=validCol(d.k)?d.k:null;p.v=cleanPhrase(d.v);p.a=validAv(d.a)?d.a:null;p.e=validEf(d.e)?d.e:0;
 }
 
 let lastStatus="Hors salon";
@@ -931,7 +1028,7 @@ function renderScores(){
   const on=!!(game&&(phase=="play"||phase=="count")),el=$("cxs");el.hidden=!on;if(!on)return;
   /* points de la manche en direct : les mots trouvés à plusieurs ne sont partagés qu'à la fin */
   const h=Object.entries(S.p).filter(([,p])=>p&&!p.off).map(([pid,p])=>({pid,n:cleanName(p.n)||T("Joueur"),s:+p.s||0})).sort((a,b)=>b.s-a.s)
-    .map((p,i,l)=>`<span class="${p.pid===myId?"me":""}"><i class="dot" style="background:${col(p.pid)}"></i><em>${i==0&&p.s>(l[1]?l[1].s:0)?"👑 ":""}${esc(p.n)}</em><b>${p.s}</b></span>`).join("");
+    .map((p,i,l)=>`<span class="${p.pid===myId?"me":""}">${badge(p.pid,p.n)}<em>${i==0&&p.s>(l[1]?l[1].s:0)?"👑 ":""}${esc(p.n)}</em><b>${p.s}</b></span>`).join("");
   if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}
 }
 function renderChaos(){         // aussi quatre fois par seconde, pour la fin des effets
@@ -1175,7 +1272,7 @@ function renderCover(){
   const b=$("cv").querySelector("b"),s=$("cv").querySelector("span");
   if(phase=="count")s.textContent=T("Prépare-toi…");
   else if(phase=="done"){b.textContent=T("Fin !");s.textContent=T("Compare tes mots avec les autres à droite.");showBestOnCover()}
-  else if(!game)s.textContent=T("Crée un salon ou rejoins celui d'un ami, puis lance la partie.");
+  else if(!game)s.textContent=T(!roomCode||$("in").hidden?"Crée un salon ou rejoins celui d'un ami, puis lance la partie.":isHost?"Choisis tes réglages, puis lance la partie !":"L'hôte va bientôt lancer la partie.");
 }
 /* changer la langue de l'interface */
 function applyUI(){
@@ -1287,10 +1384,10 @@ function verdict(){
   if(win.length>1)return{fin,title:`${tr("Égalité entre","Tie between")} ${names.slice(0,-1).join(", ")} ${tr("et","and")} ${names[names.length-1]}`,text:pick("tie")};
   const n=names[0],title=rows.length>1?tr(`${n} remporte la ${unit} !`,`${n} wins the ${unit}!`,`¡${n} gana la ${unit}!`):`${n} : ${top} pt${top>1?"s":""}`;
   const pl=Object.values(S.p).find(p=>p&&p.n===n),own=pl?cleanPhrase(pl.v):"";
-  if(own)return{fin,title,text:`« ${own} »`};
+  if(own)return{fin,win:n,title,text:`« ${own} »`};
   if(rows.length<2)return{fin,title,text:pick("solo",n)};
   const gap=top-rows[1].s;
-  return{fin,title,text:pick(fin?"final":gap<=4?"close":gap>=16&&top>=2*rows[1].s?"crush":"win",n)};
+  return{fin,win:n,title,text:pick(fin?"final":gap<=4?"close":gap>=16&&top>=2*rows[1].s?"crush":"win",n)};
 }
 /* les titres : calculés sur toute la partie, à la fin (ou après chaque manche en mode libre) ; tout le monde voit ceux de tout le monde, et chacun en a au moins un à soi */
 function awards(){
@@ -1349,10 +1446,11 @@ function setPl(h){if(h!==plHTML){plHTML=h;$("pl").innerHTML=h}}
 function renderPlayers(){
   setView();renderBoard();renderMatch();showBestOnCover();
   const r=results(),totals=Object.fromEntries(Object.entries(boardView().b).map(([n,e])=>[n,e.t]));
+  if(!game)renderCover();
   if(r){
-    $("pt").textContent=T("Résultats de la manche");
+    celebrate();$("pt").textContent=T("Résultats de la manche");
     const waiting=peerList().filter(p=>!p.words).length;
-    setPl(verdictHTML()+awardsHTML()+bestHTML()+r.map((p,i)=>`<div class="pl"><span class="dot" style="background:${col(p.pid)}"></span><strong>${i==0&&p.score>0&&r.length>1?'<span style="color:var(--tray)">'+T("1er")+' · </span>':""}${esc(p.name)}${p.me?` <span class="you">${T("(toi)")}</span>`:p.off?` <span class="you">${T("(a quitté)")}</span>`:""}</strong><span class="pts">${p.score}</span><span class="cnt">${countLabel(p)}</span>
+    setPl(verdictHTML()+awardsHTML()+bestHTML()+r.map((p,i)=>`<div class="pl">${badge(p.pid,p.name)}<strong>${i==0&&p.score>0&&r.length>1?'<span style="color:var(--tray)">'+T("1er")+' · </span>':""}${esc(p.name)}${p.me?` <span class="you">${T("(toi)")}</span>`:p.off?` <span class="you">${T("(a quitté)")}</span>`:""}</strong><span class="pts">${p.score}</span><span class="cnt">${countLabel(p)}</span>
       <div class="chips">${p.list.length?p.list.map(x=>`<button type="button" class="chip ${x.st}" data-w="${esc(x.w)}">${esc(nice(x.w))}<small>${x.pts||""}${multTag(x.k)}</small></button>`).join(""):`<span class="note">${T("Aucun mot.")}</span>`}</div></div>`).join("")
       +(waiting?`<p class="note">${tr(`En attente de ${waiting} joueur${s_(waiting)}`,`Waiting for ${waiting} player${s_(waiting)}`,`Esperando a ${waiting} jugador${waiting==1?"":"es"}`)}…</p>`:"")
       +`<p class="note">${T("Touche un mot pour voir sa définition.")}</p>`
@@ -1361,7 +1459,7 @@ function renderPlayers(){
   }else{
     $("pt").textContent=T("Joueurs");
     const ps=peerList();
-    setPl(ps.map(p=>`<div class="pl"><span class="dot" style="background:${col(p.pid)}"></span><strong>${esc(p.name)}${p.me?` <span class="you">${T("(toi)")}</span>`:""}${p.pid=="host"?` <span class="you">${T("hôte")}</span>`:""}</strong><span class="you">${phase=="play"&&game&&game.x?"":phase=="play"?`${p.c||0} ${tr("mot"+s_(p.c),"word"+(p.c==1?"":"s"))}`:totals[p.name]?totals[p.name]+" pts":""}</span></div>`).join("")
+    setPl(ps.map(p=>`<div class="pl">${badge(p.pid,p.name)}<strong>${esc(p.name)}${p.me?` <span class="you">${T("(toi)")}</span>`:""}${p.pid=="host"?` <span class="you">${T("hôte")}</span>`:""}</strong><span class="you">${phase=="play"&&game&&game.x?"":phase=="play"?`${p.c||0} ${tr("mot"+s_(p.c),"word"+(p.c==1?"":"s"))}`:totals[p.name]?totals[p.name]+" pts":""}</span></div>`).join("")
       +(!roomCode?`<p class="note">${T("Crée ou rejoins un salon pour jouer.")}</p>`:ps.length<2?`<p class="note">${T("Personne d'autre pour l'instant. Envoie le lien à tes amis.")}</p>`:""));
   }
 }
@@ -1440,58 +1538,71 @@ function recapText(d){
   if(d.board.length){L.push("",T("Classement général")+c);d.board.forEach(([n,e],i)=>L.push(`${i+1}. ${n}${c} ${e.t} pt${s_(e.t)} · ${e.m} ${tr("manche","round")}${s_(e.m)} · ${e.v} ${tr("victoire","win")}${s_(e.v)}`))}
   return L.join("\n");
 }
+/* l'image reprend le décor du site : thème choisi, ciel, tours, château, gros contours */
 async function recapImage(d){
   try{await document.fonts.load('40px "Lilita One"');await document.fonts.load("800 40px Rubik");await document.fonts.load("500 30px Rubik")}catch(e){}
-  const W=1080,P=56,F=s=>`${s} Rubik, system-ui, sans-serif`;
-  const gridH=d.cells?390:0,bestH=d.best&&d.game?120:0,roundH=d.rows.length?90+d.rows.length*84:0,boardH=d.board.length?130+d.board.length*62:0;
-  const awH=d.awards.length?84+d.awards.length*70:0,verH=d.verdict?110:0,H=190+gridH+verH+awH+bestH+roundH+boardH+90;
+  const W=1080,P=48,t=THEMES[myTheme],st=STYLES[myStyle],L="#140c30",INK="#fff8ea",MUTE="#d9d0f2",R=s=>`${s} Rubik, system-ui, sans-serif`,LI=s=>`${s}px "Lilita One", Rubik, sans-serif`;
+  const nA=Math.ceil(d.awards.length/2),topH=d.cells?502:0,roundH=d.rows.length?106+d.rows.length*88:0,awH=nA?98+nA*126:0,boardH=d.board.length?142+d.board.length*66:0;
+  const H=246+topH+roundH+awH+boardH+190;
   const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
   const rr=(X,Y,w,h,r,fill)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();x.fillStyle=fill;x.fill()};
-  const fit=(t,max,font)=>{x.font=font;let s=String(t);while(s.length>1&&x.measureText(s).width>max)s=s.slice(0,-2)+"…";return s};
-  x.fillStyle="#2a1b66";x.fillRect(0,0,W,H);
-  // en-tête
-  x.textBaseline="alphabetic";x.font='84px "Lilita One", Rubik, sans-serif';x.fillStyle="#f4f1e8";x.fillText("Lettr",P,118);
-  const lw=x.measureText("Lettr").width;x.fillStyle="#ffb92e";x.fillText("ix",P+lw,118);
-  x.font=F("500 28px");x.fillStyle="#d9d0f2";
-  x.fillText(`${new Date().toLocaleDateString(loc(),{weekday:"long",day:"numeric",month:"long"})}${d.game&&d.round?` · ${d.round}`:""}${d.game?` · ${d.game.dur/60} min · ${T(d.game.min+" lettres min.")} · ${T(wordsLabel(d.game.lang))}`:""}`,P,160);
-  let y=190;
-  // grille de la manche
+  /* une boîte du site : contour sombre, ombre dure dessous, reflet en haut */
+  const box=(X,Y,w,h,fill,o={})=>{const r=o.r||24,b=o.b||5;rr(X,Y+(o.sh??8),w,h,r,L);rr(X,Y,w,h,r,o.edge||L);rr(X+b,Y+b,w-2*b,h-2*b,r-b,o.top||"rgba(255,255,255,.16)");rr(X+b,Y+b+4,w-2*b,h-2*b-4,r-b,fill);if(o.low){x.save();x.clip();x.fillStyle=o.low;x.fillRect(X,Y+h-b-9,w,20);x.restore()}};
+  const fit=(s,max,font)=>{x.font=font;s=String(s);if(x.measureText(s).width<=max)return s;while(s.length>1&&x.measureText(s+"…").width>max)s=s.slice(0,-1);return s.trimEnd()+"…"};
+  const wrap=(s,max,font,n)=>{x.font=font;const out=[];let cur="";for(const w of String(s).split(" ")){const q=cur?cur+" "+w:w;if(cur&&x.measureText(q).width>max){out.push(cur);cur=w}else cur=q}if(cur)out.push(cur);
+    if(out.length>n){const rest=out.slice(n-1).join(" ");out.length=n-1;out.push(rest)}return out.map(l=>fit(l,max,font))};
+  const txt=(s,X,Y,font,fill,al="left")=>{x.font=font;x.fillStyle=fill;x.textAlign=al;x.fillText(s,X,Y);x.textAlign="left"};
+  const face=(X,Y,s,pid,name)=>{rr(X,Y,s,s,s*.3,L);rr(X+4,Y+4,s-8,s-8,s*.3-3,pid?col(pid):"#8f7bff");const a=pid?avOf(pid):null;x.textBaseline="middle";
+    txt(AVATARS[a]||initial(name),X+s/2,Y+s/2+(AVATARS[a]?s*.04:s*.02),AVATARS[a]?`${Math.round(s*.56)}px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`:LI(Math.round(s*.56)),L,"center");x.textBaseline="alphabetic"};
+  const pidOf=n=>(Object.entries(S.p).find(([,p])=>p&&p.n===n)||[])[0];
+
+  // ciel, lune, étoiles, puis les tours du site tout en bas
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,t.sky1);g.addColorStop(.9,t.sky2);x.fillStyle=g;x.fillRect(0,0,W,H);
+  const rs=rng(11);x.fillStyle="#fff";for(let i=0;i<H/22;i++){x.globalAlpha=.25+rs()*.45;x.beginPath();x.arc(rs()*W,rs()*H*.85,1.5+rs()*2.2,0,7);x.fill()}x.globalAlpha=.9;
+  x.fillStyle="#fff3cf";x.beginPath();x.arc(W-118,104,60,0,7);x.fill();x.fillStyle="#e7d3a0";x.globalAlpha=.5;for(const [X,Y,r] of [[W-138,90,11],[W-100,124,15],[W-96,80,7]]){x.beginPath();x.arc(X,Y,r,0,7);x.fill()}x.globalAlpha=1;
+  const path=q=>new Path2D(document.querySelector(".sky "+q).getAttribute("d"));
+  x.save();x.translate(0,H-800*W/1200);x.scale(W/1200,W/1200);x.fillStyle=t.hill;x.globalAlpha=.45;x.fill(path(".far"));x.globalAlpha=1;x.fill(path(".nearh"));x.fillStyle=t.tray;x.globalAlpha=.8;x.fill(path(".win"));x.restore();
+
+  // logo, comme en haut du site
+  const logo=[["L","#ff6b4a",-7,0],["e","#ffb92e",4,5],["t","#7be06a",-3,0],["t","#5fd0ff",6,7],["r","#c98bff",-5,0],["i","#ff8fc0",3,5],["x","#ffd84a",9,0]];
+  x.font=LI(132);x.lineJoin="round";let lx=(W-logo.reduce((s,[a])=>s+x.measureText(a).width+4,0))/2;
+  const at=logo.map(([a])=>{const w=x.measureText(a).width,q=lx+w/2;lx+=w+4;return q});
+  for(const pass of [0,1,2])logo.forEach(([a,f,deg,dy],i)=>{x.save();x.translate(at[i],92+dy+(pass==0?10:0));x.rotate(deg*Math.PI/180);x.font=LI(132);x.textAlign="center";x.strokeStyle=L;x.lineWidth=20;if(pass<2)x.strokeText(a,0,46);else{x.fillStyle=f;x.fillText(a,0,46)}x.restore()});
+  const info=[new Date().toLocaleDateString(loc(),{weekday:"long",day:"numeric",month:"long"}),d.game&&d.round,d.game&&`${d.game.dur/60} min`,d.game&&T(wordsLabel(d.game.lang))].filter(Boolean).join(" · ");
+  const il=fit(info,W-2*P-60,R("700 25px")),iw=x.measureText(il).width+48;rr((W-iw)/2,172,iw,46,23,L);txt(il,W/2,204,R("700 25px"),MUTE,"center");
+  let y=246;
+
+  // le château avec la grille ; à droite, le mot de la fin et le plus long mot
   if(d.cells){
-    const cs=80,g=10,gw=4*cs+3*g,gx=(W-gw)/2-14;rr(gx,y,gw+28,gw+28,24,"#ffb92e");
-    d.cells.forEach((l,i)=>{const cx=gx+14+(i%4)*(cs+g),cy=y+14+(i>>2)*(cs+g);rr(cx,cy,cs,cs,14,"#fbf7ec");
-      x.fillStyle="#1b2433";x.font=F(l=="QU"?"800 34px":"800 44px");x.textAlign="center";x.fillText(l=="QU"?"Qu":l,cx+cs/2,cy+cs/2+15);x.textAlign="left"});
-    y+=gridH;
+    const cs=90,gp=10,pad=18,bw=4*cs+3*gp+2*pad,gy=y+24;
+    for(let i=0;i<6;i++){rr(P+26+i*67,y,44,50,8,L);rr(P+31+i*67,y+5,34,45,5,t.tray)}
+    box(P,gy,bw,bw,t.tray,{top:"rgba(255,255,255,.5)",low:t.tray2});
+    d.cells.forEach((l,i)=>{const X=P+pad+(i%4)*(cs+gp),Y=gy+pad+(i>>2)*(cs+gp);rr(X,Y,cs,cs,16,L);rr(X+4,Y+4,cs-8,cs-8,12,st.cube2);rr(X+4,Y+4,cs-8,cs-15,12,st.cube);x.textBaseline="middle";txt(l=="QU"?"Qu":l,X+cs/2,Y+cs/2,LI(l=="QU"?42:54),st.ink,"center");x.textBaseline="alphabetic"});
+    const X=P+bw+26,w=W-P-X,bh=d.best?146:0,vh=bw-(bh?bh+24:0);
+    if(d.verdict){box(X,gy,w,vh,t.bg,{edge:t.tray});const T1=wrap(d.verdict.title,w-56,LI(42),2),T2=wrap(d.verdict.text,w-56,R("500 25px"),3);
+      let Y=gy+(vh-T1.length*48-T2.length*34-10)/2+38;for(const s of T1){txt(s,X+28,Y,LI(42),t.tray);Y+=48}Y+=2;for(const s of T2){txt(s,X+28,Y,R("500 25px"),INK);Y+=34}}
+    if(bh){const Y=gy+bw-bh;box(X,Y,w,bh,t.tray,{top:"rgba(255,255,255,.5)",low:t.tray2});txt(fit(T("Plus long mot possible"),w-56,R("700 24px")),X+28,Y+46,R("700 24px"),L);
+      txt(fit(nice(d.best.list[0]),w-56,LI(50)),X+28,Y+96,LI(50),L);txt(`${d.best.L} ${tr("lettres","letters")}`,X+28,Y+126,R("700 22px"),L)}
+    y+=topH;
   }
-  // mot de la fin
-  if(verH){x.fillStyle="#ffb92e";x.fillText(fit(d.verdict.title,W-2*P,F("800 38px")),P,y+36);
-    x.fillStyle="#f4f1e8";x.fillText(fit(d.verdict.text,W-2*P,F("500 26px")),P,y+78);y+=verH}
-  // titres
-  if(awH){x.fillStyle="#f4f1e8";x.font=F("700 34px");x.fillText(T("Les titres"),P,y+40);y+=64;
-    d.awards.forEach(a=>{x.fillStyle="#fff";x.font=F("500 34px");x.fillText(a.icon,P,y+38);
-      x.fillStyle="#ffb92e";x.fillText(fit(`${a.title} · ${a.names}`,W-2*P-64,F("700 28px")),P+64,y+26);
-      x.fillStyle="#d9d0f2";x.fillText(fit(a.why,W-2*P-64,F("500 23px")),P+64,y+54);y+=70});y+=20}
-  // plus long mot
-  if(bestH){rr(P,y,W-2*P,92,20,"#ffb92e");x.fillStyle="#1b2433";x.font=F("500 26px");x.fillText(T("Plus long mot possible"),P+28,y+36);
-    x.font=F("800 38px");x.fillText(fit(`${nice(d.best.list[0])} · ${d.best.L} ${tr("lettres","letters")}`,W-2*P-56,F("800 38px")),P+28,y+76);y+=bestH}
+  const panel=(h,title)=>{box(P,y,W-2*P,h-26,t.card);txt(title,P+28,y+54,LI(36),INK)};
   // résultats de la manche
-  if(roundH){x.font=F("700 34px");x.fillStyle="#f4f1e8";x.fillText(T("Résultats de la manche"),P,y+44);y+=70;
-    d.rows.forEach((p,i)=>{rr(P,y,W-2*P,72,18,"#43308a");x.fillStyle=col(p.pid);x.beginPath();x.arc(P+34,y+36,10,0,7);x.fill();
-      x.fillStyle="#f4f1e8";x.font=F("700 30px");x.fillText(fit(`${i+1}. ${p.name}`,360,F("700 30px")),P+58,y+46);
-      x.fillStyle="#d9d0f2";x.font=F("500 24px");x.fillText(fit(`${p.n} ${tr("mot","word")}${s_(p.n)}${p.best?" · "+p.best:""}`,360,F("500 24px")),P+440,y+45);
-      x.fillStyle="#ffb92e";x.font=F("800 40px");x.textAlign="right";x.fillText(`${p.score} pt${p.score>1?"s":""}`,W-P-24,y+50);x.textAlign="left";y+=84});
-    y+=20}
+  if(roundH){panel(roundH,T("Résultats de la manche"));d.rows.forEach((p,i)=>{const Y=y+72+i*88;box(P+20,Y,W-2*P-40,76,t.bg,{r:18,b:4,sh:0,edge:i==0&&p.score>0?t.tray:L,top:t.bg});
+      face(P+34,Y+12,52,p.pid,p.name);txt(fit(`${i==0&&p.score>0&&d.rows.length>1?"👑 ":""}${p.name}`,330,R("700 31px")),P+102,Y+49,R("700 31px"),INK);
+      txt(fit(`${p.n} ${tr("mot","word")}${s_(p.n)}${p.best?" · "+p.best:""}`,330,R("500 24px")),P+450,Y+47,R("500 24px"),MUTE);
+      txt(`${p.score} pt${s_(p.score)}`,W-P-42,Y+53,LI(42),t.tray,"right")});y+=roundH}
+  // titres, deux par ligne
+  if(awH){panel(awH,T("Les titres"));const w=(W-2*P-60)/2;d.awards.forEach((a,i)=>{const X=P+20+(i%2)*(w+20),Y=y+72+(i>>1)*126;box(X,Y,w,112,t.bg,{r:18,b:4,sh:0,top:t.bg});
+      x.textBaseline="middle";txt(a.icon,X+48,Y+58,`48px system-ui, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`,"#fff","center");x.textBaseline="alphabetic";
+      txt(fit(a.title,w-112,LI(29)),X+92,Y+38,LI(29),t.tray);txt(fit(a.names,w-112,R("700 23px")),X+92,Y+66,R("700 23px"),INK);txt(fit(a.why,w-112,R("500 19px")),X+92,Y+92,R("500 19px"),MUTE)});y+=awH}
   // classement général
-  if(boardH){x.font=F("700 34px");x.fillStyle="#f4f1e8";x.fillText(T("Classement général"),P,y+44);y+=76;
-    x.font=F("500 22px");x.fillStyle="#d9d0f2";x.textAlign="right";
-    [["Total",W-P-20],["Victoires",W-P-170],["Manches",W-P-330]].forEach(([t,X])=>x.fillText(T(t),X,y+10));x.textAlign="left";y+=30;
-    d.board.forEach(([n,e],i)=>{x.fillStyle="rgba(255,255,255,.1)";x.fillRect(P,y,W-2*P,2);
-      x.fillStyle="#f4f1e8";x.font=F(i==0?"700 30px":"500 30px");x.fillText(fit(`${i+1}. ${n}`,W-2*P-420,F("700 30px")),P,y+44);
-      x.textAlign="right";x.font=F("500 30px");x.fillText(String(e.m),W-P-330,y+44);x.fillText(String(e.v),W-P-170,y+44);
-      x.fillStyle="#ffb92e";x.font=F("800 34px");x.fillText(String(e.t),W-P-20,y+45);x.textAlign="left";y+=62});
-  }
-  x.font=F("500 22px");x.fillStyle="#d9d0f2";x.fillText(T("Joué entre amis sur Lettrix"),P,H-36);
+  if(boardH){panel(boardH,T("Classement général"));const C=[W-P-42,W-P-210,W-P-370];["Total","Victoires","Manches"].forEach((h,i)=>txt(T(h),C[i],y+88,R("700 21px"),MUTE,"right"));
+    d.board.forEach(([n,e],i)=>{const Y=y+100+i*66;x.fillStyle="rgba(255,255,255,.12)";x.fillRect(P+26,Y,W-2*P-52,2);face(P+30,Y+10,46,pidOf(n),n);
+      txt(fit(`${i+1}. ${n}`,420,R("700 29px")),P+92,Y+44,R("700 29px"),INK);txt(String(e.m),C[2],Y+44,R("500 28px"),INK,"right");txt(String(e.v),C[1],Y+44,R("500 28px"),INK,"right");txt(String(e.t),C[0],Y+46,LI(36),t.tray,"right")});y+=boardH}
+  txt(T("Joué entre amis sur Lettrix"),W/2,H-34,LI(28),INK,"center");
   return new Promise(res=>c.toBlob(b=>res({blob:b,url:c.toDataURL("image/png")}),"image/png"));
 }
+renderPerso();
 let recap=null;
 async function openRecap(){
   const d=recapData();if(!d.rows.length&&!d.board.length)return say("Joue au moins une manche pour partager les scores.","bad");
