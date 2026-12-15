@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="lettrix-version" content="2026-12-15-4">
+<meta name="lettrix-version" content="2026-12-15-5">
 <title>Lettrix entre amis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -30,6 +30,10 @@ main{max-width:1240px;margin:0 auto;padding:16px;display:grid;grid-template-colu
 html[lang=en] .wd:empty::before{content:"Swipe across the letters"}
 .wd.good{color:var(--ok);animation:pop .25s}.wd.bad{color:#ff8f78;animation:shake .3s}
 .say .msg{text-align:center;margin:0 0 8px;height:24px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wd.again{color:#7fd0ff;animation:nod .35s}
+.chip.again{animation:ring 1s;background:#7fd0ff;color:#140c30}
+@keyframes nod{0%,100%{transform:translateY(0)}35%{transform:translateY(5px)}70%{transform:translateY(-2px)}}
+@keyframes ring{0%{transform:scale(1)}25%{transform:scale(1.18)}100%{transform:scale(1)}}
 @keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
 @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 @keyframes beat{0%{transform:scale(1.12)}100%{transform:scale(1)}}
@@ -175,6 +179,7 @@ input,select{border:3px solid var(--line);border-radius:14px}
 .cell{border:3px solid var(--line);border-radius:14px;box-shadow:inset 0 3px 0 #fff,inset 0 -6px 0 #e2cfa4}
 .cell.on{box-shadow:inset 0 3px 0 rgba(255,255,255,.4),inset 0 -6px 0 #c2331b}
 .cell.okc{box-shadow:inset 0 3px 0 #fff,inset 0 -6px 0 #7fcf9b}
+.cell.again{background:#cdeaff;box-shadow:inset 0 3px 0 #fff,inset 0 -6px 0 #86bfe6}
 .cell.first::after{inset:3px 3px 8px;border-radius:8px}
 .grid.drop .cell{animation:drop .34s cubic-bezier(.3,1.5,.6,1) backwards}
 .grid.drop .cell:nth-child(-n+12){animation-delay:.05s}.grid.drop .cell:nth-child(-n+8){animation-delay:.1s}.grid.drop .cell:nth-child(-n+4){animation-delay:.15s}
@@ -406,6 +411,7 @@ function tone(f,d=.12,type="sine",v=.18,at=0){
 }
 const SFX={
   ok:n=>{const s=[523,659,784,1047,1319];const k=Math.min(5,Math.max(2,n-1));for(let i=0;i<k;i++)tone(s[i],.14,"triangle",.16,i*.07)},
+  again:()=>{tone(392,.1,"sine",.13);tone(392,.14,"sine",.1,.13)},
   bad:()=>{tone(196,.16,"square",.07);tone(147,.24,"square",.07,.09)},
   step:n=>tone(420+n*70,.05,"sine",.07),
   tick:()=>tone(1250,.05,"square",.05),
@@ -627,7 +633,7 @@ function light(path,cls){for(const c of G.children)c.classList.toggle(cls,path.i
 const AR=$("ar");let arrowTimer=null;
 function arrows(path,cls){
   clearTimeout(arrowTimer);path=path||[];
-  for(const c of G.children){c.classList.remove("okc");c.classList.toggle("first",path.length>0&&+c.dataset.i==path[0])}
+  for(const c of G.children){c.classList.remove("okc","again");c.classList.toggle("first",path.length>0&&+c.dataset.i==path[0])}
   if(path.length<2){AR.innerHTML="";return}
   const box=G.getBoundingClientRect();
   const ctr=i=>{const r=G.children[i].getBoundingClientRect();return[r.left-box.left+r.width/2,r.top-box.top+r.height/2,r.width]};
@@ -641,8 +647,8 @@ function arrows(path,cls){
   }
   AR.innerHTML=`<path d="${d}"/>`;
 }
-function flashPath(path){for(const c of G.children)c.classList.remove("hint");arrows(path,"ok");
-  for(const i of path)G.children[i].classList.add("okc");arrowTimer=setTimeout(()=>arrows([]),700)}
+function flashPath(path,cls="okc"){for(const c of G.children)c.classList.remove("hint");arrows(path,"ok");
+  for(const i of path)G.children[i].classList.add(cls);arrowTimer=setTimeout(()=>arrows([]),700)}
 /* le mot en cours, en grand au-dessus de la grille */
 let wordTimer=null;
 function showWord(t,k){const el=$("wd");clearTimeout(wordTimer);el.className="wd";void el.offsetWidth;
@@ -700,8 +706,13 @@ function submit(w,path){
   if(phase!="play")return;
   const no=t=>{SFX.bad();showWord(w,"bad");say(t,"bad")};
   if(w.length<game.min)return no(tr(`${game.min} lettres minimum dans cette partie.`,`${game.min} letters minimum in this game.`));
-  if(found.includes(w))return no(nice(w)+tr(" : déjà trouvé."," : already found."));
   path=path&&validPath(path)&&path.map(i=>cells[i]).join("")===w?path:findPath(w);
+  if(found.includes(w)){            // déjà dans ma liste : ni réussite ni erreur, tout passe en bleu
+    SFX.again();if(path)flashPath(path,"again");showWord(`${nice(w)} · ${tr("déjà trouvé","already found")}`,"again");say("");
+    const chip=$("fw").querySelector(`[data-w="${w}"]`);
+    if(chip){chip.classList.remove("again");void chip.offsetWidth;chip.classList.add("again");setTimeout(()=>chip.classList.remove("again"),1000)}
+    return;
+  }
   if(!path)return no(w+tr(" n'est pas dans la grille."," is not in the grid."));
   if(DICT===null)return no("Dictionnaire en cours de chargement, réessaie dans une seconde.");
   if(DICT&&!DICT.has(w))return no(w+tr(" n'est pas dans le dictionnaire."," is not in the dictionary."));
@@ -709,7 +720,7 @@ function submit(w,path){
 }
 function renderMine(){
   $("mc").textContent=found.length?`${found.length} ${tr("mot","word")}${s_(found.length)}`:"";
-  $("fw").innerHTML=found.length?found.slice().reverse().map(w=>`<span class="chip">${esc(nice(w))}<small>${pts(w)}</small></span>`).join(""):`<span class="note">${T("Aucun mot pour l'instant.")}</span>`;
+  $("fw").innerHTML=found.length?found.slice().reverse().map(w=>`<span class="chip" data-w="${esc(w)}">${esc(nice(w))}<small>${pts(w)}</small></span>`).join(""):`<span class="note">${T("Aucun mot pour l'instant.")}</span>`;
 }
 
 /* déroulé d'une partie */
