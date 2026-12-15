@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="lettrix-version" content="2026-12-15-5">
+<meta name="lettrix-version" content="2026-12-15-6">
 <title>Lettrix entre amis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -30,6 +30,7 @@ main{max-width:1240px;margin:0 auto;padding:16px;display:grid;grid-template-colu
 html[lang=en] .wd:empty::before{content:"Swipe across the letters"}
 .wd.good{color:var(--ok);animation:pop .25s}.wd.bad{color:#ff8f78;animation:shake .3s}
 .say .msg{text-align:center;margin:0 0 8px;height:24px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rh{width:100%;margin-bottom:8px}
 .wd.again{color:#7fd0ff;animation:nod .35s}
 .chip.again{animation:ring 1s;background:#7fd0ff;color:#140c30}
 @keyframes nod{0%,100%{transform:translateY(0)}35%{transform:translateY(5px)}70%{transform:translateY(-2px)}}
@@ -278,7 +279,7 @@ input,select{border:3px solid var(--line);border-radius:14px}
       <div class="row"><input id="nm" placeholder="Ton prénom" aria-label="Ton prénom" maxlength="20" style="flex:1 1 160px"></div>
       <div id="out">
         <div class="row" style="margin-top:10px">
-          <button id="mk" type="button">Créer un salon</button>
+          <button id="rh" type="button" hidden></button><button id="mk" type="button">Créer un salon</button>
           <span class="you">ou</span>
           <input id="code" placeholder="CODE" aria-label="Code du salon" maxlength="6">
           <button id="jn" type="button" class="alt">Rejoindre</button>
@@ -318,7 +319,7 @@ input,select{border:3px solid var(--line);border-radius:14px}
 </main>
 
 <div class="rules">
-  <p><b>Règles.</b> Relie des lettres voisines (y compris en diagonale) sans réutiliser un dé. Le minimum de lettres (3, 4 ou 5) se choisit au lancement de la partie ; le mot doit exister dans le dictionnaire du Scrabble (ODS8 en français, Collins en anglais), conjugaisons et pluriels compris. En français, tape sans t'occuper des accents : le jeu les ajoute. À la fin, les mots trouvés par plusieurs joueurs sont en jaune et rapportent la moitié de leurs points à chacun. Touche un mot pour voir sa définition. Si la personne qui a créé le salon ferme sa page, le salon s'arrête.</p>
+  <p><b>Règles.</b> Relie des lettres voisines (y compris en diagonale) sans réutiliser un dé. Le minimum de lettres (3, 4 ou 5) se choisit au lancement de la partie ; le mot doit exister dans le dictionnaire du Scrabble (ODS8 en français, Collins en anglais), conjugaisons et pluriels compris. En français, tape sans t'occuper des accents : le jeu les ajoute. À la fin, les mots trouvés par plusieurs joueurs sont en jaune et rapportent la moitié de leurs points à chacun. Touche un mot pour voir sa définition. Si la personne qui a créé le salon ferme sa page, les autres l'attendent : il suffit de rouvrir le jeu sur le même appareil pour retrouver le salon et les scores.</p>
   <div class="scale"><span>3 lettres : 2 pts</span><span>4 : 4 pts</span><span>5 : 6 pts</span><span>6 : 8 pts</span><span>7 : 10 pts</span><span>8+ : 14 pts</span><span>Trouvé à plusieurs : moitié</span></div>
 </div>
 
@@ -343,6 +344,7 @@ input,select{border:3px solid var(--line);border-radius:14px}
 </dialog>
 
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>window.mqtt||document.write('<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"><\/script>')</script>
 <script>
 {
 const DICE=["ETUKNO","EVGTIN","DECAMP","IELRUW","EHIFSE","RECALS","ENTDOS","OFXRIA","NAVEDZ","EIOATA","GLENYU","BMAQJO","TLIBRA","SPULTE","AIMSOR","ENHRIS"];
@@ -367,16 +369,16 @@ const EN={
 "Nombre de manches":"Number of rounds","Manches libres":"Endless rounds","3 manches":"3 rounds","5 manches":"5 rounds","10 manches":"10 rounds","Langue des mots":"Word language","Mots français":"French words","Mots anglais":"English words",
 "Tableau des scores":"Scoreboard","Partager":"Share","Remettre à zéro":"Reset","Confirmer la remise à zéro":"Confirm reset","Les scores s'additionnent ici de manche en manche.":"Scores add up here round after round.",
 "Règles.":"Rules.",
-"Relie des lettres voisines (y compris en diagonale) sans réutiliser un dé. Le minimum de lettres (3, 4 ou 5) se choisit au lancement de la partie ; le mot doit exister dans le dictionnaire du Scrabble (ODS8 en français, Collins en anglais), conjugaisons et pluriels compris. En français, tape sans t'occuper des accents : le jeu les ajoute. À la fin, les mots trouvés par plusieurs joueurs sont en jaune et rapportent la moitié de leurs points à chacun. Touche un mot pour voir sa définition. Si la personne qui a créé le salon ferme sa page, le salon s'arrête.":"Link neighbouring letters (diagonals included) without using a tile twice. The host picks the minimum word length (3, 4 or 5). Words must be in the Scrabble dictionary (Collins for English, ODS8 for French), plurals and verb forms included. In French, ignore the accents while typing: the game adds them. At the end, words found by several players turn yellow and give each of them half the points. Tap a word to see its definition. If the person who created the room closes their page, the room ends.",
+"Relie des lettres voisines (y compris en diagonale) sans réutiliser un dé. Le minimum de lettres (3, 4 ou 5) se choisit au lancement de la partie ; le mot doit exister dans le dictionnaire du Scrabble (ODS8 en français, Collins en anglais), conjugaisons et pluriels compris. En français, tape sans t'occuper des accents : le jeu les ajoute. À la fin, les mots trouvés par plusieurs joueurs sont en jaune et rapportent la moitié de leurs points à chacun. Touche un mot pour voir sa définition. Si la personne qui a créé le salon ferme sa page, les autres l'attendent : il suffit de rouvrir le jeu sur le même appareil pour retrouver le salon et les scores.":"Link neighbouring letters (diagonals included) without using a tile twice. The host picks the minimum word length (3, 4 or 5). Words must be in the Scrabble dictionary (Collins for English, ODS8 for French), plurals and verb forms included. In French, ignore the accents while typing: the game adds them. At the end, words found by several players turn yellow and give each of them half the points. Tap a word to see its definition. If the person who created the room closes their page, the others wait: reopening the game on the same device brings back the room and the scores.",
 "3 lettres : 2 pts":"3 letters: 2 pts","4 : 4 pts":"4: 4 pts","5 : 6 pts":"5: 6 pts","6 : 8 pts":"6: 8 pts","7 : 10 pts":"7: 10 pts","8+ : 14 pts":"8+: 14 pts","Trouvé à plusieurs : moitié":"Found by several: half",
 "Partager les scores":"Share the scores","Récapitulatif des scores en image":"Picture of the scores","Partager l'image":"Share picture","Télécharger l'image":"Download picture","Copier le texte":"Copy text","Fermer":"Close","Voir le texte du récap":"Show the recap text",
 "Rouge":"Red","Vert":"Green","Bleu":"Blue","Jaune":"Yellow","Violet":"Purple","Rose":"Pink","Turquoise":"Turquoise","Citron":"Lime","Crépuscule":"Twilight","Forêt":"Forest","Volcan":"Volcano","Lagon":"Lagoon","Minuit":"Midnight",
 "Joueur":"Player","Un joueur":"A player","Joueurs":"Players","Hors salon":"Not in a room","Module de connexion non chargé":"Connection module not loaded","Impossible de charger le module de connexion. Vérifie ta connexion internet puis recharge la page.":"Could not load the connection module. Check your internet connection, then reload the page.",
 "Reconnexion au relais…":"Reconnecting…","Relais injoignable, nouvelle tentative…":"Relay unreachable, trying again…","Ouverture du salon…":"Opening the room…","Salon ouvert":"Room open","Hors ligne : mode solo":"Offline: solo mode",
 "Entre le code du salon (5 caractères).":"Enter the room code (5 characters).","Connexion au relais…":"Connecting…","Recherche du salon…":"Looking for the room…","Connecté":"Connected","Salon introuvable":"Room not found",
-"Aucun salon ouvert avec ce code. Vérifie le code, ou demande à l'hôte de garder sa page ouverte.":"No open room with this code. Check the code, or ask the host to keep their page open.","L'hôte ne répond plus…":"The host is not responding…",
+"Aucun salon ouvert avec ce code. Vérifie le code, ou demande à l'hôte de garder sa page ouverte.":"No open room with this code. Check the code, or ask the host to keep their page open.","On attend le retour de l'hôte…":"Waiting for the host to come back…","Te revoilà ! Ton salon et les scores sont là.":"Welcome back! Your room and the scores are here.","Ton salon continue dans un autre onglet.":"Your room is now running in another tab.",
 "Une personne crée le salon et envoie le lien (ou le code) aux autres. Aucun compte nécessaire.":"One person creates the room and sends the link (or the code) to the others. No account needed.",
-"Tu es l'hôte : toi seul(e) choisis les réglages et lances les manches. Garde cette page ouverte et envoie le lien à tes amis.":"You are the host: only you choose the settings and start the rounds. Keep this page open and send the link to your friends.",
+"Tu es l'hôte : toi seul(e) choisis les réglages et lances les manches. Envoie le lien à tes amis. Si ta page se ferme, rouvre le jeu sur cet appareil pour retrouver ton salon.":"You are the host: only you choose the settings and start the rounds. Send the link to your friends. If your page closes, reopen the game on this device to get your room back.",
 "Tu as rejoint le salon. L'hôte choisit les réglages et lance quand tout le monde a dit OK.":"You joined the room. The host chooses the settings and starts once everyone is ready.",
 "Dictionnaire en cours de chargement, réessaie dans une seconde.":"The dictionary is still loading, try again in a second.","Dictionnaire indisponible : les mots ne seront pas vérifiés.":"Dictionary unavailable: words won't be checked.",
 "Une partie est déjà en cours.":"A round is already running.","Crée un salon ou rejoins celui d'un ami, puis lance la partie.":"Create a room or join a friend's, then start the game.","Prépare-toi…":"Get ready…","Fin !":"Time!","Compare tes mots avec les autres à droite.":"Compare your words with the others.",
@@ -456,8 +458,11 @@ $("ths").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b
 $("vp").addEventListener("change",()=>{const v=cleanPhrase($("vp").value);$("vp").value=v;store.set("lx-phrase",v);shareProfile()});
 applyTheme();renderPerso();
 
-/* réseau : un hôte fait autorité ; tout passe par un relais MQTT public (WebSocket sécurisé) */
-const BROKER="wss://broker.hivemq.com:8884/mqtt",TOPIC="lettrix-jeu-v2/";
+/* réseau : un hôte fait autorité ; tout passe par des relais MQTT publics (WebSocket sécurisé).
+   Chacun est branché aux deux relais à la fois et y envoie tout : si l'un tombe, l'autre continue, sans bascule à faire.
+   Chaque message porte un numéro q qui ne fait que monter : le double (ou un message en retard) est ignoré */
+const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"],TOPIC="lettrix-jeu-v2/";
+let lastSent=0,lastQ=0;const ups=new Map(),nextQ=()=>lastSent=Math.max(Date.now(),lastSent+1);
 let cli=null,isHost=false,myId=null,roomCode="",timers=[],seen=new Map(),lastState=0,gotState=false;
 /* état partagé (tenu par l'hôte) ; b = tableau des scores, bk = dernière manche comptée, m = partie {n: manches prévues (0 = libre), k: manche en cours} */
 let S={g:null,p:{},b:{},bk:0,m:null,c:null};   // c = réglages choisis par l'hôte
@@ -478,7 +483,7 @@ function setProfile(p,d,pid){
 
 let lastStatus="Hors salon";
 function setStatus(t,k){const s=$("st");lastStatus=t;s.className="status"+(k?" "+k:"");s.querySelector("span").textContent=T(t)}
-function renderHint(){$("hint").textContent=T(!roomCode||$("in").hidden?"Une personne crée le salon et envoie le lien (ou le code) aux autres. Aucun compte nécessaire.":isHost?"Tu es l'hôte : toi seul(e) choisis les réglages et lances les manches. Garde cette page ouverte et envoie le lien à tes amis.":"Tu as rejoint le salon. L'hôte choisit les réglages et lance quand tout le monde a dit OK.")}
+function renderHint(){$("hint").textContent=T(!roomCode||$("in").hidden?"Une personne crée le salon et envoie le lien (ou le code) aux autres. Aucun compte nécessaire.":isHost?"Tu es l'hôte : toi seul(e) choisis les réglages et lances les manches. Envoie le lien à tes amis. Si ta page se ferme, rouvre le jeu sur cet appareil pour retrouver ton salon.":"Tu as rejoint le salon. L'hôte choisit les réglages et lance quand tout le monde a dit OK.")}
 function newCode(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ";let c="";for(let i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];return c}
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 function enterRoom(code){
@@ -490,29 +495,74 @@ function enterRoom(code){
 function leaveRoom(){
   for(const t of timers)clearInterval(t),clearTimeout(t);timers=[];
   try{cli&&cli.end(true)}catch(e){}
-  cli=null;isHost=false;myId=null;roomCode="";S={g:null,p:{},b:{},bk:0,m:null,c:null};seen.clear();gotState=false;
+  cli=null;isHost=false;myId=null;roomCode="";S={g:null,p:{},b:{},bk:0,m:null,c:null};seen.clear();ups.clear();lastQ=0;gotState=false;
+  try{sessionStorage.removeItem("lx-hosting")}catch(e){}
+  // la manche du salon quitté ne doit pas déborder sur le suivant
+  if(game){endDrag(false);if($("wf").open)closeWord();game=null;cells=[];found=[];phase="idle";lastSec=null;
+    drawGrid();arrows([]);renderMine();showWord("");$("cv").hidden=false;$("cv").querySelector("b").textContent="?";renderCover();
+    $("w").value="";$("w").disabled=$("ok").disabled=true;$("ck").textContent="3:00";$("ck").classList.remove("low");$("pg").style.width="0"}
   $("out").hidden=false;$("in").hidden=true;setStatus("Hors salon");
   try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
   renderPlayers();
 }
-function connect(onConnect,onMessage){
+function connect(sub,onUp,onMessage){
   if(!window.mqtt){setStatus("Module de connexion non chargé","err");say("Impossible de charger le module de connexion. Vérifie ta connexion internet puis recharge la page.","bad");return null}
-  const c=mqtt.connect(BROKER,{clientId:"lx_"+rid(),clean:true,keepalive:30,reconnectPeriod:2000,connectTimeout:10000});
-  c.on("connect",onConnect);
-  c.on("message",(topic,buf)=>{let d;try{d=JSON.parse(buf.toString())}catch(e){return}if(d&&typeof d=="object")onMessage(topic,d)});
-  c.on("reconnect",()=>setStatus("Reconnexion au relais…","err"));
-  c.on("offline",()=>setStatus("Relais injoignable, nouvelle tentative…","err"));
-  return c;
+  const topic=TOPIC+roomCode+"/"+sub,list=[],net={
+    get connected(){return list.some(c=>c.connected)},
+    publish(t,m){for(const c of list)if(c.connected)try{c.publish(t,m)}catch(e){}},
+    end(){for(const c of list)try{c.end(true)}catch(e){}}};
+  const down=t=>{if(cli===net&&!net.connected)setStatus(t,"err")};   // on n'alerte que si les deux relais sont tombés
+  for(const url of BROKERS)try{
+    const c=mqtt.connect(url,{clientId:"lx_"+rid(),clean:true,keepalive:30,reconnectPeriod:2000,connectTimeout:10000});list.push(c);
+    c.on("connect",()=>c.subscribe(topic,()=>{if(cli===net)onUp()}));
+    c.on("message",(t,buf)=>{if(cli!==net)return;let d;try{d=JSON.parse(buf.toString())}catch(e){return}if(d&&typeof d=="object")onMessage(t,d)});
+    c.on("reconnect",()=>down("Reconnexion au relais…"));
+    c.on("offline",()=>down("Relais injoignable, nouvelle tentative…"));
+    c.on("error",()=>{});
+  }catch(e){}
+  return net;
 }
-function pub(sub,obj){if(cli&&cli.connected)try{cli.publish(TOPIC+roomCode+"/"+sub,JSON.stringify(obj))}catch(e){}}
+function pub(sub,obj){if(cli&&cli.connected)try{cli.publish(TOPIC+roomCode+"/"+sub,JSON.stringify({...obj,q:nextQ()}))}catch(e){}}
+
+/* retour de l'hôte : l'état du salon est gardé dans son navigateur à chaque envoi (3 h au plus).
+   own = l'onglet qui tient le salon ; s'il est repris ailleurs, l'ancien onglet lâche la main */
+const OWN=rid(),HOST_KEEP=3*3600*1000;
+function savedHost(){
+  const r=store.get("lx-host",null);
+  if(!r||typeof r!="object"||typeof r.code!="string"||!/^[A-Z]{4,6}$/.test(r.code)||!r.S||typeof r.S!="object"||!r.S.p||typeof r.S.p!="object"||!r.S.p.host)return null;
+  const age=Date.now()-r.at;return age<HOST_KEEP?{...r,alive:!r.gone&&age<8000}:null;
+}
+function saveHost(gone){          // faux si un autre onglet a repris ce salon
+  const r=store.get("lx-host",null);
+  if(r&&r.own!==OWN&&hosting){if(r.code===roomCode)return false;return true}   // un salon plus récent est ouvert ailleurs : on ne l'écrase pas
+  store.set("lx-host",{code:roomCode,S,q:lastSent,own:OWN,at:Date.now(),gone:!!gone});hosting=true;return true;
+}
+let hosting=false;
+const foundKey=()=>isHost?"lx-found-host":"lx-found";   // hôte et invité dans le même navigateur : listes séparées
+function resumeRoom(){
+  const r=savedHost();if(!r)return false;
+  leaveRoom();lastSent=Math.max(lastSent,+r.q||0);
+  S={g:validGame(r.S.g)?r.S.g:null,p:r.S.p,b:r.S.b&&typeof r.S.b=="object"?r.S.b:{},bk:Number.isFinite(r.S.bk)?r.S.bk:0,m:validMatch(r.S.m)?r.S.m:null,c:validCfg(r.S.c)?r.S.c:readCfg()};
+  const c=S.c;$("du").value=c.dur;$("mi").value=c.min;$("rd").value=c.rounds;$("lg").value=lang2(c.lang);
+  for(const k of Object.keys(S.p))if(k!="host")seen.set(k,Date.now());   // les amis ont 15 s pour se manifester
+  if(!nm.value)nm.value=cleanName(S.p.host.n);
+  openRoom(r.code);say("Te revoilà ! Ton salon et les scores sont là.","good");return true;
+}
+function renderResume(){const r=roomCode?null:savedHost(),b=$("rh");b.hidden=!r||r.alive;if(!b.hidden)b.textContent=tr("Reprendre mon salon ","Back to my room ")+r.code}
+$("rh").addEventListener("click",()=>{if(!resumeRoom())renderResume()});
+addEventListener("pagehide",()=>{if(isHost&&roomCode)saveHost(true)});
+setInterval(renderResume,2000);
 
 function createRoom(){
-  leaveRoom();isHost=true;myId="host";S={g:null,p:{host:{...profile(),w:null,x:null}},b:{},bk:0,m:null,c:readCfg()};
-  const code=newCode();enterRoom(code);broadcast();
-  setStatus("Ouverture du salon…");
-  cli=connect(()=>{cli.subscribe(TOPIC+code+"/up");setStatus("Salon ouvert","live");broadcast()},
+  leaveRoom();S={g:null,p:{host:{...profile(),w:null}},b:{},bk:0,m:null,c:readCfg()};openRoom(newCode());
+}
+function openRoom(code){
+  isHost=true;myId="host";hosting=false;enterRoom(code);try{sessionStorage.setItem("lx-hosting",code)}catch(e){}
+  broadcast();setStatus("Ouverture du salon…");
+  cli=connect("up",()=>{setStatus("Salon ouvert","live");broadcast()},
     (topic,d)=>{const pid=typeof d.from=="string"?d.from.slice(0,24):"";if(!pid||pid=="host")return;
       const isNew=!S.p[pid];seen.set(pid,Date.now());if(!isNew)delete S.p[pid].off;
+      if(Number.isFinite(d.q)&&d.t!="w"){if(d.q<=(ups.get(pid)||0))return;ups.set(pid,d.q)}
       if(d.t=="ping"){if(isNew)handle(pid,{...d,t:"hi"});return}
       handle(pid,d)});
   if(!cli){setStatus("Hors ligne : mode solo","err");return}
@@ -529,11 +579,9 @@ function createRoom(){
 function joinRoom(code){
   code=norm(code).slice(0,6);if(code.length<4)return say("Entre le code du salon (5 caractères).","bad");
   leaveRoom();isHost=false;myId=tabId();roomCode=code;setStatus("Connexion au relais…");
-  cli=connect(()=>{
-      setStatus("Recherche du salon…");
-      cli.subscribe(TOPIC+code+"/down",()=>{send({t:"hi",...profile()})});
-    },
-    (topic,d)=>{if(d.t=="e")return onEvent(d);
+  cli=connect("down",()=>{if(!gotState)setStatus("Recherche du salon…");send({t:"hi",...profile()})},
+    (topic,d)=>{if(Number.isFinite(d.q)){if(d.q<=lastQ)return;lastQ=d.q}
+      if(d.t=="e")return onEvent(d);
       if(d.t!="s"||!d.s||typeof d.s!="object")return;
       lastState=Date.now();
       if(!gotState){gotState=true;enterRoom(code);say("");setStatus("Connecté","live");
@@ -546,7 +594,7 @@ function joinRoom(code){
   timers.push(setInterval(()=>{
     if(!gotState)return;
     send({t:"ping",...profile()});
-    if(Date.now()-lastState>12000){setStatus("L'hôte ne répond plus…","err")}
+    if(Date.now()-lastState>12000){if(cli.connected)setStatus("On attend le retour de l'hôte…","err")}
   },4000));
 }
 function send(msg){
@@ -587,6 +635,7 @@ function handle(pid,d){               // côté hôte uniquement
   broadcast();
 }
 function broadcast(){
+  if(!saveHost()){leaveRoom();say("Ton salon continue dans un autre onglet.");return}
   const now=Date.now(),msg={t:"s",s:S,now};
   pub("down",msg);
   onState(JSON.parse(JSON.stringify(S)),now);
@@ -716,7 +765,7 @@ function submit(w,path){
   if(!path)return no(w+tr(" n'est pas dans la grille."," is not in the grid."));
   if(DICT===null)return no("Dictionnaire en cours de chargement, réessaie dans une seconde.");
   if(DICT&&!DICT.has(w))return no(w+tr(" n'est pas dans le dictionnaire."," is not in the dictionary."));
-  found.push(w);store.set("lx-found",{id:game.id,l:found});SFX.ok(w.length);flashPath(path);send({t:"f",len:w.length});showWord(`${nice(w)} +${pts(w)}`,"good");say("");renderMine();
+  found.push(w);store.set(foundKey(),{id:game.id,l:found});SFX.ok(w.length);flashPath(path);send({t:"f",len:w.length});showWord(`${nice(w)} +${pts(w)}`,"good");say("");renderMine();
 }
 function renderMine(){
   $("mc").textContent=found.length?`${found.length} ${tr("mot","word")}${s_(found.length)}`:"";
@@ -727,7 +776,7 @@ function renderMine(){
 function adopt(g){
   game={id:g.id,seed:g.seed,start:g.start-offset,dur:g.dur,min:g.min||3,lang:lang2(g.lang)};cells=roll(game.seed,game.lang);useDict(game.lang);
   showTab(false);if($("wf").open)closeWord();
-  const saved=store.get("lx-found",null);found=saved&&saved.id==game.id?saved.l:[];
+  const saved=store.get(foundKey(),null);found=saved&&saved.id==game.id?saved.l:[];
   drawGrid();arrows([]);renderMine();say("");showWord("");phase="";tick();
 }
 $("go").addEventListener("click",()=>{
@@ -748,7 +797,10 @@ $("rz").addEventListener("click",()=>{
 $("mk").addEventListener("click",()=>createRoom());
 $("jn").addEventListener("click",()=>joinRoom($("code").value));
 $("code").addEventListener("keydown",e=>{if(e.key=="Enter")joinRoom($("code").value)});
-$("qt").addEventListener("click",leaveRoom);
+$("qt").addEventListener("click",()=>{
+  if(isHost){const r=store.get("lx-host",null);if(r&&r.own===OWN)store.set("lx-host",null)}   // départ voulu : rien à reprendre
+  leaveRoom();renderResume();checkVersion();
+});
 $("cp").addEventListener("click",async()=>{
   const link=location.href.split("#")[0]+"#"+roomCode;
   try{await navigator.clipboard.writeText(link);say(tr("Lien copié : ","Link copied: ")+link,"good")}catch(e){say(tr("Lien à envoyer : ","Link to send: ")+link)}
@@ -1150,7 +1202,7 @@ function dictReady(){
   if(!DICTS[dictLang]){DICT=false;say("Dictionnaire indisponible : les mots ne seront pas vérifiés.","bad");return}
   DICT=DICTS[dictLang];solved.clear();if(!game||game.lang!=dictLang)return;
   const bad=found.filter(w=>!DICT.has(w));
-  if(bad.length){found=found.filter(w=>DICT.has(w));if(game)store.set("lx-found",{id:game.id,l:found});renderMine();say(tr("Retirés (hors dictionnaire) : ","Removed (not in the dictionary): ")+bad.join(", "),"bad")}
+  if(bad.length){found=found.filter(w=>DICT.has(w));if(game)store.set(foundKey(),{id:game.id,l:found});renderMine();say(tr("Retirés (hors dictionnaire) : ","Removed (not in the dictionary): ")+bad.join(", "),"bad")}
   renderPlayers();showBestOnCover();
 }
 $("lg").value=lang2(store.get("lx-words",UI));useDict($("lg").value);
@@ -1165,7 +1217,11 @@ async function checkVersion(){
 }
 checkVersion();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkVersion()});
 drawGrid();applyUI();setInterval(tick,250);
-const h=norm(location.hash);if(h){$("code").value=h;$("jn").className="";$("mk").className="alt";say("Entre ton prénom puis clique sur Rejoindre.")}
+/* page rechargée ou rouverte par l'hôte : on reprend le salon tout seul */
+const h=norm(location.hash),hs=savedHost();let mineTab=null;try{mineTab=sessionStorage.getItem("lx-hosting")}catch(e){}
+renderResume();
+if(hs&&(mineTab===hs.code||(h===hs.code&&!hs.alive)))resumeRoom();
+else if(h){$("code").value=h;$("jn").className="";$("mk").className="alt";say("Entre ton prénom puis clique sur Rejoindre.")}
 }
 </script>
 </body>
