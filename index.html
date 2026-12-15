@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="lettrix-version" content="2026-12-15-3">
+<meta name="lettrix-version" content="2026-12-15-4">
 <title>Lettrix entre amis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -72,7 +72,7 @@ h2{font-size:18px;margin:0 0 10px;font-weight:700}
 .chip{background:rgba(255,255,255,.1);border-radius:999px;padding:4px 10px;font-size:14px;font-weight:500;border:0;color:var(--ink);min-height:0;box-shadow:none;cursor:default}
 .chip small{opacity:.7;margin-left:4px}
 .chip.uniq{background:rgba(95,211,138,.22)}
-.chip.dup{text-decoration:line-through;opacity:.55}
+.chip.dup{background:rgba(255,185,46,.14);color:var(--tray)}
 button.chip{cursor:pointer}
 dialog:not([open]){display:none}
 dialog.flat{position:fixed;inset:0;margin:auto;height:fit-content;z-index:50}
@@ -313,8 +313,8 @@ input,select{border:3px solid var(--line);border-radius:14px}
 </main>
 
 <div class="rules">
-  <p><b>Règles.</b> Relie des lettres voisines (y compris en diagonale) sans réutiliser un dé. Le minimum de lettres (3, 4 ou 5) se choisit au lancement de la partie ; le mot doit exister dans le dictionnaire du Scrabble (ODS8 en français, Collins en anglais), conjugaisons et pluriels compris. En français, tape sans t'occuper des accents : le jeu les ajoute. À la fin, les mots trouvés par plusieurs joueurs sont barrés et ne comptent pas. Touche un mot pour voir sa définition. Si la personne qui a créé le salon ferme sa page, le salon s'arrête.</p>
-  <div class="scale"><span>3–4 lettres : 1 pt</span><span>5 : 2 pts</span><span>6 : 3 pts</span><span>7 : 5 pts</span><span>8+ : 11 pts</span></div>
+  <p><b>Règles.</b> Relie des lettres voisines (y compris en diagonale) sans réutiliser un dé. Le minimum de lettres (3, 4 ou 5) se choisit au lancement de la partie ; le mot doit exister dans le dictionnaire du Scrabble (ODS8 en français, Collins en anglais), conjugaisons et pluriels compris. En français, tape sans t'occuper des accents : le jeu les ajoute. À la fin, les mots trouvés par plusieurs joueurs sont en jaune et rapportent la moitié de leurs points à chacun. Touche un mot pour voir sa définition. Si la personne qui a créé le salon ferme sa page, le salon s'arrête.</p>
+  <div class="scale"><span>3 lettres : 2 pts</span><span>4 : 4 pts</span><span>5 : 6 pts</span><span>6 : 8 pts</span><span>7 : 10 pts</span><span>8+ : 14 pts</span><span>Trouvé à plusieurs : moitié</span></div>
 </div>
 
 <dialog id="wf" aria-label="Définition">
@@ -347,7 +347,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>String(s).replace(/[œŒ]/g,"oe").replace(/[æÆ]/g,"ae").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z]/g,"");
 const cleanName=s=>String(s||"").replace(/[\u0000-\u001f]/g,"").trim().slice(0,20);
-const pts=w=>{const n=w.length;return n<3?0:n<5?1:n==5?2:n==6?3:n==7?5:11};
+/* barème toujours pair : un mot trouvé à plusieurs vaut exactement la moitié, donc jamais zéro */
+const pts=w=>{const n=w.length;return n<3?0:n<8?2*n-4:14};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 /* langue de l'interface, propre à chaque joueur. T("phrase") cherche dans la table, tr(fr,en) sert aux phrases composées */
@@ -361,8 +362,8 @@ const EN={
 "Nombre de manches":"Number of rounds","Manches libres":"Endless rounds","3 manches":"3 rounds","5 manches":"5 rounds","10 manches":"10 rounds","Langue des mots":"Word language","Mots français":"French words","Mots anglais":"English words",
 "Tableau des scores":"Scoreboard","Partager":"Share","Remettre à zéro":"Reset","Confirmer la remise à zéro":"Confirm reset","Les scores s'additionnent ici de manche en manche.":"Scores add up here round after round.",
 "Règles.":"Rules.",
-"Relie des lettres voisines (y compris en diagonale) sans réutiliser un dé. Le minimum de lettres (3, 4 ou 5) se choisit au lancement de la partie ; le mot doit exister dans le dictionnaire du Scrabble (ODS8 en français, Collins en anglais), conjugaisons et pluriels compris. En français, tape sans t'occuper des accents : le jeu les ajoute. À la fin, les mots trouvés par plusieurs joueurs sont barrés et ne comptent pas. Touche un mot pour voir sa définition. Si la personne qui a créé le salon ferme sa page, le salon s'arrête.":"Link neighbouring letters (diagonals included) without using a tile twice. The host picks the minimum word length (3, 4 or 5). Words must be in the Scrabble dictionary (Collins for English, ODS8 for French), plurals and verb forms included. In French, ignore the accents while typing: the game adds them. At the end, words found by several players are crossed out and don't count. Tap a word to see its definition. If the person who created the room closes their page, the room ends.",
-"3–4 lettres : 1 pt":"3–4 letters: 1 pt","5 : 2 pts":"5: 2 pts","6 : 3 pts":"6: 3 pts","7 : 5 pts":"7: 5 pts","8+ : 11 pts":"8+: 11 pts",
+"Relie des lettres voisines (y compris en diagonale) sans réutiliser un dé. Le minimum de lettres (3, 4 ou 5) se choisit au lancement de la partie ; le mot doit exister dans le dictionnaire du Scrabble (ODS8 en français, Collins en anglais), conjugaisons et pluriels compris. En français, tape sans t'occuper des accents : le jeu les ajoute. À la fin, les mots trouvés par plusieurs joueurs sont en jaune et rapportent la moitié de leurs points à chacun. Touche un mot pour voir sa définition. Si la personne qui a créé le salon ferme sa page, le salon s'arrête.":"Link neighbouring letters (diagonals included) without using a tile twice. The host picks the minimum word length (3, 4 or 5). Words must be in the Scrabble dictionary (Collins for English, ODS8 for French), plurals and verb forms included. In French, ignore the accents while typing: the game adds them. At the end, words found by several players turn yellow and give each of them half the points. Tap a word to see its definition. If the person who created the room closes their page, the room ends.",
+"3 lettres : 2 pts":"3 letters: 2 pts","4 : 4 pts":"4: 4 pts","5 : 6 pts":"5: 6 pts","6 : 8 pts":"6: 8 pts","7 : 10 pts":"7: 10 pts","8+ : 14 pts":"8+: 14 pts","Trouvé à plusieurs : moitié":"Found by several: half",
 "Partager les scores":"Share the scores","Récapitulatif des scores en image":"Picture of the scores","Partager l'image":"Share picture","Télécharger l'image":"Download picture","Copier le texte":"Copy text","Fermer":"Close","Voir le texte du récap":"Show the recap text",
 "Rouge":"Red","Vert":"Green","Bleu":"Blue","Jaune":"Yellow","Violet":"Purple","Rose":"Pink","Turquoise":"Turquoise","Citron":"Lime","Crépuscule":"Twilight","Forêt":"Forest","Volcan":"Volcano","Lagon":"Lagoon","Minuit":"Midnight",
 "Joueur":"Player","Un joueur":"A player","Joueurs":"Players","Hors salon":"Not in a room","Module de connexion non chargé":"Connection module not loaded","Impossible de charger le module de connexion. Vérifie ta connexion internet puis recharge la page.":"Could not load the connection module. Check your internet connection, then reload the page.",
@@ -804,7 +805,7 @@ function scoreList(ps){
   return ps.map(p=>{
     const list=[...new Set(p.words)].map(w=>{
       const st=cnt[w]>1?"dup":"uniq";
-      return{w,st,pts:st=="uniq"?pts(w):0};
+      return{w,st,pts:st=="uniq"?pts(w):pts(w)/2};
     }).sort((a,b)=>b.w.length-a.w.length||a.w.localeCompare(b.w));
     return{...p,list,score:list.reduce((s,x)=>s+x.pts,0)};
   }).sort((a,b)=>b.score-a.score);
@@ -875,7 +876,7 @@ function verdict(){
   if(own)return{fin,title,text:`« ${own} »`};
   if(rows.length<2)return{fin,title,text:pick("solo",n)};
   const gap=top-rows[1].s;
-  return{fin,title,text:pick(fin?"final":gap<=2?"close":gap>=8&&top>=2*rows[1].s?"crush":"win",n)};
+  return{fin,title,text:pick(fin?"final":gap<=4?"close":gap>=16&&top>=2*rows[1].s?"crush":"win",n)};
 }
 /* les titres : calculés sur toute la partie, à la fin (ou après chaque manche en mode libre) ; tout le monde voit ceux de tout le monde, et chacun en a au moins un à soi */
 function awards(){
@@ -903,9 +904,9 @@ function awards(){
 }
 function awardsHTML(){const a=awards();if(!a.length)return"";const me=S.p[myId]&&S.p[myId].n;
   return `<div class="aw"><h3>${T("Les titres")}</h3>${a.order.map(n=>`<h4>${esc(n)}${n===me?` <span class="you">${T("(toi)")}</span>`:""}</h4>`+a.filter(x=>x.who.includes(n)).map(x=>`<div><i aria-hidden="true">${x.icon}</i><span><b>${esc(x.title)}</b><small>${esc(x.why)}</small></span></div>`).join("")).join("")}</div>`}
-/* « 14 mots trouvés », et combien rapportent des points quand certains sont barrés */
-function countLabel(p){const n=p.list.length,ok=p.list.filter(x=>x.st=="uniq").length;
-  return tr(`${n} mot${s_(n)} trouvé${s_(n)}`,`${n} word${s_(n)} found`)+(ok<n?tr(`, ${ok} compté${s_(ok)}`,`, ${ok} counted`):"")}
+/* « 14 mots trouvés », et combien ont été trouvés aussi par d'autres */
+function countLabel(p){const n=p.list.length,d=p.list.filter(x=>x.st=="dup").length;
+  return tr(`${n} mot${s_(n)} trouvé${s_(n)}`,`${n} word${s_(n)} found`)+(d?tr(`, dont ${d} en commun`,`, ${d} shared`):"")}
 function verdictHTML(){const v=verdict();return v?`<div class="verdict${v.fin?" final":""}"><b>${esc(v.title)}</b>${esc(v.text)}</div>`:""}
 const roundLabel=()=>S.m?`${tr("Manche","Round")} ${S.m.k}${S.m.n?"/"+S.m.n:""}`:"";
 function renderMatch(){
@@ -1010,7 +1011,7 @@ function showBestOnCover(){
 function recapData(){
   const r=results()||[],{b}=boardView();
   const board=Object.entries(b).filter(([,e])=>e&&Number.isFinite(e.t)).sort((x,y)=>y[1].t-x[1].t||y[1].v-x[1].v);
-  const rows=r.map(p=>{const ok=p.list.filter(x=>x.st=="uniq");const best=nice((ok[0]||p.list[0]||{}).w||"");return{name:p.name,score:p.score,n:p.list.length,best,pid:p.pid}});
+  const rows=r.map(p=>{const best=nice((p.list.slice().sort((a,b)=>b.pts-a.pts)[0]||{}).w||"");return{name:p.name,score:p.score,n:p.list.length,best,pid:p.pid}});
   return{rows,board,awards:awards(),verdict:verdict(),round:roundLabel(),best:longest(),game:r.length?game:null,cells:r.length?cells.slice():null};
 }
 function recapText(d){
