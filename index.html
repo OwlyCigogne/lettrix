@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="lettrix-version" content="2026-12-16-3">
+<meta name="lettrix-version" content="2026-12-16-4">
 <title>Lettrix entre amis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -224,6 +224,8 @@ input,select{border:3px solid var(--line);border-radius:14px}
 #ants{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:4}#ants[hidden]{display:none}
 #ants span{position:absolute;left:0;width:100%;font-size:26px;line-height:1;animation:crawl 4s linear infinite}#ants .r{animation-direction:reverse}#ants .r i{transform:scaleX(-1)}#ants i{display:inline-block;font-style:normal}
 @keyframes crawl{from{transform:translateX(100%)}to{transform:translateX(-30px)}}
+#hen{position:absolute;z-index:5;width:44%;aspect-ratio:1;min-height:0;padding:0;border:0;background:none;box-shadow:none;display:grid;place-items:center;line-height:1;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;transition:left .45s cubic-bezier(.4,1.5,.6,1),top .45s cubic-bezier(.4,1.5,.6,1)}
+#hen[hidden]{display:none}#hen span{display:block;animation:wig .3s ease-in-out infinite alternate;pointer-events:none}
 .pw{display:grid;grid-template-columns:26px 30px minmax(0,1fr);gap:8px;align-items:center;min-height:48px;padding:4px 0;cursor:pointer}
 .pw input{width:24px;height:24px;min-height:0;margin:0;padding:0;accent-color:var(--tray);cursor:inherit}
 .pw i{font-style:normal;font-size:22px;line-height:1.2}.pw small{display:block;font-size:14px;color:var(--mute)}
@@ -271,7 +273,7 @@ input,select{border:3px solid var(--line);border-radius:14px}
     </div>
     <div class="tray">
       <svg class="cren" aria-hidden="true"><defs><pattern id="cr" width="56" height="24" patternUnits="userSpaceOnUse"><rect class="m" x="4" y="2" width="30" height="30" rx="4"/></pattern></defs><rect width="100%" height="100%" fill="url(#cr)"/></svg>
-      <div class="gw"><div class="grid" id="g" aria-label="Grille de lettres"></div><svg id="ar" class="arrows" aria-hidden="true"></svg><div id="ants" aria-hidden="true" hidden><span style="top:6%"><i>🐜</i></span><span class="r" style="top:21%;animation-duration:3.1s"><i>🐜</i></span><span style="top:38%;animation-duration:2.6s;animation-delay:-1s"><i>🐜</i></span><span class="r" style="top:52%;animation-duration:3.6s;animation-delay:-2s"><i>🐜</i></span><span style="top:68%;animation-duration:3.3s;animation-delay:-2.4s"><i>🐜</i></span><span class="r" style="top:85%;animation-duration:2.8s;animation-delay:-.7s"><i>🐜</i></span></div></div>
+      <div class="gw"><div class="grid" id="g" aria-label="Grille de lettres"></div><svg id="ar" class="arrows" aria-hidden="true"></svg><button id="hen" type="button" tabindex="-1" aria-label="Chasser la poule" hidden><span>🐔</span></button><div id="ants" aria-hidden="true" hidden><span style="top:6%"><i>🐜</i></span><span class="r" style="top:21%;animation-duration:3.1s"><i>🐜</i></span><span style="top:38%;animation-duration:2.6s;animation-delay:-1s"><i>🐜</i></span><span class="r" style="top:52%;animation-duration:3.6s;animation-delay:-2s"><i>🐜</i></span><span style="top:68%;animation-duration:3.3s;animation-delay:-2.4s"><i>🐜</i></span><span class="r" style="top:85%;animation-duration:2.8s;animation-delay:-.7s"><i>🐜</i></span></div></div>
       <div class="cover" id="cv"><div><b>?</b><span>Crée un salon ou rejoins celui d'un ami, puis lance la partie.</span></div></div>
     </div>
     <div class="bar">
@@ -429,6 +431,7 @@ const EN={
 "Nombre de manches":"Number of rounds","Manches libres":"Endless rounds","3 manches":"3 rounds","5 manches":"5 rounds","10 manches":"10 rounds","Langue des mots":"Word language","Mots français":"French words","Chaos":"Chaos","Mode Chaos":"Chaos mode","Chaque mot remplit ta jauge, plus vite si tu es derrière les autres. Une fois pleine, elle te propose deux pouvoirs : un pour toi, un contre tous les autres. Tu n'en choisis qu'un ! Sur ordinateur, les touches 1 et 2 marchent aussi.":"Every word fills your gauge, faster when you are behind. Once full, it offers two powers: one for you, one against everyone else. You can only pick one! On a computer, keys 1 and 2 work too.",
 "Indice":"Hint","montre les 2 premières cases d'un mot pas encore trouvé":"shows the first 2 tiles of a word you haven't found","Case en or":"Golden tile","pendant 15 secondes, un mot qui passe par elle compte double":"for 15 seconds, words going through it count double",
 "Brouillard":"Fog","floute la grille pendant 6 secondes, sauf autour du doigt":"blurs the grid for 6 seconds, except around your finger","Mots longs":"Long words","pendant 10 secondes, 5 lettres minimum":"for 10 seconds, 5 letters minimum","Fourmis":"Ants","les lettres gigotent pendant 8 secondes":"letters wriggle for 8 seconds",
+"Chasser la poule":"Shoo the hen away","Poule":"Hen","se promène sur la grille et cache des lettres ; touche-la 3 fois pour la chasser":"walks over the grid and hides letters; tap her 3 times to shoo her away","Roulette":"Roulette","ton prochain mot compte de 1 à 4 fois ses points, au hasard":"your next word is worth 1 to 4 times its points, at random",
 "Décoche les pouvoirs que tu ne veux pas dans la partie.":"Untick the powers you don't want in the game.","C'est l'hôte qui choisit les pouvoirs.":"The host picks the powers.","Garde au moins un pouvoir.":"Keep at least one power.",
 "Pour toi":"For you","Scores en direct":"Live scores","Contre tous les autres":"Against everyone else","cache 4 lettres pendant 6 secondes":"hides 4 letters for 6 seconds","Gel":"Freeze","bloque 3 cases pendant 8 secondes":"locks 3 tiles for 8 seconds","fait tourner ta grille, pour repérer de nouveaux mots":"spins your grid, so you spot new words",
 "Encre":"Ink","cache 4 lettres du premier pendant 6 secondes":"hides 4 of the leader's letters for 6 seconds","Tornade":"Tornado","fait tourner la grille de tous les autres":"spins everyone else's grid","Bouclier":"Shield","bloque la prochaine attaque contre toi":"blocks the next attack against you","Étoile":"Star","double tes points pendant 10 secondes":"doubles your points for 10 seconds",
@@ -463,6 +466,8 @@ const ES={
 "Mode Chaos":"Modo Caos","Chaos":"Caos","Chaque mot remplit ta jauge, plus vite si tu es derrière les autres. Une fois pleine, elle te propose deux pouvoirs : un pour toi, un contre tous les autres. Tu n'en choisis qu'un ! Sur ordinateur, les touches 1 et 2 marchent aussi.":"Cada palabra llena tu barra, más rápido si vas por detrás. Cuando está llena, te ofrece dos poderes: uno para ti y otro contra todos los demás. ¡Solo puedes elegir uno! En el ordenador también sirven las teclas 1 y 2.",
 "Indice":"Pista","montre les 2 premières cases d'un mot pas encore trouvé":"muestra las 2 primeras casillas de una palabra que no has encontrado","Case en or":"Casilla de oro","pendant 15 secondes, un mot qui passe par elle compte double":"durante 15 segundos, las palabras que pasan por ella valen el doble",
 "Brouillard":"Niebla","floute la grille pendant 6 secondes, sauf autour du doigt":"difumina el tablero durante 6 segundos, salvo alrededor del dedo","Mots longs":"Palabras largas","pendant 10 secondes, 5 lettres minimum":"durante 10 segundos, mínimo 5 letras","Fourmis":"Hormigas","les lettres gigotent pendant 8 secondes":"las letras se mueven durante 8 segundos",
+"Chasser la poule":"Espantar a la gallina","Poule":"Gallina","se promène sur la grille et cache des lettres ; touche-la 3 fois pour la chasser":"se pasea por el tablero y tapa letras; tócala 3 veces para espantarla","Roulette":"Ruleta","ton prochain mot compte de 1 à 4 fois ses points, au hasard":"tu próxima palabra vale de 1 a 4 veces sus puntos, al azar",
+"Ton prochain mot compte de 1 à 4 fois !":"¡Tu próxima palabra vale de 1 a 4 veces!","Poule chassée, bien joué !":"¡Gallina espantada, bien hecho!","Prochain mot : × ?":"Próxima palabra: × ?","pas de chance !":"¡mala suerte!",
 "Décoche les pouvoirs que tu ne veux pas dans la partie.":"Desmarca los poderes que no quieras en la partida.","C'est l'hôte qui choisit les pouvoirs.":"El anfitrión elige los poderes.","Garde au moins un pouvoir.":"Deja al menos un poder.",
 "Un mot commence par ces deux cases !":"¡Una palabra empieza por estas dos casillas!","La case en or compte double !":"¡La casilla de oro vale el doble!","Compte double":"Vale el doble",
 "Pour toi":"Para ti","Scores en direct":"Puntos en directo","Contre tous les autres":"Contra todos los demás","cache 4 lettres pendant 6 secondes":"tapa 4 letras durante 6 segundos","Gel":"Hielo","bloque 3 cases pendant 8 secondes":"bloquea 3 casillas durante 8 segundos","fait tourner ta grille, pour repérer de nouveaux mots":"hace girar tu tablero para ver palabras nuevas","Ta grille tourne, regarde-la d'un œil neuf !":"¡Tu tablero gira, míralo con otros ojos!",
@@ -581,13 +586,17 @@ function renderTabs(){
   $("cxi").hidden=!x||phase=="play"||phase=="count";renderPowers();
 }
 /* pouvoirs du mode Chaos : l'hôte coche ceux de la partie, les invités voient son choix */
-const GOOD=["shield","star","hint","gold","spin"],BAD=["ink","ice","fog","long","ants"],POWERS=[...GOOD,...BAD];
-const ICON={shield:"🛡️",star:"⭐",hint:"💡",gold:"🏅",ink:"🦑",ice:"🧊",spin:"🌪️",fog:"🌫️",long:"📏",ants:"🐜"};
-const ITEMNAME={shield:"Bouclier",star:"Étoile",hint:"Indice",gold:"Case en or",ink:"Encre",ice:"Gel",spin:"Tornade",fog:"Brouillard",long:"Mots longs",ants:"Fourmis"};
+const GOOD=["shield","star","hint","gold","spin","luck"],BAD=["ink","ice","fog","long","ants","hen"],POWERS=[...GOOD,...BAD];
+const ICON={shield:"🛡️",star:"⭐",hint:"💡",gold:"🏅",ink:"🦑",ice:"🧊",spin:"🌪️",fog:"🌫️",long:"📏",ants:"🐜",luck:"🎰",hen:"🐔"};
+const ITEMNAME={shield:"Bouclier",star:"Étoile",hint:"Indice",gold:"Case en or",ink:"Encre",ice:"Gel",spin:"Tornade",fog:"Brouillard",long:"Mots longs",ants:"Fourmis",luck:"Roulette",hen:"Poule"};
 const ITEMTEXT={shield:"bloque la prochaine attaque contre toi",star:"double tes points pendant 10 secondes",hint:"montre les 2 premières cases d'un mot pas encore trouvé",gold:"pendant 15 secondes, un mot qui passe par elle compte double",
-  ink:"cache 4 lettres pendant 6 secondes",ice:"bloque 3 cases pendant 8 secondes",spin:"fait tourner ta grille, pour repérer de nouveaux mots",fog:"floute la grille pendant 6 secondes, sauf autour du doigt",long:"pendant 10 secondes, 5 lettres minimum",ants:"les lettres gigotent pendant 8 secondes"};
+  ink:"cache 4 lettres pendant 6 secondes",ice:"bloque 3 cases pendant 8 secondes",spin:"fait tourner ta grille, pour repérer de nouveaux mots",fog:"floute la grille pendant 6 secondes, sauf autour du doigt",long:"pendant 10 secondes, 5 lettres minimum",ants:"les lettres gigotent pendant 8 secondes",
+  luck:"ton prochain mot compte de 1 à 4 fois ses points, au hasard",hen:"se promène sur la grille et cache des lettres ; touche-la 3 fois pour la chasser"};
 const cleanPw=l=>{const r=POWERS.filter(k=>Array.isArray(l)&&l.includes(k));return r.length?r:POWERS.slice()};
-let powers=cleanPw(store.get("lx-pw",null)),pwUI="";
+/* on retient les pouvoirs décochés, pas les cochés : un pouvoir ajouté plus tard est donc actif d'office.
+   lx-pw : ancien format (liste des cochés, du temps où il y en avait dix) */
+let powers,pwUI="";
+{const old=store.get("lx-pw",null),off=store.get("lx-pwoff",Array.isArray(old)?POWERS.filter(k=>k!="luck"&&k!="hen"&&!old.includes(k)):[]);powers=cleanPw(POWERS.filter(k=>!Array.isArray(off)||!off.includes(k)))}
 function renderPowers(){
   if($("cxi").hidden)return;
   if(pwUI!==UI){pwUI=UI;
@@ -601,7 +610,7 @@ $("cxi").addEventListener("change",e=>{
   const k=e.target.dataset.p;if(!k||(roomCode&&!isHost))return renderPowers();
   const next=POWERS.filter(p=>p==k?e.target.checked:powers.includes(p));
   if(!next.length){renderPowers();$("pwn").textContent=T("Garde au moins un pouvoir.");return}
-  powers=next;store.set("lx-pw",powers);renderPowers();if(isHost)send({t:"cfg"});
+  powers=next;store.set("lx-pwoff",POWERS.filter(p=>!powers.includes(p)));renderPowers();if(isHost)send({t:"cfg"});
 });
 function showTab(p){$("tabP").hidden=!p;$("tabJ").hidden=p;renderTabs()}
 function pickMode(x){
@@ -621,7 +630,7 @@ applyTheme();renderPerso();
 /* réseau : un hôte fait autorité ; tout passe par des relais MQTT publics (WebSocket sécurisé).
    Chacun est branché aux deux relais à la fois et y envoie tout : si l'un tombe, l'autre continue, sans bascule à faire.
    Chaque message porte un numéro q qui ne fait que monter : le double (ou un message en retard) est ignoré */
-const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"],TOPIC="lettrix-jeu-v5/";   // v3 : depuis l'espagnol, une ancienne page ne peut pas entrer dans un nouveau salon
+const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"],TOPIC="lettrix-jeu-v6/";   // v3 : depuis l'espagnol, une ancienne page ne peut pas entrer dans un nouveau salon
 let lastSent=0,lastQ=0;const ups=new Map(),nextQ=()=>lastSent=Math.max(Date.now(),lastSent+1);
 let cli=null,isHost=false,myId=null,roomCode="",timers=[],seen=new Map(),lastState=0,gotState=false;
 /* état partagé (tenu par l'hôte) ; b = tableau des scores, bk = dernière manche comptée, m = partie {n: manches prévues (0 = libre), k: manche en cours} */
@@ -658,7 +667,7 @@ function leaveRoom(){
   cli=null;isHost=false;myId=null;roomCode="";S={g:null,p:{},b:{},bk:0,m:null,c:null};seen.clear();ups.clear();lastQ=0;gotState=false;
   try{sessionStorage.removeItem("lx-hosting")}catch(e){}
   // la manche du salon quitté ne doit pas déborder sur le suivant
-  stars=[];spun=0;ice=new Set();gold=-1;tip=null;G.classList.remove("fog","ants");$("ants").hidden=true;$("cx").hidden=$("cxs").hidden=true;
+  stars=[];spun=0;ice=new Set();gold=-1;tip=null;G.classList.remove("fog","ants");$("ants").hidden=$("hen").hidden=true;$("cx").hidden=$("cxs").hidden=true;
   if(game){endDrag(false);if($("wf").open)closeWord();game=null;cells=[];found=[];phase="idle";lastSec=null;
     drawGrid();arrows([]);renderMine();showWord("");$("cv").hidden=false;$("cv").querySelector("b").textContent="?";renderCover();
     $("w").value="";$("w").disabled=$("ok").disabled=true;$("ck").textContent="3:00";$("ck").classList.remove("low");$("pg").style.width="0"}
@@ -771,7 +780,7 @@ function handle(pid,d){               // côté hôte uniquement
   if(d.t=="f"){                       // un joueur a trouvé un mot : on prévient tout le monde (sans dévoiler le mot)
     if(!S.g)return;const len=Math.min(16,Math.max(3,+d.len||3));p.c=(p.c|0)+1;
     const ev={t:"e",pid,n:p.n,len,c:p.c};pub("down",ev);onEvent(ev);
-    if(chaosLive()){chaosWord(pid,p,len,d.d);broadcast()}
+    if(chaosLive()){if(d.lu)delete p.lu;chaosWord(pid,p,len,d.d);broadcast()}
     return;
   }
   if(d.t=="hi"||d.t=="n")setProfile(p,d,pid);
@@ -790,7 +799,7 @@ function handle(pid,d){               // côté hôte uniquement
     if(!m||(m.n>0?m.k>=m.n:rounds>0)||(m.x?1:0)!=x){S.m={n:rounds,k:1,x};S.b={}}else m.k++;
     for(const k of Object.keys(S.p))if(S.p[k].off){delete S.p[k];seen.delete(k)}
     S.g={id:now,seed:Math.floor(Math.random()*2**31),start:now+4000,dur,min,lang:lang2(d.lang),x,...(x?{pw:cleanPw(d.pw)}:{})};S.a=null;
-    for(const k in S.p){const q=S.p[k];q.w=null;q.c=0;q.r=0;for(const f of ["s","j","o","h","st","im","ik","iz","z","fg","lg","an","hi","go"])delete q[f]}
+    for(const k in S.p){const q=S.p[k];q.w=null;q.c=0;q.r=0;for(const f of ["s","j","o","h","st","im","ik","iz","z","fg","lg","an","he","hi","go","lu"])delete q[f]}
   }else if(d.t=="reset"){
     S.b={};
     if(S.g&&Date.now()<S.g.start+S.g.dur*1000)S.m={n:S.m?S.m.n:0,k:1,x:S.g.x?1:0}; // la manche en cours devient la première
@@ -802,19 +811,19 @@ function handle(pid,d){               // côté hôte uniquement
 /* mode Chaos, côté hôte : jauge, tirage des objets et attaques.
    Par joueur : s points de la manche, j jauge (0 à 1), o [pouvoir pour soi, pouvoir contre les autres], h bouclier, st fin de l'étoile, im protégé jusqu'à, z rotation, hi indice, go case en or ; FX : champ et durée de chaque attaque.
    SAFE dépasse la durée de toutes les attaques : deux attaques ne se superposent jamais */
-const GAUGE=20,SAFE=15000,FX={ink:["ik",6000],ice:["iz",8000],fog:["fg",6000],long:["lg",10000],ants:["an",8000]};
+const GAUGE=20,SAFE=15000,FX={ink:["ik",6000],ice:["iz",8000],fog:["fg",6000],long:["lg",10000],ants:["an",8000],hen:["he",12000]};
 const chaosLive=()=>{const n=Date.now();return !!S.g&&n>=S.g.start&&n<S.g.start+S.g.dur*1000};
 function standing(){return Object.entries(S.p).filter(([,p])=>p&&!p.off).map(([pid,p])=>({pid,p,s:((S.b[p.n]||{}).t||0)+(p.s||0)})).sort((a,b)=>b.s-a.s)}
 function lag(pid){const r=standing(),me=r.find(x=>x.pid==pid);return !me||r.length<2?0:r.filter(x=>x.s>me.s).length/(r.length-1)}   // 0 = en tête, 1 = dernier
 function drawItems(p,f){          // en tête : plutôt le bouclier ; derrière : plutôt l'étoile. Seulement parmi les pouvoirs choisis par l'hôte
-  const on=cleanPw(S.g.pw),alone=standing().length<2,W={shield:p.h||alone?0:3-2*f,star:1+3*f,hint:2+f,gold:2,spin:2};
+  const on=cleanPw(S.g.pw),alone=standing().length<2,W={shield:p.h||alone?0:3-2*f,star:1+3*f,hint:2+f,gold:2,spin:2,luck:2};
   const draw=l=>{let x=Math.random()*l.reduce((a,k)=>a+W[k],0);for(const k of l)if((x-=W[k])<0)return k;return null};
   const bad=alone?[]:BAD.filter(k=>on.includes(k)),r=[draw(GOOD.filter(k=>on.includes(k))),bad[Math.floor(Math.random()*bad.length)]||null];
   return r[0]||r[1]?r:null;
 }
 function chaosWord(pid,p,len,dbl){
   if(!chaosLive())return;const f=lag(pid),v=pts("X".repeat(len));
-  p.s=(p.s||0)+v*(S.g.x&&dbl?2:1);
+  p.s=(p.s||0)+v*(S.g.x?1+Math.min(7,Math.max(0,dbl|0)):1);   // dbl : nombre de fois en plus (étoile, case en or, roulette)
   if(S.g.x&&!p.o){p.j=(p.j||0)+v*(1+f)/GAUGE;if(p.j>=1){p.j=0;p.o=drawItems(p,f)}}
 }
 function chaosUse(pid,p,k){
@@ -824,6 +833,7 @@ function chaosUse(pid,p,k){
   else if(o=="star")p.st=now+10000;
   else if(o=="spin")p.z=((p.z||0)+1+Math.floor(Math.random()*3))%4;
   else if(o=="hint")p.hi={u:now+12000,s:Math.floor(Math.random()*2**31)};
+  else if(o=="luck")p.lu={u:now+30000,s:Math.floor(Math.random()*2**31)};
   else if(o=="gold")p.go={u:now+15000,s:Math.floor(Math.random()*2**31)};
   else{
     const hit=standing().filter(x=>x.pid!=pid&&now>=(x.p.im||0));   // tous les autres, sauf ceux qui viennent d'être touchés
@@ -837,16 +847,20 @@ function chaosUse(pid,p,k){
 }
 
 /* mode Chaos, côté joueur : tout est lu dans l'état reçu, donc un message perdu se rattrape au suivant */
-let stars=[],spun=0,lastA=0,lastItem=null,caTimer=null,ice=new Set(),gold=-1,tip=null,fogAt=-1;   // ice : cases gelées en ce moment ; gold : case en or ; tip : mot de l'indice ; fogAt : case sous le doigt
+let stars=[],spun=0,lastA=0,lastItem=null,caTimer=null,ice=new Set(),gold=-1,tip=null,fogAt=-1,luckUsed=0,henS=0,henTaps=0;   // ice : cases gelées en ce moment ; gold : case en or ; tip : mot de l'indice ; fogAt : case sous le doigt
 const myItems=()=>{const o=meP().o;return game&&game.x&&phase=="play"&&Array.isArray(o)&&(GOOD.includes(o[0])||BAD.includes(o[1]))?o:null};
 const fx=f=>{const k=meP()[f];return game&&game.x&&phase=="play"&&k&&k.u>hostTime()?k:null};
+/* stars contient un mot autant de fois qu'il compte en plus : une fois = double, trois fois = quadruple */
+const multOf=(w,l)=>1+(l||[]).filter(x=>x===w).length,multTag=k=>k==2?" ★":k>2?" ×"+k:"";
+const luckOn=()=>{const k=fx("lu");return k&&k.s!==luckUsed?k:null};
 const longMin=()=>fx("lg")?(game.min>=5?6:5):0;
 const HIT={
   ink:by=>tr(`${by} t'envoie de l'encre !`,`${by} inks you!`,`¡${by} te lanza tinta!`),
   ice:by=>tr(`${by} gèle ta grille !`,`${by} freezes your grid!`,`¡${by} congela tu tablero!`),
   fog:by=>tr(`${by} t'envoie du brouillard !`,`${by} sends you fog!`,`¡${by} te envía niebla!`),
   long:by=>tr(`${by} t'impose des mots longs !`,`${by} forces long words on you!`,`¡${by} te obliga a usar palabras largas!`),
-  ants:by=>tr(`${by} lâche des fourmis !`,`${by} lets the ants loose!`,`¡${by} suelta hormigas!`)
+  ants:by=>tr(`${by} lâche des fourmis !`,`${by} lets the ants loose!`,`¡${by} suelta hormigas!`),
+  hen:by=>tr(`${by} lâche une poule : touche-la 3 fois !`,`${by} let a hen loose: tap her 3 times!`,`¡${by} suelta una gallina: tócala 3 veces!`)
 };
 const hostTime=()=>Date.now()+offset,meP=()=>S.p[myId]||{},starOn=()=>!!(game&&game.x&&phase=="play"&&meP().st>hostTime());
 const turned=(c,z)=>{for(let k=0;k<z;k++)c=c.map((_,i)=>c[(3-i%4)*4+(i>>2)]);return c};
@@ -858,6 +872,7 @@ function chaosNews(a){
   if(a.o=="shield"){if(mine){SFX.block();announce("🛡️ "+tr("Bouclier prêt : la prochaine attaque sera bloquée.","Shield ready: the next attack will be blocked."),"good")}return}
   if(a.o=="star"){if(mine)SFX.star();return announce("⭐ "+(mine?tr("Points doublés pendant 10 secondes !","Double points for 10 seconds!"):tr(`${by} double ses points !`,`${by} gets double points!`,`¡${by} duplica sus puntos!`)),mine?"good":"")}
   if(a.o=="spin"){if(mine){SFX.star();announce("🌪️ "+tr("Ta grille tourne, regarde-la d'un œil neuf !","Your grid spins, look at it with fresh eyes!"),"good")}return}
+  if(a.o=="luck"){if(mine){SFX.star();announce("🎰 "+tr("Ton prochain mot compte de 1 à 4 fois !","Your next word counts 1 to 4 times!"),"good")}return}
   if(a.o=="hint"||a.o=="gold"){if(mine){SFX.star();announce(a.o=="hint"?"💡 "+tr("Un mot commence par ces deux cases !","A word starts with these two tiles!"):"🏅 "+tr("La case en or compte double !","The golden tile counts double!"),"good")}return}
   if(to.includes(myId)&&HIT[a.o]){SFX.hit();return announce(ICON[a.o]+" "+HIT[a.o](by),"bad")}
   if(bl.includes(myId)){SFX.block();return announce("🛡️ "+tr(`Tu as bloqué l'attaque de ${by} !`,`You blocked ${by}'s attack!`,`¡Bloqueaste el ataque de ${by}!`),"good")}
@@ -874,12 +889,25 @@ function inkNow(){
   const pickCells=(k,n)=>{const set=new Set();if(k){const r=rng(k.s);while(set.size<n)set.add(Math.floor(r()*16))}return set};
   const ink=pickCells(fx("ik"),4);ice=pickCells(fx("iz"),3);gold=[...pickCells(fx("go"),1)][0]??-1;
   if(drag&&drag.some(i=>ice.has(i)))endDrag(false);
+  henNow();
   const t=tipPath(),fog=!!fx("fg"),ants=!!fx("an");
   G.classList.toggle("fog",fog);G.classList.toggle("ants",ants);$("ants").hidden=!ants;
   for(const c of G.children){const i=+c.dataset.i,k=c.classList;
     k.toggle("ink",ink.has(i));k.toggle("ice",ice.has(i));k.toggle("gold",i===gold);k.toggle("tip1",i===t[0]);k.toggle("tip2",i===t[1]);
     k.toggle("clr",fog&&fogAt>=0&&Math.abs(i%4-fogAt%4)+Math.abs((i>>2)-(fogAt>>2))<=1)}
 }
+/* poule : elle change de place toutes les 1,3 s et quand on la touche ; à la troisième touche, elle s'en va */
+function henNow(){
+  const k=fx("he"),h=$("hen");if(k&&k.s!==henS){henS=k.s;henTaps=0}
+  const on=!!k&&henTaps<3;h.hidden=!on;if(!on)return;
+  const r=rng(k.s+Math.floor(hostTime()/1300)*31+henTaps*977),x=r()*56,y=r()*56;
+  h.style.left=x.toFixed(0)+"%";h.style.top=y.toFixed(0)+"%";h.style.fontSize=Math.round(G.clientWidth*.36)+"px";
+}
+$("hen").addEventListener("pointerdown",e=>{
+  e.preventDefault();henTaps++;henNow();
+  if(henTaps<3)return SFX.other(3+henTaps);
+  SFX.block();announce("🐔 "+tr("Poule chassée, bien joué !","Hen gone, well done!"),"good");
+});
 /* indice : un mot pas encore trouvé, de taille moyenne si possible ; le même jusqu'à ce qu'il soit trouvé ou que le temps passe */
 function tipPath(){
   const k=fx("hi");if(!k){tip=null;return[]}
@@ -918,7 +946,7 @@ function renderChaos(){         // aussi quatre fois par seconde, pour la fin de
     if(good)set("cxG",face(o[0],tr("pour toi","for you")));if(bad)set("cxB",face(o[1],tr("contre les autres","against the others")));
   }
   if(!caTimer){                 // sans annonce en cours, la ligne rappelle les effets actifs
-    const t=[me.h?"🛡️ "+tr("Bouclier actif","Shield up"):"",starOn()?`⭐ ${tr("Points doublés","Double points")} ${left(me.st)}`:"",gold>=0?`🏅 ${tr("Compte double","Counts double")} ${left(me.go.u)}`:"",tip&&!found.includes(tip.w)?`💡 ${tip.w.length} ${tr("lettres","letters")} ${left(tip.u)}`:"",
+    const hen=!$("hen").hidden,t=[hen?`🐔 ${3-henTaps} × 👆`:"",luckOn()?`🎰 ${tr("Prochain mot : × ?","Next word: × ?")} ${left(me.lu.u)}`:"",me.h?"🛡️ "+tr("Bouclier actif","Shield up"):"",starOn()?`⭐ ${tr("Points doublés","Double points")} ${left(me.st)}`:"",gold>=0?`🏅 ${tr("Compte double","Counts double")} ${left(me.go.u)}`:"",tip&&!found.includes(tip.w)?`💡 ${tip.w.length} ${tr("lettres","letters")} ${left(tip.u)}`:"",
       ice.size?`🧊 ${tr("Gelé","Frozen")} ${left(me.iz.u)}`:"",longMin()?`📏 ${tr(`${longMin()} lettres minimum`,`${longMin()} letters minimum`,`Mínimo ${longMin()} letras`)} ${left(me.lg.u)}`:""].filter(Boolean).join(" · ");
     if($("ca").textContent!==t)$("ca").textContent=t;
   }
@@ -1074,11 +1102,13 @@ function submit(w,path){
   if(!path)return no(w+tr(" n'est pas dans la grille."," is not in the grid."));
   if(DICT===null)return no("Dictionnaire en cours de chargement, réessaie dans une seconde.");
   if(DICT&&!DICT.has(w))return no(w+tr(" n'est pas dans le dictionnaire."," is not in the dictionary."));
-  found.push(w);const x2=starOn()||(gold>=0&&path.includes(gold));if(x2)stars.push(w);saveFound();SFX.ok(w.length);flashPath(path);send({t:"f",len:w.length,...(x2?{d:1}:{})});showWord(x2?`${nice(w)} +${2*pts(w)} ★`:`${nice(w)} +${pts(w)}`,"good");say("");renderMine();
+  found.push(w);const x2=starOn()||(gold>=0&&path.includes(gold)),lu=luckOn(),lk=lu?1+Math.floor(rng(lu.s)()*4):0,mul=(x2?2:1)*(lk||1);
+  if(lu){luckUsed=lu.s;if(lk>2)SFX.star();announce(`🎰 × ${lk}`+(lk==1?" · "+tr("pas de chance !","bad luck!"):" !"),lk>1?"good":"")}
+  for(let i=1;i<mul;i++)stars.push(w);saveFound();SFX.ok(w.length);flashPath(path);send({t:"f",len:w.length,...(mul>1?{d:mul-1}:{}),...(lu?{lu:1}:{})});showWord(mul>1?`${nice(w)} +${mul*pts(w)}${multTag(mul)}`:`${nice(w)} +${pts(w)}`,"good");say("");renderMine();
 }
 function renderMine(){
   $("mc").textContent=found.length?`${found.length} ${tr("mot","word")}${s_(found.length)}`:"";
-  $("fw").innerHTML=found.length?found.slice().reverse().map(w=>`<span class="chip" data-w="${esc(w)}">${esc(nice(w))}<small>${stars.includes(w)?2*pts(w)+" ★":pts(w)}</small></span>`).join(""):`<span class="note">${T("Aucun mot pour l'instant.")}</span>`;
+  $("fw").innerHTML=found.length?found.slice().reverse().map(w=>`<span class="chip" data-w="${esc(w)}">${esc(nice(w))}<small>${multOf(w,stars)*pts(w)}${multTag(multOf(w,stars))}</small></span>`).join(""):`<span class="note">${T("Aucun mot pour l'instant.")}</span>`;
 }
 
 /* déroulé d'une partie */
@@ -1179,7 +1209,7 @@ function scoreList(ps){
   return ps.map(p=>{
     const list=[...new Set(p.words)].map(w=>{
       const st=cnt[w]>1?"dup":"uniq";
-      const k=p.dbl&&p.dbl.includes(w)?2:1;   // trouvé pendant une étoile
+      const k=multOf(w,p.dbl);   // étoile, case en or ou roulette
       return{w,st,k,pts:k*(st=="uniq"?pts(w):pts(w)/2)};
     }).sort((a,b)=>b.w.length-a.w.length||a.w.localeCompare(b.w));
     return{...p,list,score:list.reduce((s,x)=>s+x.pts,0)};
@@ -1323,7 +1353,7 @@ function renderPlayers(){
     $("pt").textContent=T("Résultats de la manche");
     const waiting=peerList().filter(p=>!p.words).length;
     setPl(verdictHTML()+awardsHTML()+bestHTML()+r.map((p,i)=>`<div class="pl"><span class="dot" style="background:${col(p.pid)}"></span><strong>${i==0&&p.score>0&&r.length>1?'<span style="color:var(--tray)">'+T("1er")+' · </span>':""}${esc(p.name)}${p.me?` <span class="you">${T("(toi)")}</span>`:p.off?` <span class="you">${T("(a quitté)")}</span>`:""}</strong><span class="pts">${p.score}</span><span class="cnt">${countLabel(p)}</span>
-      <div class="chips">${p.list.length?p.list.map(x=>`<button type="button" class="chip ${x.st}" data-w="${esc(x.w)}">${esc(nice(x.w))}<small>${x.pts||""}${x.k==2?" ★":""}</small></button>`).join(""):`<span class="note">${T("Aucun mot.")}</span>`}</div></div>`).join("")
+      <div class="chips">${p.list.length?p.list.map(x=>`<button type="button" class="chip ${x.st}" data-w="${esc(x.w)}">${esc(nice(x.w))}<small>${x.pts||""}${multTag(x.k)}</small></button>`).join(""):`<span class="note">${T("Aucun mot.")}</span>`}</div></div>`).join("")
       +(waiting?`<p class="note">${tr(`En attente de ${waiting} joueur${s_(waiting)}`,`Waiting for ${waiting} player${s_(waiting)}`,`Esperando a ${waiting} jugador${waiting==1?"":"es"}`)}…</p>`:"")
       +`<p class="note">${T("Touche un mot pour voir sa définition.")}</p>`
       +(()=>{const all=possible();if(!all)return"";const got=new Set(r.flatMap(p=>p.list.map(x=>x.w)));const miss=all.filter(w=>!got.has(w)).slice(0,12);
