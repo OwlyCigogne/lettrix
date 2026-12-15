@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="lettrix-version" content="2026-12-15-9">
+<meta name="lettrix-version" content="2026-12-16-1">
 <title>Lettrix entre amis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -217,6 +217,9 @@ input,select{border:3px solid var(--line);border-radius:14px}
 .cell.ice{background:#bfe9ff;color:#5d93b5;box-shadow:inset 0 3px 0 #fff,inset 0 -6px 0 #86c3e6;cursor:not-allowed}
 .cell.ice::before{content:"❄️";position:absolute;top:3%;right:6%;font-size:.42em;line-height:1.2;z-index:3}
 .obj+h3{margin-top:14px}
+#cxs{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;scrollbar-width:none}
+#cxs span{display:flex;align-items:center;gap:6px;flex:none;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:3px 9px;font-size:15px}
+#cxs .me{border-color:var(--tray)}#cxs em{font-style:normal;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cxs b{color:var(--tray);font-variant-numeric:tabular-nums}#cxs .dot{width:12px;height:12px}
 #cxb i{position:absolute;left:0;top:0;bottom:0;width:0;background:#8a4fd8;transition:width .3s}
 #cxb span{position:relative}
 #ca{min-height:24px;line-height:24px;margin-top:4px;text-align:center;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -265,6 +268,7 @@ input,select{border:3px solid var(--line);border-radius:14px}
       <span class="you" id="mn" style="flex-basis:100%"></span>
     </div>
     <div id="cx" hidden>
+      <div id="cxs" role="group" aria-label="Scores en direct"></div>
       <div id="cxb"><i id="cxg"></i><span id="cxt"></span></div>
       <div id="cxp" hidden><button id="cxG" type="button"></button><button id="cxB" type="button"></button></div>
       <div id="ca" aria-live="polite"></div>
@@ -417,7 +421,7 @@ const EN={
 "Salon":"Room","Ton prénom":"Your name","Créer un salon":"Create a room","ou":"or","Code du salon":"Room code","Rejoindre":"Join","Copier le lien":"Copy link","Quitter":"Leave",
 "Durée":"Duration","Lettres minimum":"Minimum letters","3 lettres min.":"3+ letters","4 lettres min.":"4+ letters","5 lettres min.":"5+ letters",
 "Nombre de manches":"Number of rounds","Manches libres":"Endless rounds","3 manches":"3 rounds","5 manches":"5 rounds","10 manches":"10 rounds","Langue des mots":"Word language","Mots français":"French words","Chaos":"Chaos","Mode Chaos":"Chaos mode","Chaque mot remplit ta jauge, plus vite si tu es derrière les autres. Une fois pleine, elle te propose deux pouvoirs : un pour toi, un contre tous les autres. Tu n'en choisis qu'un ! Sur ordinateur, les touches 1 et 2 marchent aussi.":"Every word fills your gauge, faster when you are behind. Once full, it offers two powers: one for you, one against everyone else. You can only pick one! On a computer, keys 1 and 2 work too.",
-"Pour toi":"For you","Contre tous les autres":"Against everyone else","cache 4 lettres pendant 6 secondes":"hides 4 letters for 6 seconds","Gel":"Freeze","bloque 3 cases pendant 8 secondes":"locks 3 tiles for 8 seconds","fait tourner la grille":"spins the grid",
+"Pour toi":"For you","Scores en direct":"Live scores","Contre tous les autres":"Against everyone else","cache 4 lettres pendant 6 secondes":"hides 4 letters for 6 seconds","Gel":"Freeze","bloque 3 cases pendant 8 secondes":"locks 3 tiles for 8 seconds","fait tourner la grille":"spins the grid",
 "Encre":"Ink","cache 4 lettres du premier pendant 6 secondes":"hides 4 of the leader's letters for 6 seconds","Tornade":"Tornado","fait tourner la grille de tous les autres":"spins everyone else's grid","Bouclier":"Shield","bloque la prochaine attaque contre toi":"blocks the next attack against you","Étoile":"Star","double tes points pendant 10 secondes":"doubles your points for 10 seconds",
 "Personne ne perd de points, et après une attaque on est protégé 15 secondes.":"Nobody loses points, and after an attack you are safe for 15 seconds.",
 "C'est l'hôte qui choisit le mode de jeu.":"The host picks the game mode.","Le mode de jeu se choisit entre deux parties.":"The game mode can be changed between games.",
@@ -448,7 +452,7 @@ const EN={
 /* espagnol : même principe ; sert aussi aux petits bouts de phrase passés à tr() */
 const ES={
 "Mode Chaos":"Modo Caos","Chaos":"Caos","Chaque mot remplit ta jauge, plus vite si tu es derrière les autres. Une fois pleine, elle te propose deux pouvoirs : un pour toi, un contre tous les autres. Tu n'en choisis qu'un ! Sur ordinateur, les touches 1 et 2 marchent aussi.":"Cada palabra llena tu barra, más rápido si vas por detrás. Cuando está llena, te ofrece dos poderes: uno para ti y otro contra todos los demás. ¡Solo puedes elegir uno! En el ordenador también sirven las teclas 1 y 2.",
-"Pour toi":"Para ti","Contre tous les autres":"Contra todos los demás","cache 4 lettres pendant 6 secondes":"tapa 4 letras durante 6 segundos","Gel":"Hielo","bloque 3 cases pendant 8 secondes":"bloquea 3 casillas durante 8 segundos","fait tourner la grille":"hace girar el tablero",
+"Pour toi":"Para ti","Scores en direct":"Puntos en directo","Contre tous les autres":"Contra todos los demás","cache 4 lettres pendant 6 secondes":"tapa 4 letras durante 6 segundos","Gel":"Hielo","bloque 3 cases pendant 8 secondes":"bloquea 3 casillas durante 8 segundos","fait tourner la grille":"hace girar el tablero",
 "pour toi":"para ti","contre les autres":"contra los demás","Cette case est gelée !":"¡Esta casilla está congelada!"," passe par une case gelée.":" pasa por una casilla congelada.","Gelé":"Congelado",
 "Encre":"Tinta","cache 4 lettres du premier pendant 6 secondes":"tapa 4 letras de quien va primero durante 6 segundos","Tornade":"Tornado","fait tourner la grille de tous les autres":"hace girar el tablero de todos los demás","Bouclier":"Escudo","bloque la prochaine attaque contre toi":"bloquea el próximo ataque contra ti","Étoile":"Estrella","double tes points pendant 10 secondes":"duplica tus puntos durante 10 segundos",
 "Personne ne perd de points, et après une attaque on est protégé 15 secondes.":"Nadie pierde puntos, y después de un ataque hay 15 segundos de protección.",
@@ -833,6 +837,9 @@ function renderChaos(){         // aussi quatre fois par seconde, pour la fin de
   G.closest(".tray").classList.toggle("star",starOn());if(!game||!game.x)return;
   inkNow();if(!on)return;
   const me=meP(),o=myItems(),set=(id,h)=>{const el=$(id);if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}},left=u=>Math.ceil((u-hostTime())/1000)+" s";
+  /* points de la manche en direct : les mots trouvés à plusieurs ne sont partagés qu'à la fin */
+  set("cxs",Object.entries(S.p).filter(([,p])=>p&&!p.off).map(([pid,p])=>({pid,n:cleanName(p.n)||T("Joueur"),s:+p.s||0})).sort((a,b)=>b.s-a.s)
+    .map((p,i,l)=>`<span class="${p.pid===myId?"me":""}"><i class="dot" style="background:${col(p.pid)}"></i><em>${i==0&&p.s>(l[1]?l[1].s:0)?"👑 ":""}${esc(p.n)}</em><b>${p.s}</b></span>`).join(""));
   $("cxb").hidden=!!o;$("cxp").hidden=!o;$("cxg").style.width=Math.min(100,100*(me.j||0))+"%";
   set("cxt","🎁 "+tr("Trouve des mots pour gagner un pouvoir","Find words to earn a power"));
   if(o){
