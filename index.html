@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="lettrix-version" content="2026-12-15-6">
+<meta name="lettrix-version" content="2026-12-15-7">
 <title>Lettrix entre amis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -28,6 +28,8 @@ main{max-width:1240px;margin:0 auto;padding:16px;display:grid;grid-template-colu
 .wd.long{font-size:22px;letter-spacing:1px}
 .wd:empty::before{content:"Glisse sur les lettres";font-size:16px;font-weight:500;letter-spacing:0;color:var(--mute)}
 html[lang=en] .wd:empty::before{content:"Swipe across the letters"}
+html[lang=es] .wd:empty::before{content:"Desliza sobre las letras"}
+#ui{margin-left:auto;background:var(--card);flex:none;font-family:var(--fun);width:auto;min-height:42px;padding:0 4px 0 10px}
 .wd.good{color:var(--ok);animation:pop .25s}.wd.bad{color:#ff8f78;animation:shake .3s}
 .say .msg{text-align:center;margin:0 0 8px;height:24px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rh{width:100%;margin-bottom:8px}
@@ -220,7 +222,7 @@ input,select{border:3px solid var(--line);border-radius:14px}
 <header>
   <h1 aria-label="Lettrix"><span aria-hidden="true">L</span><span aria-hidden="true">e</span><span aria-hidden="true">t</span><span aria-hidden="true">t</span><span aria-hidden="true">r</span><span aria-hidden="true">i</span><span aria-hidden="true">x</span></h1>
   <div class="status" id="st"><i></i><span>Hors salon</span></div>
-  <button id="ui" type="button" class="alt" style="margin-left:auto;background:var(--card);flex:none">EN</button>
+  <select id="ui" aria-label="Langue du jeu"><option value="fr">FR</option><option value="en">EN</option><option value="es">ES</option></select>
   <button id="snd" type="button" class="alt" style="background:var(--card)" aria-pressed="true">🔊</button>
 </header>
 
@@ -294,7 +296,7 @@ input,select{border:3px solid var(--line);border-radius:14px}
           <select id="du" aria-label="Durée"><option value="60">1 min</option><option value="120">2 min</option><option value="180" selected>3 min</option><option value="240">4 min</option></select>
           <select id="mi" aria-label="Lettres minimum"><option value="3" selected>3 lettres min.</option><option value="4">4 lettres min.</option><option value="5">5 lettres min.</option></select>
           <select id="rd" aria-label="Nombre de manches"><option value="0">Manches libres</option><option value="3" selected>3 manches</option><option value="5">5 manches</option><option value="10">10 manches</option></select>
-          <select id="lg" aria-label="Langue des mots"><option value="fr">Mots français</option><option value="en">Mots anglais</option></select>
+          <select id="lg" aria-label="Langue des mots"><option value="fr">Mots français</option><option value="en">Mots anglais</option><option value="es">Mots espagnols</option></select>
         </div>
         <p class="note" id="cf" hidden></p>
         <div class="cta">
@@ -319,7 +321,7 @@ input,select{border:3px solid var(--line);border-radius:14px}
 </main>
 
 <div class="rules">
-  <p><b>Règles.</b> Relie des lettres voisines (y compris en diagonale) sans réutiliser un dé. Le minimum de lettres (3, 4 ou 5) se choisit au lancement de la partie ; le mot doit exister dans le dictionnaire du Scrabble (ODS8 en français, Collins en anglais), conjugaisons et pluriels compris. En français, tape sans t'occuper des accents : le jeu les ajoute. À la fin, les mots trouvés par plusieurs joueurs sont en jaune et rapportent la moitié de leurs points à chacun. Touche un mot pour voir sa définition. Si la personne qui a créé le salon ferme sa page, les autres l'attendent : il suffit de rouvrir le jeu sur le même appareil pour retrouver le salon et les scores.</p>
+  <p><b>Règles.</b> Relie des lettres voisines (y compris en diagonale) sans réutiliser un dé. Le minimum de lettres (3, 4 ou 5) se choisit au lancement de la partie ; le mot doit exister dans le dictionnaire du Scrabble (ODS8 en français, Collins en anglais, FILE en espagnol), conjugaisons et pluriels compris. Tape sans t'occuper des accents : le jeu les ajoute. En espagnol, le Ñ est une lettre à part. À la fin, les mots trouvés par plusieurs joueurs sont en jaune et rapportent la moitié de leurs points à chacun. Touche un mot pour voir sa définition. Si la personne qui a créé le salon ferme sa page, les autres l'attendent : il suffit de rouvrir le jeu sur le même appareil pour retrouver le salon et les scores.</p>
   <div class="scale"><span>3 lettres : 2 pts</span><span>4 : 4 pts</span><span>5 : 6 pts</span><span>6 : 8 pts</span><span>7 : 10 pts</span><span>8+ : 14 pts</span><span>Trouvé à plusieurs : moitié</span></div>
 </div>
 
@@ -349,10 +351,14 @@ input,select{border:3px solid var(--line);border-radius:14px}
 {
 const DICE=["ETUKNO","EVGTIN","DECAMP","IELRUW","EHIFSE","RECALS","ENTDOS","OFXRIA","NAVEDZ","EIOATA","GLENYU","BMAQJO","TLIBRA","SPULTE","AIMSOR","ENHRIS"];
 const DICE_EN=["EAOTNS","EIARTL","EOUSTH","EATHNR","EOSLDC","EINGTM","EURSPB","EALDKW","EOTNFY","EISCVH","EARMGX","AINTBJ","AORLPZ","OISHFY","OUTNDQ","IUGWMC"];
+/* 16 dés espagnols, composés d'après la fréquence des lettres ; le Ñ est une vraie lettre */
+const DICE_ES=["AEQRSI","AOÑNLE","EUJDTA","AOZRCE","EIFLNO","AUHSDE","AOVRNI","EAYLTS","AEBMCO","IOBRDA","AEGNLU","EOGSTI","AIMPDR","EOMCNL","AUPSTR","EIPDCN"];
 const COLORS=["#ff5a3c","#5fd38a","#4fb3ff","#f2b705","#d86bff","#ff8fb1","#3fd6c9","#c2e04a"];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const norm=s=>String(s).replace(/[œŒ]/g,"oe").replace(/[æÆ]/g,"ae").normalize("NFD").replace(/[̀-ͯ]/g,"").toUpperCase().replace(/[^A-Z]/g,"");
+/* majuscules sans accents ; le Ñ est gardé, car AÑO et ANO sont deux mots différents en espagnol */
+const norm=s=>{s=String(s);if(/^[A-Za-z]*$/.test(s))return s.toUpperCase();
+  return s.normalize("NFC").replace(/[œŒ]/g,"oe").replace(/[æÆ]/g,"ae").replace(/[ñÑ]/g,"\u0001").normalize("NFD").replace(/[^A-Za-z\u0001]/g,"").toUpperCase().replace(/\u0001/g,"Ñ")};
 const cleanName=s=>String(s||"").replace(/[\u0000-\u001f]/g,"").trim().slice(0,20);
 /* barème toujours pair : un mot trouvé à plusieurs vaut exactement la moitié, donc jamais zéro */
 const pts=w=>{const n=w.length;return n<3?0:n<8?2*n-4:14};
@@ -366,10 +372,10 @@ const EN={
 "Elle s'affiche chez tout le monde quand tu gagnes. Tes réglages restent enregistrés dans ce navigateur.":"Everyone sees it when you win. Your settings are saved in this browser.",
 "Salon":"Room","Ton prénom":"Your name","Créer un salon":"Create a room","ou":"or","Code du salon":"Room code","Rejoindre":"Join","Copier le lien":"Copy link","Quitter":"Leave",
 "Durée":"Duration","Lettres minimum":"Minimum letters","3 lettres min.":"3+ letters","4 lettres min.":"4+ letters","5 lettres min.":"5+ letters",
-"Nombre de manches":"Number of rounds","Manches libres":"Endless rounds","3 manches":"3 rounds","5 manches":"5 rounds","10 manches":"10 rounds","Langue des mots":"Word language","Mots français":"French words","Mots anglais":"English words",
+"Nombre de manches":"Number of rounds","Manches libres":"Endless rounds","3 manches":"3 rounds","5 manches":"5 rounds","10 manches":"10 rounds","Langue des mots":"Word language","Mots français":"French words","Mots anglais":"English words","Mots espagnols":"Spanish words","Langue du jeu":"Game language",
 "Tableau des scores":"Scoreboard","Partager":"Share","Remettre à zéro":"Reset","Confirmer la remise à zéro":"Confirm reset","Les scores s'additionnent ici de manche en manche.":"Scores add up here round after round.",
 "Règles.":"Rules.",
-"Relie des lettres voisines (y compris en diagonale) sans réutiliser un dé. Le minimum de lettres (3, 4 ou 5) se choisit au lancement de la partie ; le mot doit exister dans le dictionnaire du Scrabble (ODS8 en français, Collins en anglais), conjugaisons et pluriels compris. En français, tape sans t'occuper des accents : le jeu les ajoute. À la fin, les mots trouvés par plusieurs joueurs sont en jaune et rapportent la moitié de leurs points à chacun. Touche un mot pour voir sa définition. Si la personne qui a créé le salon ferme sa page, les autres l'attendent : il suffit de rouvrir le jeu sur le même appareil pour retrouver le salon et les scores.":"Link neighbouring letters (diagonals included) without using a tile twice. The host picks the minimum word length (3, 4 or 5). Words must be in the Scrabble dictionary (Collins for English, ODS8 for French), plurals and verb forms included. In French, ignore the accents while typing: the game adds them. At the end, words found by several players turn yellow and give each of them half the points. Tap a word to see its definition. If the person who created the room closes their page, the others wait: reopening the game on the same device brings back the room and the scores.",
+"Relie des lettres voisines (y compris en diagonale) sans réutiliser un dé. Le minimum de lettres (3, 4 ou 5) se choisit au lancement de la partie ; le mot doit exister dans le dictionnaire du Scrabble (ODS8 en français, Collins en anglais, FILE en espagnol), conjugaisons et pluriels compris. Tape sans t'occuper des accents : le jeu les ajoute. En espagnol, le Ñ est une lettre à part. À la fin, les mots trouvés par plusieurs joueurs sont en jaune et rapportent la moitié de leurs points à chacun. Touche un mot pour voir sa définition. Si la personne qui a créé le salon ferme sa page, les autres l'attendent : il suffit de rouvrir le jeu sur le même appareil pour retrouver le salon et les scores.":"Link neighbouring letters (diagonals included) without using a tile twice. The host picks the minimum word length (3, 4 or 5). Words must be in the Scrabble dictionary (Collins for English, ODS8 for French, FILE for Spanish), plurals and verb forms included. Ignore the accents while typing: the game adds them. In Spanish, Ñ is a letter of its own. At the end, words found by several players turn yellow and give each of them half the points. Tap a word to see its definition. If the person who created the room closes their page, the others wait: reopening the game on the same device brings back the room and the scores.",
 "3 lettres : 2 pts":"3 letters: 2 pts","4 : 4 pts":"4: 4 pts","5 : 6 pts":"5: 6 pts","6 : 8 pts":"6: 8 pts","7 : 10 pts":"7: 10 pts","8+ : 14 pts":"8+: 14 pts","Trouvé à plusieurs : moitié":"Found by several: half",
 "Partager les scores":"Share the scores","Récapitulatif des scores en image":"Picture of the scores","Partager l'image":"Share picture","Télécharger l'image":"Download picture","Copier le texte":"Copy text","Fermer":"Close","Voir le texte du récap":"Show the recap text",
 "Rouge":"Red","Vert":"Green","Bleu":"Blue","Jaune":"Yellow","Violet":"Purple","Rose":"Pink","Turquoise":"Turquoise","Citron":"Lime","Crépuscule":"Twilight","Forêt":"Forest","Volcan":"Volcano","Lagon":"Lagoon","Minuit":"Midnight",
@@ -390,8 +396,46 @@ const EN={
 "Entre ton prénom puis clique sur Rejoindre.":"Enter your name, then click Join.","Partie terminée":"Game over","Manche blanche":"Scoreless round","(toi)":"(you)","(a quitté)":"(left)","hôte":"host","1er":"1st","Les titres":"Awards","Touche un mot pour voir sa définition.":"Tap a word to see its definition.",
 "Recherche de la définition…":"Looking up the definition…","Pas de définition trouvée pour ce mot.":"No definition found for this word.","Impossible de charger la définition depuis le Wiktionnaire.":"Could not load the definition from Wiktionary.","Réessayer":"Try again","Définition":"Definition"
 };
-let UI=store.get("lx-ui",null);if(UI!="fr"&&UI!="en")UI=/^fr/i.test(navigator.language||"fr")?"fr":"en";
-const T=s=>UI=="en"&&EN[s]||s,tr=(fr,en)=>UI=="en"?en:fr,loc=()=>tr("fr-FR","en-GB"),s_=n=>(UI=="en"?n!=1:n>1)?"s":"";
+/* espagnol : même principe ; sert aussi aux petits bouts de phrase passés à tr() */
+const ES={
+"Grille de lettres":"Tablero de letras","Ou tape un mot ici":"O escribe una palabra aquí","Mot":"Palabra","Mes mots":"Mis palabras","Aucun mot pour l'instant.":"Ninguna palabra por ahora.","Aucun mot.":"Ninguna palabra.",
+"Jeu":"Juego","Personnalisation":"Personalizar","Ma couleur":"Mi color","Les autres joueurs la voient à côté de ton prénom.":"Los demás la ven junto a tu nombre.",
+"Thème du jeu":"Tema del juego","Le thème change seulement ton écran.":"El tema solo cambia tu pantalla.","Ma phrase de victoire":"Mi frase de victoria","Laisse vide pour une phrase surprise":"Déjalo vacío para una frase sorpresa",
+"Elle s'affiche chez tout le monde quand tu gagnes. Tes réglages restent enregistrés dans ce navigateur.":"Todos la ven cuando ganas. Tus ajustes se guardan en este navegador.",
+"Salon":"Sala","Ton prénom":"Tu nombre","Créer un salon":"Crear una sala","ou":"o","Code du salon":"Código de la sala","Rejoindre":"Entrar","Copier le lien":"Copiar el enlace","Quitter":"Salir",
+"Durée":"Duración","Lettres minimum":"Mínimo de letras","3 lettres min.":"3 letras mín.","4 lettres min.":"4 letras mín.","5 lettres min.":"5 letras mín.",
+"Nombre de manches":"Número de rondas","Manches libres":"Rondas libres","3 manches":"3 rondas","5 manches":"5 rondas","10 manches":"10 rondas","Langue des mots":"Idioma de las palabras","Langue du jeu":"Idioma del juego","Mots français":"En francés","Mots anglais":"En inglés","Mots espagnols":"En español",
+"Tableau des scores":"Marcador","Partager":"Compartir","Remettre à zéro":"Poner a cero","Confirmer la remise à zéro":"Confirmar","Les scores s'additionnent ici de manche en manche.":"Aquí se suman los puntos de cada ronda.",
+"Règles.":"Reglas.",
+"Relie des lettres voisines (y compris en diagonale) sans réutiliser un dé. Le minimum de lettres (3, 4 ou 5) se choisit au lancement de la partie ; le mot doit exister dans le dictionnaire du Scrabble (ODS8 en français, Collins en anglais, FILE en espagnol), conjugaisons et pluriels compris. Tape sans t'occuper des accents : le jeu les ajoute. En espagnol, le Ñ est une lettre à part. À la fin, les mots trouvés par plusieurs joueurs sont en jaune et rapportent la moitié de leurs points à chacun. Touche un mot pour voir sa définition. Si la personne qui a créé le salon ferme sa page, les autres l'attendent : il suffit de rouvrir le jeu sur le même appareil pour retrouver le salon et les scores.":"Une letras vecinas (también en diagonal) sin repetir un dado. El mínimo de letras (3, 4 o 5) se elige al empezar la partida. La palabra debe estar en el diccionario de Scrabble (FILE en español, ODS8 en francés, Collins en inglés), con plurales y formas verbales. Escribe sin preocuparte por las tildes: el juego las pone. En español, la Ñ es una letra aparte. Al final, las palabras encontradas por varios jugadores salen en amarillo y dan la mitad de los puntos a cada uno. Toca una palabra para ver su definición. Si quien creó la sala cierra su página, los demás esperan: basta con volver a abrir el juego en el mismo dispositivo para recuperar la sala y los puntos.",
+"3 lettres : 2 pts":"3 letras: 2 pts","4 : 4 pts":"4: 4 pts","5 : 6 pts":"5: 6 pts","6 : 8 pts":"6: 8 pts","7 : 10 pts":"7: 10 pts","8+ : 14 pts":"8+: 14 pts","Trouvé à plusieurs : moitié":"Encontrada por varios: la mitad",
+"Partager les scores":"Compartir los puntos","Récapitulatif des scores en image":"Imagen con el resumen de los puntos","Partager l'image":"Compartir la imagen","Télécharger l'image":"Descargar la imagen","Copier le texte":"Copiar el texto","Fermer":"Cerrar","Voir le texte du récap":"Ver el texto del resumen",
+"Rouge":"Rojo","Vert":"Verde","Bleu":"Azul","Jaune":"Amarillo","Violet":"Violeta","Rose":"Rosa","Turquoise":"Turquesa","Citron":"Lima","Crépuscule":"Crepúsculo","Forêt":"Bosque","Volcan":"Volcán","Lagon":"Laguna","Minuit":"Medianoche",
+"Joueur":"Jugador","Un joueur":"Un jugador","Joueurs":"Jugadores","Hors salon":"Fuera de sala","Module de connexion non chargé":"Módulo de conexión no cargado","Impossible de charger le module de connexion. Vérifie ta connexion internet puis recharge la page.":"No se pudo cargar el módulo de conexión. Comprueba tu conexión a internet y recarga la página.",
+"Reconnexion au relais…":"Reconectando…","Relais injoignable, nouvelle tentative…":"Sin conexión, nuevo intento…","Ouverture du salon…":"Abriendo la sala…","Salon ouvert":"Sala abierta","Hors ligne : mode solo":"Sin conexión: modo solitario",
+"Entre le code du salon (5 caractères).":"Escribe el código de la sala (5 caracteres).","Connexion au relais…":"Conectando…","Recherche du salon…":"Buscando la sala…","Connecté":"Conectado","Salon introuvable":"Sala no encontrada",
+"Aucun salon ouvert avec ce code. Vérifie le code, ou demande à l'hôte de garder sa page ouverte.":"No hay ninguna sala abierta con este código. Compruébalo, o pide al anfitrión que deje su página abierta.","On attend le retour de l'hôte…":"Esperando al anfitrión…","Te revoilà ! Ton salon et les scores sont là.":"¡Hola de nuevo! Tu sala y los puntos siguen aquí.","Ton salon continue dans un autre onglet.":"Tu sala sigue en otra pestaña.",
+"Une personne crée le salon et envoie le lien (ou le code) aux autres. Aucun compte nécessaire.":"Una persona crea la sala y envía el enlace (o el código) a los demás. No hace falta cuenta.",
+"Tu es l'hôte : toi seul(e) choisis les réglages et lances les manches. Envoie le lien à tes amis. Si ta page se ferme, rouvre le jeu sur cet appareil pour retrouver ton salon.":"La sala es tuya: solo tú eliges los ajustes y empiezas las rondas. Envía el enlace a tus amigos. Si se cierra tu página, vuelve a abrir el juego en este dispositivo para recuperar la sala.",
+"Tu as rejoint le salon. L'hôte choisit les réglages et lance quand tout le monde a dit OK.":"Estás en la sala. El anfitrión elige los ajustes y empieza cuando todos han dicho OK.",
+"Dictionnaire en cours de chargement, réessaie dans une seconde.":"El diccionario se está cargando, inténtalo en un segundo.","Dictionnaire indisponible : les mots ne seront pas vérifiés.":"Diccionario no disponible: las palabras no se comprobarán.",
+"Une partie est déjà en cours.":"Ya hay una ronda en curso.","Crée un salon ou rejoins celui d'un ami, puis lance la partie.":"Crea una sala o entra en la de un amigo y empieza la partida.","Prépare-toi…":"Prepárate…","Fin !":"¡Tiempo!","Compare tes mots avec les autres à droite.":"Compara tus palabras con las de los demás.",
+"Nouvelle manche":"Nueva ronda","Nouvelle partie":"Nueva partida","Lancer sans attendre ?":"¿Empezar sin esperar?","C'est noté (annuler)":"¡Anotado! (cancelar)","OK, on peut lancer !":"OK, ¡podemos empezar!","Tout le monde est OK, tu peux lancer !":"Todos han dicho OK, ¡puedes empezar!","Tout le monde est OK, l'hôte peut lancer.":"Todos han dicho OK, el anfitrión puede empezar.",
+"Résultats de la manche":"Resultados de la ronda","Classement général":"Clasificación general","Plus long mot possible":"Palabra más larga posible","Joué entre amis sur Lettrix":"Jugado entre amigos en Lettrix","Total":"Total","Victoires":"Victorias","Manches":"Rondas","Record":"Récord",
+"Inclut la manche qui vient de se terminer.":"Incluye la ronda que acaba de terminar.","Crée ou rejoins un salon pour jouer.":"Crea una sala o entra en una para jugar.","Personne d'autre pour l'instant. Envoie le lien à tes amis.":"Nadie más por ahora. Envía el enlace a tus amigos.",
+"Recherche du plus long mot possible…":"Buscando la palabra más larga…","Joue au moins une manche pour partager les scores.":"Juega al menos una ronda para compartir los puntos.",
+"Préparation de l'image…":"Preparando la imagen…","Le partage n'a pas fonctionné : télécharge l'image à la place.":"No se pudo compartir: descarga la imagen.","Image téléchargée.":"Imagen descargada.","Texte copié : colle-le dans ta discussion.":"Texto copiado: pégalo en tu chat.","Sélectionné : fais Ctrl+C (ou Copier).":"Seleccionado: pulsa Ctrl+C (o Copiar).",
+"Entre ton prénom puis clique sur Rejoindre.":"Escribe tu nombre y pulsa Entrar.","Partie terminée":"Fin de la partida","Manche blanche":"Ronda sin puntos","(toi)":"(tú)","(a quitté)":"(se fue)","hôte":"anfitrión","1er":"1.º","Les titres":"Los títulos","Touche un mot pour voir sa définition.":"Toca una palabra para ver su definición.",
+"Recherche de la définition…":"Buscando la definición…","Pas de définition trouvée pour ce mot.":"No hay definición para esta palabra.","Impossible de charger la définition depuis le Wiktionnaire.":"No se pudo cargar la definición del Wikcionario.","Réessayer":"Reintentar","Définition":"Definición",
+"fr-FR":"es-ES","Son":"Sonido","mot":"palabra","mots":"palabras","lettres":"letras","manche":"ronda","Manche":"Ronda","partie":"partida","victoire":"victoria","et":"y"," :":":","Voir":"Ver","trouvé par":"encontrada por"," · trouvé par ":" · encontrada por "," · personne ne l'a trouvé !":" · ¡nadie la encontró!"," · meilleur mot : ":" · mejor palabra: ",
+"Reprendre mon salon ":"Volver a mi sala ","déjà trouvé":"ya encontrada"," n'est pas dans la grille.":" no está en el tablero."," n'est pas dans le dictionnaire.":" no está en el diccionario.","Lien copié : ":"Enlace copiado: ","Lien à envoyer : ":"Enlace para enviar: ","Égalité entre":"Empate entre",
+"La girafe":"La jirafa","le mot le plus long : ":"la palabra más larga: ","L'abeille":"La abeja","La fusée":"El cohete","La licorne":"El unicornio","Le perroquet":"El loro",
+"La mascotte":"La mascota","sans qui la partie aurait été bien triste":"sin quien la partida habría sido muy triste","Le ninja":"El ninja","des mots si discrets que le score ne les a pas vus":"palabras tan discretas que el marcador no las vio","La tortue":"La tortuga","rien ne sert de courir, la revanche arrive":"despacio se llega lejos, la revancha está cerca","Le paresseux":"El perezoso","garde ses forces pour la prochaine partie":"guarda fuerzas para la próxima partida","Le pingouin":"El pingüino","a perdu avec beaucoup d'élégance":"perdió con mucha elegancia","Le hibou":"El búho","connaissait tous les mots, mais après la fin":"sabía todas las palabras, pero después del final",
+"Lancer la manche":"Empezar la ronda","Réglages de l'hôte : ":"Ajustes del anfitrión: ","En attente du OK de : ":"Falta el OK de: "," Les plus longs que personne n'a trouvés :":" Las más largas que nadie encontró:","Voir la page sur le Wiktionnaire":"Ver la página en el Wikcionario","Retirés (hors dictionnaire) : ":"Quitadas (no están en el diccionario): "
+};
+const LANGS=["fr","en","es"];
+let UI=store.get("lx-ui",null);if(!LANGS.includes(UI)){const n=(navigator.language||"fr").slice(0,2).toLowerCase();UI=LANGS.includes(n)?n:"en"}
+const T=s=>UI=="en"&&EN[s]||UI=="es"&&ES[s]||s,tr=(fr,en,es)=>UI=="en"?en:UI=="es"?es||ES[fr]||fr:fr,loc=()=>tr("fr-FR","en-GB"),s_=n=>(UI=="fr"?n>1:n!=1)?"s":"";
 /* textes fixes de la page : on garde l'original français pour pouvoir revenir en arrière */
 const FIXED=[];
 {const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode,o=n.nodeValue,k=o.trim();if(EN[k])FIXED.push(v=>{n.nodeValue=o.replace(k,()=>T(k))})}
@@ -461,12 +505,12 @@ applyTheme();renderPerso();
 /* réseau : un hôte fait autorité ; tout passe par des relais MQTT publics (WebSocket sécurisé).
    Chacun est branché aux deux relais à la fois et y envoie tout : si l'un tombe, l'autre continue, sans bascule à faire.
    Chaque message porte un numéro q qui ne fait que monter : le double (ou un message en retard) est ignoré */
-const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"],TOPIC="lettrix-jeu-v2/";
+const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"],TOPIC="lettrix-jeu-v3/";   // v3 : depuis l'espagnol, une ancienne page ne peut pas entrer dans un nouveau salon
 let lastSent=0,lastQ=0;const ups=new Map(),nextQ=()=>lastSent=Math.max(Date.now(),lastSent+1);
 let cli=null,isHost=false,myId=null,roomCode="",timers=[],seen=new Map(),lastState=0,gotState=false;
 /* état partagé (tenu par l'hôte) ; b = tableau des scores, bk = dernière manche comptée, m = partie {n: manches prévues (0 = libre), k: manche en cours} */
 let S={g:null,p:{},b:{},bk:0,m:null,c:null};   // c = réglages choisis par l'hôte
-const lang2=l=>l=="en"?"en":"fr";
+const lang2=l=>LANGS.includes(l)?l:"fr";
 const readCfg=()=>({dur:+$("du").value,min:+$("mi").value,rounds:+$("rd").value,lang:lang2($("lg").value)});
 const validCfg=c=>c&&typeof c=="object"&&[60,120,180,240].includes(c.dur)&&[3,4,5].includes(c.min)&&ROUNDS.includes(c.rounds);
 const ROUNDS=[0,3,5,10];
@@ -646,7 +690,7 @@ function onEvent(e){
   const len=Math.min(16,Math.max(3,+e.len||3)),who=cleanName(e.n)||T("Un joueur");
   if(S.p[e.pid])S.p[e.pid].c=+e.c||0;
   SFX.other(len);
-  const fd=$("fd");fd.textContent=tr(`${who} vient de trouver un mot de ${len} lettres`,`${who} just found a ${len}-letter word`);
+  const fd=$("fd");fd.textContent=tr(`${who} vient de trouver un mot de ${len} lettres`,`${who} just found a ${len}-letter word`,`${who} acaba de encontrar una palabra de ${len} letras`);
   clearTimeout(feedTimer);feedTimer=setTimeout(()=>{fd.textContent=""},3000);
   renderPlayers();
 }
@@ -665,7 +709,7 @@ function onState(s,hostNow){
 
 /* grille */
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function roll(seed,lang){const r=rng(seed);const d=(lang=="en"?DICE_EN:DICE).slice();for(let i=d.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d.map(f=>{const c=f[Math.floor(r()*6)];return c=="Q"?"QU":c})}
+function roll(seed,lang){const r=rng(seed);const d=(lang=="en"?DICE_EN:lang=="es"?DICE_ES:DICE).slice();for(let i=d.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d.map(f=>{const c=f[Math.floor(r()*6)];return c=="Q"?"QU":c})}
 const G=$("g");
 function drawGrid(){
   const L=cells.length?cells:Array(16).fill("");
@@ -746,15 +790,21 @@ G.addEventListener("pointerup",()=>endDrag(true));
 G.addEventListener("pointercancel",()=>endDrag(false));
 G.addEventListener("lostpointercapture",()=>endDrag(true));
 function showDrag(){say("");showWord(drag.map(i=>cells[i]).join(""))}
-$("w").addEventListener("input",()=>{const w=norm($("w").value);showWord(w);light(w?findPath(w)||[]:[],"hint")});
-$("f").addEventListener("submit",e=>{e.preventDefault();const w=norm($("w").value);$("w").value="";light([],"hint");if(w)submit(w)});
+/* mot tapé au clavier : hors espagnol, Ñ vaut N ; en espagnol, un N tapé faute de touche Ñ est compris si la grille l'exige */
+function typed(v){
+  const w=norm(v);if(!game||game.lang!="es")return w.replace(/Ñ/g,"N");
+  if(w.includes("N")&&cells.includes("Ñ")&&!findPath(w))for(let i=0;i<w.length;i++)if(w[i]=="N"){const x=w.slice(0,i)+"Ñ"+w.slice(i+1);if(findPath(x))return x}
+  return w;
+}
+$("w").addEventListener("input",()=>{const w=typed($("w").value);showWord(w);light(w?findPath(w)||[]:[],"hint")});
+$("f").addEventListener("submit",e=>{e.preventDefault();const w=typed($("w").value);$("w").value="";light([],"hint");if(w)submit(w)});
 
 function say(t,k){for(const id of ["m","m2"]){const m=$(id);m.textContent=T(t);m.className="msg"+(k?" "+k:"")}}
 const validPath=p=>Array.isArray(p)&&p.every((i,k)=>Number.isInteger(i)&&i>=0&&i<16&&p.indexOf(i)==k&&(k==0||near(p[k-1],i)));
 function submit(w,path){
   if(phase!="play")return;
   const no=t=>{SFX.bad();showWord(w,"bad");say(t,"bad")};
-  if(w.length<game.min)return no(tr(`${game.min} lettres minimum dans cette partie.`,`${game.min} letters minimum in this game.`));
+  if(w.length<game.min)return no(tr(`${game.min} lettres minimum dans cette partie.`,`${game.min} letters minimum in this game.`,`Mínimo ${game.min} letras en esta partida.`));
   path=path&&validPath(path)&&path.map(i=>cells[i]).join("")===w?path:findPath(w);
   if(found.includes(w)){            // déjà dans ma liste : ni réussite ni erreur, tout passe en bleu
     SFX.again();if(path)flashPath(path,"again");showWord(`${nice(w)} · ${tr("déjà trouvé","already found")}`,"again");say("");
@@ -839,10 +889,10 @@ function renderCover(){
 /* changer la langue de l'interface */
 function applyUI(){
   document.documentElement.lang=UI;for(const f of FIXED)f();
-  $("ui").textContent=UI=="en"?"FR":"EN";$("ui").setAttribute("aria-label",tr("Switch to English","Passer en français"));$("ui").title=tr("English","Français");
+  $("ui").value=UI;
   showMute();renderPerso();setStatus(lastStatus,$("st").className.replace("status","").trim());say("");renderHint();renderCover();renderMine();renderPlayers();
 }
-$("ui").addEventListener("click",()=>{UI=UI=="en"?"fr":"en";store.set("lx-ui",UI);applyUI()});
+$("ui").addEventListener("change",()=>{UI=$("ui").value;store.set("lx-ui",UI);applyUI()});
 /* l'état de l'écran, utilisé par la mise en page */
 function setView(){const c=document.body.classList;c.toggle("room",!!roomCode&&!$("in").hidden);c.toggle("live",phase=="play"||phase=="count");c.toggle("done",phase=="done")}
 
@@ -913,6 +963,15 @@ const LINES_EN={
   solo:["Playing solo, {n} finishes first. And also last.","{n} beats every opponent, meaning nobody."],
   final:["A statue for {n}, quickly, with a dictionary under one arm.","{n} may now correct everybody's messages.","Legend says {n} even knows the words that don't exist.","{n} goes down in history. The others go back to studying."]
 };
+const LINES_ES={
+  win:["{n} desayunó un diccionario.","El diccionario le pide un autógrafo a {n}.","¿{n} es de verdad un nombre humano? Pedimos una comprobación.","{n} dejó unas migajas para los demás. Qué generosidad.","Las vocales obedecen a {n} sin rechistar.","Hasta las consonantes aplauden a {n}.","{n} ve palabras por todas partes. Quizá debería consultarlo.","Las letras se ordenan solas cuando llega {n}."],
+  close:["Victoria de {n} por un pelo. Y bien fino.","{n} gana por los pelos. Hace falta una revancha.","Por una sílaba, ganaba otra persona. ¡Bravo, {n}!"],
+  crush:["{n} no ganó la ronda, {n} se llevó el tablero entero.","Se buscan: los puntos de los demás. Sospechoso principal: {n}.","{n} juega, los demás hacen de figurantes."],
+  tie:["¡Empate! Nadie perdió, todos pueden presumir.","Las grandes mentes piensan igual, y puntúan igual."],
+  zero:["Cero puntos para todos. El tablero gana la ronda.","Ningún punto. Las letras se sienten incomprendidas."],
+  solo:["En solitario, {n} termina en primer lugar. Y también en el último.","{n} vence a todos sus rivales, es decir, a nadie."],
+  final:["Una estatua para {n}, rápido, con un diccionario bajo el brazo.","{n} ya puede corregir los mensajes de todo el mundo.","Según la leyenda, {n} conoce hasta las palabras que no existen.","{n} pasa a la historia. Los demás, a repasar."]
+};
 const LINES={
   win:["{n} a mangé un dictionnaire au petit-déjeuner.","Le dictionnaire demande un autographe à {n}.","{n} est-il vraiment un prénom humain ? On demande une vérification.","{n} a laissé quelques miettes aux autres. Quelle générosité.","Les voyelles obéissent à {n} au doigt et à l'œil.","Même les consonnes applaudissent {n}.","{n} voit des mots partout. Il faudrait peut-être consulter.","Les lettres se rangent toutes seules quand {n} arrive."],
   close:["Victoire d'un cheveu pour {n}. Et encore, un cheveu fin.","{n} gagne de justesse. La revanche s'impose.","À une syllabe près, c'était quelqu'un d'autre. Bravo {n} !"],
@@ -928,13 +987,13 @@ const isFinal=()=>!!(S.m&&S.m.n>0&&S.m.k>=S.m.n&&game&&S.bk!==game.id);
 function verdict(){
   const r=results();if(!r||!r.length)return null;
   if(peerList().some(p=>!p.words)&&Date.now()<game.start+game.dur*1000+10000)return null;   // on attend les retardataires 10 s, pas plus
-  const pick=(k,n)=>{const a=(UI=="en"?LINES_EN:LINES)[k];return a[game.id%a.length].split("{n}").join(n||"")};
+  const pick=(k,n)=>{const a=({en:LINES_EN,es:LINES_ES}[UI]||LINES)[k];return a[game.id%a.length].split("{n}").join(n||"")};
   const fin=isFinal(),unit=fin?tr("partie","game"):tr("manche","round");
   const rows=(fin?Object.entries(boardView().b).map(([name,e])=>({name,s:e.t})):r.map(p=>({name:p.name,s:p.score}))).sort((a,b)=>b.s-a.s);
   const top=rows[0].s,win=rows.filter(x=>x.s==top),names=win.map(x=>x.name);
   if(top<=0)return{fin,title:T(fin?"Partie terminée":"Manche blanche"),text:pick("zero")};
   if(win.length>1)return{fin,title:`${tr("Égalité entre","Tie between")} ${names.slice(0,-1).join(", ")} ${tr("et","and")} ${names[names.length-1]}`,text:pick("tie")};
-  const n=names[0],title=rows.length>1?tr(`${n} remporte la ${unit} !`,`${n} wins the ${unit}!`):`${n} : ${top} pt${top>1?"s":""}`;
+  const n=names[0],title=rows.length>1?tr(`${n} remporte la ${unit} !`,`${n} wins the ${unit}!`,`¡${n} gana la ${unit}!`):`${n} : ${top} pt${top>1?"s":""}`;
   const pl=Object.values(S.p).find(p=>p&&p.n===n),own=pl?cleanPhrase(pl.v):"";
   if(own)return{fin,title,text:`« ${own} »`};
   if(rows.length<2)return{fin,title,text:pick("solo",n)};
@@ -950,10 +1009,10 @@ function awards(){
   const give=(icon,title,val,why)=>{const top=Math.max(...ps.map(val));if(top<=0)return;const win=ps.filter(p=>val(p)==top);if(win.length==ps.length)return;   // partagé par tous : ce n'est plus un titre
     for(const p of win)won.add(p.n);out.push({icon,title,who:win.map(p=>p.n),names:win.map(p=>p.n).join(", "),why:why(top,win[0],win)})};
   give("🦒",tr("La girafe","The giraffe"),p=>p.ll,(v,p,a)=>tr("le mot le plus long : ","longest word: ")+[...new Set(a.map(x=>x.lw))].join(", "));
-  give("🐝",tr("L'abeille","The busy bee"),p=>p.w,v=>tr(`le plus de mots trouvés : ${v}`,`most words found: ${v}`));
-  give("🚀",tr("La fusée","The rocket"),p=>p.best,v=>tr(`la meilleure manche : ${v} pt${s_(v)}`,`best single round: ${v} pt${s_(v)}`));
-  give("🦄",tr("La licorne","The unicorn"),ratio,v=>tr(`${v} % de mots que personne d'autre n'a vus`,`${v}% of words nobody else spotted`));
-  give("🦜",tr("Le perroquet","The parrot"),p=>p.d,v=>tr(`le plus de mots en commun avec les autres : ${v}`,`most words shared with others: ${v}`));
+  give("🐝",tr("L'abeille","The busy bee"),p=>p.w,v=>tr(`le plus de mots trouvés : ${v}`,`most words found: ${v}`,`más palabras encontradas: ${v}`));
+  give("🚀",tr("La fusée","The rocket"),p=>p.best,v=>tr(`la meilleure manche : ${v} pt${s_(v)}`,`best single round: ${v} pt${s_(v)}`,`la mejor ronda: ${v} pt${s_(v)}`));
+  give("🦄",tr("La licorne","The unicorn"),ratio,v=>tr(`${v} % de mots que personne d'autre n'a vus`,`${v}% of words nobody else spotted`,`${v} % de palabras que nadie más vio`));
+  give("🦜",tr("Le perroquet","The parrot"),p=>p.d,v=>tr(`le plus de mots en commun avec les autres : ${v}`,`most words shared with others: ${v}`,`más palabras en común con los demás: ${v}`));
   // ceux qui n'ont rien gagné : un titre différent chacun, le même sur tous les écrans
   const gifts=[
     ["🧸",tr("La mascotte","The mascot"),tr("sans qui la partie aurait été bien triste","the game would have been sad without them")],
@@ -969,7 +1028,7 @@ function awardsHTML(){const a=awards();if(!a.length)return"";const me=S.p[myId]&
   return `<div class="aw"><h3>${T("Les titres")}</h3>${a.order.map(n=>`<h4>${esc(n)}${n===me?` <span class="you">${T("(toi)")}</span>`:""}</h4>`+a.filter(x=>x.who.includes(n)).map(x=>`<div><i aria-hidden="true">${x.icon}</i><span><b>${esc(x.title)}</b><small>${esc(x.why)}</small></span></div>`).join("")).join("")}</div>`}
 /* « 14 mots trouvés », et combien ont été trouvés aussi par d'autres */
 function countLabel(p){const n=p.list.length,d=p.list.filter(x=>x.st=="dup").length;
-  return tr(`${n} mot${s_(n)} trouvé${s_(n)}`,`${n} word${s_(n)} found`)+(d?tr(`, dont ${d} en commun`,`, ${d} shared`):"")}
+  return tr(`${n} mot${s_(n)} trouvé${s_(n)}`,`${n} word${s_(n)} found`,`${n} palabra${s_(n)} encontrada${s_(n)}`)+(d?tr(`, dont ${d} en commun`,`, ${d} shared`,`, ${d} en común`):"")}
 function verdictHTML(){const v=verdict();return v?`<div class="verdict${v.fin?" final":""}"><b>${esc(v.title)}</b>${esc(v.text)}</div>`:""}
 const roundLabel=()=>S.m?`${tr("Manche","Round")} ${S.m.k}${S.m.n?"/"+S.m.n:""}`:"";
 function renderMatch(){
@@ -989,7 +1048,7 @@ function renderMatch(){
   $("rs").textContent=live||!guests?"":wait.length?tr("En attente du OK de : ","Waiting for: ")+wait.join(", "):T(isHost?"Tout le monde est OK, tu peux lancer !":"Tout le monde est OK, l'hôte peut lancer.");
   $("mn").textContent=game?[roundLabel(),T(wordsLabel(game.lang)),T(game.min+" lettres min.")].filter(Boolean).join(" · "):"";
 }
-const wordsLabel=l=>l=="en"?"Mots anglais":"Mots français";
+const wordsLabel=l=>l=="en"?"Mots anglais":l=="es"?"Mots espagnols":"Mots français";
 $("rd").addEventListener("change",renderMatch);
 /* on ne redessine la liste que si elle a changé : sinon un toucher en cours, sur un mot, se perdait */
 let plHTML="";
@@ -1002,10 +1061,10 @@ function renderPlayers(){
     const waiting=peerList().filter(p=>!p.words).length;
     setPl(verdictHTML()+awardsHTML()+bestHTML()+r.map((p,i)=>`<div class="pl"><span class="dot" style="background:${col(p.pid)}"></span><strong>${i==0&&p.score>0&&r.length>1?'<span style="color:var(--tray)">'+T("1er")+' · </span>':""}${esc(p.name)}${p.me?` <span class="you">${T("(toi)")}</span>`:p.off?` <span class="you">${T("(a quitté)")}</span>`:""}</strong><span class="pts">${p.score}</span><span class="cnt">${countLabel(p)}</span>
       <div class="chips">${p.list.length?p.list.map(x=>`<button type="button" class="chip ${x.st}" data-w="${esc(x.w)}">${esc(nice(x.w))}<small>${x.pts||""}</small></button>`).join(""):`<span class="note">${T("Aucun mot.")}</span>`}</div></div>`).join("")
-      +(waiting?`<p class="note">${tr("En attente de","Waiting for")} ${waiting} ${tr("joueur","player")}${s_(waiting)}…</p>`:"")
+      +(waiting?`<p class="note">${tr(`En attente de ${waiting} joueur${s_(waiting)}`,`Waiting for ${waiting} player${s_(waiting)}`,`Esperando a ${waiting} jugador${waiting==1?"":"es"}`)}…</p>`:"")
       +`<p class="note">${T("Touche un mot pour voir sa définition.")}</p>`
       +(()=>{const all=possible();if(!all)return"";const got=new Set(r.flatMap(p=>p.list.map(x=>x.w)));const miss=all.filter(w=>!got.has(w)).slice(0,12);
-        return `<p class="note">${tr(`Cette grille contenait ${all.length} mots.`,`This grid had ${all.length} words.`)}${miss.length?tr(" Les plus longs que personne n'a trouvés :"," The longest ones nobody found:"):""}</p>`+(miss.length?`<div class="chips" style="margin-top:6px">${miss.map(w=>`<button type="button" class="chip" data-w="${esc(w)}">${esc(nice(w))}<small>${pts(w)}</small></button>`).join("")}</div>`:"")})());
+        return `<p class="note">${tr(`Cette grille contenait ${all.length} mots.`,`This grid had ${all.length} words.`,`Este tablero tenía ${all.length} palabras.`)}${miss.length?tr(" Les plus longs que personne n'a trouvés :"," The longest ones nobody found:"):""}</p>`+(miss.length?`<div class="chips" style="margin-top:6px">${miss.map(w=>`<button type="button" class="chip" data-w="${esc(w)}">${esc(nice(w))}<small>${pts(w)}</small></button>`).join("")}</div>`:"")})());
   }else{
     $("pt").textContent=T("Joueurs");
     const ps=peerList();
@@ -1022,15 +1081,15 @@ async function fetchDef(l,word){
   const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),10000);let j;
   try{const r=await fetch(`${WIKI(l)}/w/api.php?action=parse&format=json&formatversion=2&prop=text&redirects=1&origin=*&page=${encodeURIComponent(word)}`,{signal:ab.signal});if(!r.ok)throw 0;j=await r.json()}finally{clearTimeout(tm)}
   if(!j.parse){if(j.error&&j.error.code!="missingtitle")throw 0;return null}
-  const doc=new DOMParser().parseFromString(j.parse.text,"text/html"),want=l=="fr"?"Français":"English",list=[];let on=false,lemma="";
-  for(const el of doc.querySelectorAll("h2,ol")){
+  const doc=new DOMParser().parseFromString(j.parse.text,"text/html"),want={fr:"Français",en:"English",es:"Español"}[l],list=[],es=l=="es"; /* le Wiktionnaire espagnol range ses sens dans des dl/dt/dd */ let on=false,lemma="";
+  for(const el of doc.querySelectorAll(es?"h2,dl":"h2,ol")){
     if(el.tagName=="H2"){if(on)break;on=el.id==want||el.textContent.includes(want);continue}
     if(!on||el.classList.contains("references")||el.parentElement.closest("ol,li"))continue;
     for(const li of el.children){
-      if(li.tagName!="LI")continue;for(const x of li.querySelectorAll("ul,ol,dl,style,script,sup,.reference,.mw-editsection,.nyms"))x.remove();
+      if(li.tagName!=(es?"DD":"LI")||(es&&!el.querySelector(":scope>dt")))continue;for(const x of li.querySelectorAll("ul,ol,dl,style,script,sup,.reference,.mw-editsection,.nyms"))x.remove();
       const t=li.textContent.replace(/\s+/g," ").trim();if(!t||list.includes(t))continue;list.push(t);
       // forme conjuguée ou accordée : on propose d'aller voir le mot de base
-      if(!lemma&&/personne d|pluriel|féminin|masculin|participe|plural|participle|tense|singular|inflection|comparative|superlative|form of/i.test(t)){const a=[...li.querySelectorAll("a")].pop(),m=a?a.textContent.trim():"";if(m&&m.length<30&&m!=word)lemma=m}
+      if(!lemma&&/personne d|pluriel|féminin|masculin|participe|plural|participle|tense|singular|inflection|comparative|superlative|form of|forma de|femenino|masculino|persona|participio|gerundio|infinitivo|superlativo/i.test(t)){const a=[...li.querySelectorAll("a")].pop(),m=a?a.textContent.trim():"";if(m&&m.length<30&&m!=word)lemma=m}
     }
   }
   return list.length?{word,list:list.slice(0,4),lemma}:null;
@@ -1158,9 +1217,9 @@ $("dtx").addEventListener("click",async()=>{const t=$("dtxt").value;try{await na
 
 /* dictionnaire : ODS8, la liste officielle du Scrabble francophone (411 000 mots, conjugaisons et pluriels compris).
    Repli sur l'ancienne liste si le premier fichier ne se charge pas. */
-let DICT=null,dictLang="fr",ACC=null;const DICTS={fr:null,en:null},loading={},solved=new Map();
-/* la forme accentuée d'un mot français, pour l'affichage seulement (les comparaisons se font sans accents) */
-const nice=w=>ACC&&game&&game.lang=="fr"&&ACC.get(w)||w;
+let DICT=null,dictLang="fr";const DICTS={fr:null,en:null,es:null},ACCS={},ACC_FILES={fr:"accents.txt",es:"accents-es.txt"},loading={},solved=new Map();
+/* la forme accentuée d'un mot français ou espagnol, pour l'affichage seulement (les comparaisons se font sans accents) */
+const nice=w=>game&&ACCS[game.lang]&&ACCS[game.lang].get(w)||w;
 function possible(){
   if(!DICT||!game)return null;if(solved.has(game.id))return solved.get(game.id);
   const have=new Set(cells.join("")),out=[];
@@ -1173,6 +1232,9 @@ const SOURCES={fr:[
 ],en:[
   {name:"Collins (Scrabble)",url:"https://cdn.jsdelivr.net/npm/scrabble-dictionary@1.3.0/en/sowpods.txt",parse:t=>t.split(/\r?\n/)},
   {name:"backup list",url:"https://cdn.jsdelivr.net/npm/an-array-of-english-words@2.0.0/index.json",parse:t=>JSON.parse(t).filter(x=>typeof x=="string"&&/^[a-z]+$/.test(x))}
+],es:[
+  {name:"FILE 2017 (Scrabble)",url:"https://cdn.jsdelivr.net/npm/scrabble-dictionary@1.3.0/es/file2017.txt",parse:t=>t.split(/\r?\n/)},
+  {name:"lista de reserva",url:"https://cdn.jsdelivr.net/npm/an-array-of-spanish-words@2.0.0/index.json",parse:t=>JSON.parse(t).filter(x=>typeof x=="string"&&/^[a-zñ]+$/.test(x))}
 ]};
 async function loadDict(lang){
   for(const src of SOURCES[lang]){
@@ -1188,14 +1250,14 @@ async function loadDict(lang){
   return null;
 }
 /* accents.txt : une forme accentuée par ligne ; sans ce fichier, les mots s'affichent simplement sans accents */
-async function loadAccents(){
-  try{const r=await fetch("accents.txt");if(!r.ok)return;const m=new Map();
-    for(const x of (await r.text()).split(/\r?\n/))if(x&&x[0]!="#")m.set(norm(x),x.toUpperCase());
-    ACC=m;renderMine();renderPlayers()}catch(e){}
+async function loadAccents(l){
+  try{const r=await fetch(ACC_FILES[l]);if(!r.ok)return;const m=new Map();
+    for(const x of (await r.text()).split(/\r?\n/))if(x&&x[0]!="#")m.set(l=="fr"?norm(x).replace(/Ñ/g,"N"):norm(x),x.toUpperCase());
+    ACCS[l]=m;renderMine();renderPlayers()}catch(e){}
 }
 function ensureDict(l){
   if(DICTS[l]||loading[l])return;loading[l]=true;
-  loadDict(l).then(res=>{loading[l]=false;DICTS[l]=res?res.s:false;if(l==dictLang)dictReady();if(l=="fr"&&!ACC)loadAccents()});
+  loadDict(l).then(res=>{loading[l]=false;DICTS[l]=res?res.s:false;if(l==dictLang)dictReady();if(ACC_FILES[l]&&!ACCS[l])loadAccents(l)});
 }
 function useDict(l){dictLang=l;DICT=DICTS[l]||null;ensureDict(l)}
 function dictReady(){
