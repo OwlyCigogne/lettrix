@@ -79,7 +79,8 @@ button.chip{cursor:pointer}
 .pl:first-of-type{border-top:0}
 .dot{width:12px;height:12px;border-radius:50%}
 .pts{font-weight:800;font-size:22px;color:var(--tray);font-variant-numeric:tabular-nums}
-.pl .chips{grid-column:2/4}
+.pl .chips,.pl .cnt{grid-column:2/4}
+.cnt{font-size:15px;font-weight:500;color:var(--mute);margin-top:-4px}
 .you{font-size:12px;color:var(--mute);font-weight:400}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
 .status{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
@@ -856,6 +857,9 @@ function verdict(){
   const gap=top-rows[1].s;
   return{fin,title,text:pick(fin?"final":gap<=2?"close":gap>=8&&top>=2*rows[1].s?"crush":"win",n)};
 }
+/* « 14 mots trouvés », et combien rapportent des points quand certains sont barrés */
+function countLabel(p){const n=p.list.length,ok=p.list.filter(x=>x.st=="uniq").length;
+  return tr(`${n} mot${s_(n)} trouvé${s_(n)}`,`${n} word${s_(n)} found`)+(ok<n?tr(`, ${ok} compté${s_(ok)}`,`, ${ok} counted`):"")}
 function verdictHTML(){const v=verdict();return v?`<div class="verdict${v.fin?" final":""}"><b>${esc(v.title)}</b>${esc(v.text)}</div>`:""}
 const roundLabel=()=>S.m?`${tr("Manche","Round")} ${S.m.k}${S.m.n?"/"+S.m.n:""}`:"";
 function renderMatch(){
@@ -883,7 +887,7 @@ function renderPlayers(){
   if(r){
     $("pt").textContent=T("Résultats de la manche");
     const waiting=peerList().filter(p=>!p.words).length;
-    el.innerHTML=verdictHTML()+bestHTML()+r.map((p,i)=>`<div class="pl"><span class="dot" style="background:${col(p.pid)}"></span><strong>${i==0&&p.score>0&&r.length>1?'<span style="color:var(--tray)">'+T("1er")+' · </span>':""}${esc(p.name)}${p.me?` <span class="you">${T("(toi)")}</span>`:p.off?` <span class="you">${T("(a quitté)")}</span>`:""}</strong><span class="pts">${p.score}</span>
+    el.innerHTML=verdictHTML()+bestHTML()+r.map((p,i)=>`<div class="pl"><span class="dot" style="background:${col(p.pid)}"></span><strong>${i==0&&p.score>0&&r.length>1?'<span style="color:var(--tray)">'+T("1er")+' · </span>':""}${esc(p.name)}${p.me?` <span class="you">${T("(toi)")}</span>`:p.off?` <span class="you">${T("(a quitté)")}</span>`:""}</strong><span class="pts">${p.score}</span><span class="cnt">${countLabel(p)}</span>
       <div class="chips">${p.list.length?p.list.map(x=>{const meta=`<small>${x.pts||""}${x.c?tr(" · contesté ×"," · challenged ×")+x.c:""}</small>`;
         return p.me?`<span class="chip ${x.st}">${esc(nice(x.w))}${meta}</span>`:`<button class="chip ${x.st}${contest.has(x.w)?" mine":""}" data-w="${esc(x.w)}" title="${T("Contester ce mot")}">${esc(nice(x.w))}${meta}</button>`}).join(""):`<span class="note">${T("Aucun mot.")}</span>`}</div></div>`).join("")
       +(waiting?`<p class="note">${tr("En attente de","Waiting for")} ${waiting} ${tr("joueur","player")}${s_(waiting)}…</p>`:"")
@@ -917,7 +921,7 @@ function showBestOnCover(){
 function recapData(){
   const r=results()||[],{b}=boardView();
   const board=Object.entries(b).filter(([,e])=>e&&Number.isFinite(e.t)).sort((x,y)=>y[1].t-x[1].t||y[1].v-x[1].v);
-  const rows=r.map(p=>{const ok=p.list.filter(x=>x.st=="uniq");const best=nice((ok[0]||p.list[0]||{}).w||"");return{name:p.name,score:p.score,n:ok.length,best,pid:p.pid}});
+  const rows=r.map(p=>{const ok=p.list.filter(x=>x.st=="uniq");const best=nice((ok[0]||p.list[0]||{}).w||"");return{name:p.name,score:p.score,n:p.list.length,best,pid:p.pid}});
   return{rows,board,verdict:verdict(),round:roundLabel(),best:longest(),game:r.length?game:null,cells:r.length?cells.slice():null};
 }
 function recapText(d){
