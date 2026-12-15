@@ -80,6 +80,13 @@ button.chip{cursor:pointer}
 .dot{width:12px;height:12px;border-radius:50%}
 .pts{font-weight:800;font-size:22px;color:var(--tray);font-variant-numeric:tabular-nums}
 .pl .chips,.pl .cnt{grid-column:2/4}
+.aw{background:var(--bg);border:3px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.aw h3{font-family:var(--fun);font-weight:400;font-size:20px;margin:0 0 6px}
+.aw div{display:grid;grid-template-columns:30px minmax(0,1fr);padding:5px 0;overflow-wrap:anywhere}
+.aw i{font-style:normal;font-size:20px}.aw b{color:var(--tray)}.aw small{display:block;font-size:14px;color:var(--mute)}
+.lw{all:unset;font-weight:800;letter-spacing:1px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.lw:focus-visible{outline:3px solid var(--line);border-radius:4px}
+#wfd ol{margin:0;padding-left:22px}#wfd li{margin:6px 0}#wfd p{margin:6px 0;color:var(--mute)}
 .cnt{font-size:15px;font-weight:500;color:var(--mute);margin-top:-4px}
 .you{font-size:12px;color:var(--mute);font-weight:400}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
@@ -308,6 +315,13 @@ input,select{border:3px solid var(--line);border-radius:14px}
   <div class="scale"><span>3–4 lettres : 1 pt</span><span>5 : 2 pts</span><span>6 : 3 pts</span><span>7 : 5 pts</span><span>8+ : 11 pts</span></div>
 </div>
 
+<dialog id="wf" aria-label="Définition">
+  <h2 id="wfw" style="font-size:30px;overflow-wrap:anywhere"></h2>
+  <div id="wfd" aria-live="polite"></div>
+  <p class="note"><a id="wfl" target="_blank" rel="noopener noreferrer" style="color:var(--tray)"></a></p>
+  <div class="row" style="margin-top:14px"><button id="wfc" type="button">Contester ce mot</button><button id="wfx" type="button" class="alt" autofocus>Fermer</button></div>
+</dialog>
+
 <dialog id="dl" aria-label="Partager les scores">
   <h2>Partager les scores</h2>
   <div class="shot"><img id="dimg" alt="Récapitulatif des scores en image"></div>
@@ -361,9 +375,10 @@ const EN={
 "Nouvelle manche":"New round","Nouvelle partie":"New game","Lancer sans attendre ?":"Start without waiting?","C'est noté (annuler)":"Ready! (cancel)","OK, on peut lancer !":"I'm ready!","Tout le monde est OK, tu peux lancer !":"Everyone is ready, you can start!","Tout le monde est OK, l'hôte peut lancer.":"Everyone is ready, the host can start.",
 "Résultats de la manche":"Round results","Classement général":"Overall ranking","Plus long mot possible":"Longest possible word","Joué entre amis sur Lettrix":"Played with friends on Lettrix","Total":"Total","Victoires":"Wins","Manches":"Rounds","Record":"Best",
 "Inclut la manche qui vient de se terminer (les contestations peuvent encore la modifier).":"Includes the round that just ended (challenges can still change it).","Crée ou rejoins un salon pour jouer.":"Create or join a room to play.","Personne d'autre pour l'instant. Envoie le lien à tes amis.":"Nobody else yet. Send the link to your friends.",
-"Touche un mot d'un autre joueur pour le contester.":"Tap another player's word to challenge it.","Contester ce mot":"Challenge this word","Recherche du plus long mot possible…":"Looking for the longest possible word…","Joue au moins une manche pour partager les scores.":"Play at least one round to share the scores.",
+"Contester ce mot":"Challenge this word","Recherche du plus long mot possible…":"Looking for the longest possible word…","Joue au moins une manche pour partager les scores.":"Play at least one round to share the scores.",
 "Préparation de l'image…":"Preparing the picture…","Le partage n'a pas fonctionné : télécharge l'image à la place.":"Sharing did not work: download the picture instead.","Image téléchargée.":"Picture downloaded.","Texte copié : colle-le dans ta discussion.":"Text copied: paste it in your chat.","Sélectionné : fais Ctrl+C (ou Copier).":"Selected: press Ctrl+C (or Copy).",
-"Entre ton prénom puis clique sur Rejoindre.":"Enter your name, then click Join.","Partie terminée":"Game over","Manche blanche":"Scoreless round","(toi)":"(you)","(a quitté)":"(left)","hôte":"host","1er":"1st"
+"Entre ton prénom puis clique sur Rejoindre.":"Enter your name, then click Join.","Partie terminée":"Game over","Manche blanche":"Scoreless round","(toi)":"(you)","(a quitté)":"(left)","hôte":"host","1er":"1st","Les titres":"Awards","Touche un mot pour voir sa définition, ou pour contester celui d'un autre joueur.":"Tap a word to see its definition, or to challenge another player's word.","Touche un mot pour voir sa définition.":"Tap a word to see its definition.",
+"Recherche de la définition…":"Looking up the definition…","Pas de définition trouvée pour ce mot.":"No definition found for this word.","Impossible de charger la définition.":"Could not load the definition.","Ne plus contester":"Withdraw challenge","Définition":"Definition"
 };
 let UI=store.get("lx-ui",null);if(UI!="fr"&&UI!="en")UI=/^fr/i.test(navigator.language||"fr")?"fr":"en";
 const T=s=>UI=="en"&&EN[s]||s,tr=(fr,en)=>UI=="en"?en:fr,loc=()=>tr("fr-FR","en-GB"),s_=n=>(UI=="en"?n!=1:n>1)?"s":"";
@@ -695,7 +710,7 @@ function renderMine(){
 /* déroulé d'une partie */
 function adopt(g){
   game={id:g.id,seed:g.seed,start:g.start-offset,dur:g.dur,min:g.min||3,lang:lang2(g.lang)};cells=roll(game.seed,game.lang);useDict(game.lang);
-  showTab(false);
+  showTab(false);if($("wf").open)closeWord();
   const saved=store.get("lx-found",null);found=saved&&saved.id==game.id?saved.l:[];
   contest=new Set();drawGrid();arrows([]);renderMine();say("");showWord("");phase="";tick();
 }
@@ -797,7 +812,10 @@ function scoreList(ps){
 function addRound(b,r){
   const top=Math.max(0,...r.map(p=>p.score));
   for(const p of r){const e=b[p.name]||(b[p.name]={t:0,m:0,v:0,best:0});
-    e.t+=p.score;e.m++;e.best=Math.max(e.best,p.score);if(r.length>1&&top>0&&p.score==top)e.v++}
+    e.t+=p.score;e.m++;e.best=Math.max(e.best,p.score);
+    e.w=(e.w||0)+p.list.length;e.u=(e.u||0)+p.list.filter(x=>x.st=="uniq").length;e.d=(e.d||0)+p.list.filter(x=>x.st=="dup").length;
+    const lg=p.list.find(x=>x.st!="rej");if(lg&&lg.w.length>(e.ll||0)){e.ll=lg.w.length;e.lw=nice(lg.w)}
+    if(r.length>1&&top>0&&p.score==top)e.v++}
 }
 function bankRound(){            // côté hôte
   const g=S.g;if(!g||S.bk===g.id||Date.now()<g.start+g.dur*1000)return;
@@ -857,6 +875,24 @@ function verdict(){
   const gap=top-rows[1].s;
   return{fin,title,text:pick(fin?"final":gap<=2?"close":gap>=8&&top>=2*rows[1].s?"crush":"win",n)};
 }
+/* les titres : calculés sur toute la partie, à la fin (ou après chaque manche en mode libre) ; chacun repart avec quelque chose */
+function awards(){
+  if(!S.m||!verdict()||!(isFinal()||S.m.n==0))return[];
+  const ps=Object.entries(boardView().b).filter(([,e])=>e&&Number.isFinite(e.t)).map(([n,e])=>({n,w:+e.w||0,u:+e.u||0,d:+e.d||0,ll:+e.ll||0,lw:String(e.lw||"").slice(0,16),best:+e.best||0}));
+  if(ps.length<2)return[];
+  const out=[],won=new Set(),ratio=p=>p.w>=3?Math.round(100*p.u/p.w):0;
+  const give=(icon,title,val,why)=>{const top=Math.max(...ps.map(val));if(top<=0)return;const win=ps.filter(p=>val(p)==top);
+    for(const p of win)won.add(p.n);out.push({icon,title,names:win.map(p=>p.n).join(", "),why:why(top,win[0],win)})};
+  give("🦒",tr("La girafe","The giraffe"),p=>p.ll,(v,p,a)=>tr("le mot le plus long : ","longest word: ")+[...new Set(a.map(x=>x.lw))].join(", "));
+  give("🐝",tr("L'abeille","The busy bee"),p=>p.w,v=>tr(`le plus de mots trouvés : ${v}`,`most words found: ${v}`));
+  give("🚀",tr("La fusée","The rocket"),p=>p.best,v=>tr(`la meilleure manche : ${v} pt${s_(v)}`,`best single round: ${v} pt${s_(v)}`));
+  give("🦄",tr("La licorne","The unicorn"),ratio,v=>tr(`${v} % de mots que personne d'autre n'a vus`,`${v}% of words nobody else spotted`));
+  give("🦜",tr("Le perroquet","The parrot"),p=>p.d,v=>tr(`le plus de mots en commun avec les autres : ${v}`,`most words shared with others: ${v}`));
+  const left=ps.filter(p=>!won.has(p.n));
+  if(left.length)out.push({icon:"🧸",title:tr("La mascotte","The mascot"),names:left.map(p=>p.n).join(", "),why:tr("sans qui la partie aurait été bien triste","the game would have been sad without them")});
+  return out;
+}
+function awardsHTML(){const a=awards();return a.length?`<div class="aw"><h3>${T("Les titres")}</h3>${a.map(x=>`<div><i aria-hidden="true">${x.icon}</i><span><b>${esc(x.title)}</b> · ${esc(x.names)}<small>${esc(x.why)}</small></span></div>`).join("")}</div>`:""}
 /* « 14 mots trouvés », et combien rapportent des points quand certains sont barrés */
 function countLabel(p){const n=p.list.length,ok=p.list.filter(x=>x.st=="uniq").length;
   return tr(`${n} mot${s_(n)} trouvé${s_(n)}`,`${n} word${s_(n)} found`)+(ok<n?tr(`, ${ok} compté${s_(ok)}`,`, ${ok} counted`):"")}
@@ -887,13 +923,13 @@ function renderPlayers(){
   if(r){
     $("pt").textContent=T("Résultats de la manche");
     const waiting=peerList().filter(p=>!p.words).length;
-    el.innerHTML=verdictHTML()+bestHTML()+r.map((p,i)=>`<div class="pl"><span class="dot" style="background:${col(p.pid)}"></span><strong>${i==0&&p.score>0&&r.length>1?'<span style="color:var(--tray)">'+T("1er")+' · </span>':""}${esc(p.name)}${p.me?` <span class="you">${T("(toi)")}</span>`:p.off?` <span class="you">${T("(a quitté)")}</span>`:""}</strong><span class="pts">${p.score}</span><span class="cnt">${countLabel(p)}</span>
+    el.innerHTML=verdictHTML()+awardsHTML()+bestHTML()+r.map((p,i)=>`<div class="pl"><span class="dot" style="background:${col(p.pid)}"></span><strong>${i==0&&p.score>0&&r.length>1?'<span style="color:var(--tray)">'+T("1er")+' · </span>':""}${esc(p.name)}${p.me?` <span class="you">${T("(toi)")}</span>`:p.off?` <span class="you">${T("(a quitté)")}</span>`:""}</strong><span class="pts">${p.score}</span><span class="cnt">${countLabel(p)}</span>
       <div class="chips">${p.list.length?p.list.map(x=>{const meta=`<small>${x.pts||""}${x.c?tr(" · contesté ×"," · challenged ×")+x.c:""}</small>`;
-        return p.me?`<span class="chip ${x.st}">${esc(nice(x.w))}${meta}</span>`:`<button class="chip ${x.st}${contest.has(x.w)?" mine":""}" data-w="${esc(x.w)}" title="${T("Contester ce mot")}">${esc(nice(x.w))}${meta}</button>`}).join(""):`<span class="note">${T("Aucun mot.")}</span>`}</div></div>`).join("")
+        return p.me?`<button type="button" class="chip ${x.st}" data-w="${esc(x.w)}">${esc(nice(x.w))}${meta}</button>`:`<button type="button" class="chip ${x.st}${contest.has(x.w)?" mine":""}" data-w="${esc(x.w)}" data-c="1">${esc(nice(x.w))}${meta}</button>`}).join(""):`<span class="note">${T("Aucun mot.")}</span>`}</div></div>`).join("")
       +(waiting?`<p class="note">${tr("En attente de","Waiting for")} ${waiting} ${tr("joueur","player")}${s_(waiting)}…</p>`:"")
-      +(r.length>1?`<p class="note">${T("Touche un mot d'un autre joueur pour le contester.")}</p>`:"")
+      +`<p class="note">${T(r.length>1?"Touche un mot pour voir sa définition, ou pour contester celui d'un autre joueur.":"Touche un mot pour voir sa définition.")}</p>`
       +(()=>{const all=possible();if(!all)return"";const got=new Set(r.flatMap(p=>p.list.map(x=>x.w)));const miss=all.filter(w=>!got.has(w)).slice(0,12);
-        return `<p class="note">${tr(`Cette grille contenait ${all.length} mots.`,`This grid had ${all.length} words.`)}${miss.length?tr(" Les plus longs que personne n'a trouvés :"," The longest ones nobody found:"):""}</p>`+(miss.length?`<div class="chips" style="margin-top:6px">${miss.map(w=>`<span class="chip">${esc(nice(w))}<small>${pts(w)}</small></span>`).join("")}</div>`:"")})();
+        return `<p class="note">${tr(`Cette grille contenait ${all.length} mots.`,`This grid had ${all.length} words.`)}${miss.length?tr(" Les plus longs que personne n'a trouvés :"," The longest ones nobody found:"):""}</p>`+(miss.length?`<div class="chips" style="margin-top:6px">${miss.map(w=>`<button type="button" class="chip" data-w="${esc(w)}">${esc(nice(w))}<small>${pts(w)}</small></button>`).join("")}</div>`:"")})();
   }else{
     $("pt").textContent=T("Joueurs");
     const ps=peerList();
@@ -901,14 +937,57 @@ function renderPlayers(){
       +(!roomCode?`<p class="note">${T("Crée ou rejoins un salon pour jouer.")}</p>`:ps.length<2?`<p class="note">${T("Personne d'autre pour l'instant. Envoie le lien à tes amis.")}</p>`:"");
   }
 }
-$("pl").addEventListener("click",e=>{const b=e.target.closest("button[data-w]");if(!b||!game)return;const w=b.dataset.w;contest.has(w)?contest.delete(w):contest.add(w);send({t:"x",r:game.id,l:[...contest]});renderPlayers()});
+$("pl").addEventListener("click",e=>{const b=e.target.closest("button[data-w]");if(!b||!game)return;openWord(b.dataset.w,!!b.dataset.c)});
+
+/* fiche d'un mot : définition prise sur le Wiktionnaire (seul le mot touché est envoyé), et contestation */
+let wfWord="",wfRound=0,wfToken=0;const defs=new Map();
+const WIKI=l=>`https://${l}.wiktionary.org`;
+async function fetchDef(l,word){
+  const r=await fetch(`${WIKI(l)}/w/api.php?action=parse&format=json&formatversion=2&prop=text&redirects=1&origin=*&page=${encodeURIComponent(word)}`);
+  const j=await r.json();if(!j.parse)return null;
+  const doc=new DOMParser().parseFromString(j.parse.text,"text/html"),want=l=="fr"?"Français":"English",list=[];let on=false,lemma="";
+  for(const el of doc.querySelectorAll("h2,ol")){
+    if(el.tagName=="H2"){if(on)break;on=el.id==want||el.textContent.includes(want);continue}
+    if(!on||el.classList.contains("references")||el.parentElement.closest("ol,li"))continue;
+    for(const li of el.children){
+      if(li.tagName!="LI")continue;for(const x of li.querySelectorAll("ul,ol,dl,style,script,sup,.reference,.mw-editsection,.nyms"))x.remove();
+      const t=li.textContent.replace(/\s+/g," ").trim();if(!t||list.includes(t))continue;list.push(t);
+      // forme conjuguée ou accordée : on propose d'aller voir le mot de base
+      if(!lemma&&/personne d|pluriel|féminin|masculin|participe|plural|participle|tense|singular|inflection|comparative|superlative|form of/i.test(t)){const a=[...li.querySelectorAll("a")].pop(),m=a?a.textContent.trim():"";if(m&&m.length<30&&m!=word)lemma=m}
+    }
+  }
+  return list.length?{word,list:list.slice(0,4),lemma}:null;
+}
+async function showDef(words){
+  const l=game?game.lang:"fr",my=++wfToken,box=$("wfd"),key=l+words.join("|");
+  $("wfw").textContent=words[0].toUpperCase();box.innerHTML=`<p>${T("Recherche de la définition…")}</p>`;
+  const link=w=>{$("wfl").href=`${WIKI(l)}/wiki/${encodeURIComponent(w)}`;$("wfl").textContent=tr("Voir la page sur le Wiktionnaire","Open the Wiktionary page")};link(words[0]);
+  let d=defs.get(key);
+  try{if(d===undefined){d=null;for(const w of words){d=await fetchDef(l,w);if(d)break}defs.set(key,d)}}
+  catch(e){if(my==wfToken)box.innerHTML=`<p>${T("Impossible de charger la définition.")}</p>`;return}
+  if(my!=wfToken)return;
+  if(!d){box.innerHTML=`<p>${T("Pas de définition trouvée pour ce mot.")}</p>`;return}
+  link(d.word);
+  box.innerHTML=`<ol>${d.list.map(t=>`<li>${esc(t.length>260?t.slice(0,257)+"…":t)}</li>`).join("")}</ol>`+(d.lemma?`<p><button type="button" class="alt" id="wfm">${tr("Voir","See")} « ${esc(d.lemma)} »</button></p>`:"");
+  if(d.lemma)$("wfm").addEventListener("click",()=>showDef([d.lemma]));
+}
+function renderContest(){const on=contest.has(wfWord);$("wfc").textContent=on?T("Ne plus contester"):tr("Contester ","Challenge ")+nice(wfWord);$("wfc").className=on?"alt":""}
+function openWord(w,can){
+  wfWord=w;wfRound=game.id;$("wfc").hidden=!can;renderContest();
+  const dl=$("wf");if(!dl.open){if(dl.showModal)dl.showModal();else dl.setAttribute("open","")}
+  showDef([...new Set([nice(w).toLowerCase(),w.toLowerCase()])]);
+}
+const closeWord=()=>{wfToken++;const dl=$("wf");dl.close?dl.close():dl.removeAttribute("open")};
+$("wfx").addEventListener("click",closeWord);
+$("wf").addEventListener("click",e=>{if(e.target==$("wf"))closeWord()});
+$("wfc").addEventListener("click",()=>{if(!game||game.id!=wfRound)return closeWord();const w=wfWord;contest.has(w)?contest.delete(w):contest.add(w);send({t:"x",r:game.id,l:[...contest]});renderContest();renderPlayers()});
 
 /* le plus long mot possible de la grille */
 function longest(){const all=possible();if(!all||!all.length)return null;const L=all[0].length;return{L,list:all.filter(w=>w.length==L).slice(0,4)}}
 function bestHTML(){
   const b=longest();if(!b)return DICT===null?`<p class="best">${T("Recherche du plus long mot possible…")}</p>`:"";
   const got=new Set(peerList().flatMap(p=>p.words||[]));
-  const who=b.list.map(w=>{const f=peerList().filter(p=>(p.words||[]).includes(w)).map(p=>p.name);return `<b>${esc(nice(w))}</b>${f.length?` <span class="you" style="color:#1b2433">(${tr("trouvé par","found by")} ${esc(f.join(", "))})</span>`:""}`});
+  const who=b.list.map(w=>{const f=peerList().filter(p=>(p.words||[]).includes(w)).map(p=>p.name);return `<button type="button" class="lw" data-w="${esc(w)}">${esc(nice(w))}</button>${f.length?` <span class="you" style="color:#1b2433">(${tr("trouvé par","found by")} ${esc(f.join(", "))})</span>`:""}`});
   return `<p class="best">${T("Plus long mot possible")} (${b.L} ${tr("lettres","letters")}, ${pts(b.list[0])} pt${s_(pts(b.list[0]))})${tr(" :",":")} ${who.join(", ")}</p>`;
 }
 function showBestOnCover(){
@@ -922,7 +1001,7 @@ function recapData(){
   const r=results()||[],{b}=boardView();
   const board=Object.entries(b).filter(([,e])=>e&&Number.isFinite(e.t)).sort((x,y)=>y[1].t-x[1].t||y[1].v-x[1].v);
   const rows=r.map(p=>{const ok=p.list.filter(x=>x.st=="uniq");const best=nice((ok[0]||p.list[0]||{}).w||"");return{name:p.name,score:p.score,n:p.list.length,best,pid:p.pid}});
-  return{rows,board,verdict:verdict(),round:roundLabel(),best:longest(),game:r.length?game:null,cells:r.length?cells.slice():null};
+  return{rows,board,awards:awards(),verdict:verdict(),round:roundLabel(),best:longest(),game:r.length?game:null,cells:r.length?cells.slice():null};
 }
 function recapText(d){
   const L=[`Lettrix · ${new Date().toLocaleDateString(loc())}`],c=tr(" :",":");
@@ -931,6 +1010,7 @@ function recapText(d){
     d.rows.forEach((p,i)=>L.push(`${i==0&&p.score>0?"🏆":(i+1)+"."} ${p.name}${c} ${p.score} pt${s_(p.score)} (${p.n} ${tr("mot","word")}${s_(p.n)})${p.best?tr(" · meilleur mot : "," · best word: ")+p.best:""}`));
     if(d.best){const w=d.best.list[0];const by=d.rows.filter(p=>results().find(x=>x.name==p.name)?.list.some(x=>x.w==w)).map(p=>p.name);
       L.push(`${T("Plus long mot possible")}${c} ${nice(w)} (${d.best.L} ${tr("lettres","letters")})${by.length?tr(" · trouvé par "," · found by ")+by.join(", "):tr(" · personne ne l'a trouvé !"," · nobody found it!")}`)}}
+  if(d.awards.length){L.push("",T("Les titres")+c);d.awards.forEach(a=>L.push(`${a.icon} ${a.title}${c} ${a.names} (${a.why})`))}
   if(d.board.length){L.push("",T("Classement général")+c);d.board.forEach(([n,e],i)=>L.push(`${i+1}. ${n}${c} ${e.t} pt${s_(e.t)} · ${e.m} ${tr("manche","round")}${s_(e.m)} · ${e.v} ${tr("victoire","win")}${s_(e.v)}`))}
   return L.join("\n");
 }
@@ -938,7 +1018,7 @@ async function recapImage(d){
   try{await document.fonts.load('40px "Lilita One"');await document.fonts.load("800 40px Rubik");await document.fonts.load("500 30px Rubik")}catch(e){}
   const W=1080,P=56,F=s=>`${s} Rubik, system-ui, sans-serif`;
   const gridH=d.cells?390:0,bestH=d.best&&d.game?120:0,roundH=d.rows.length?90+d.rows.length*84:0,boardH=d.board.length?130+d.board.length*62:0;
-  const verH=d.verdict?110:0,H=190+gridH+verH+bestH+roundH+boardH+90;
+  const awH=d.awards.length?84+d.awards.length*70:0,verH=d.verdict?110:0,H=190+gridH+verH+awH+bestH+roundH+boardH+90;
   const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
   const rr=(X,Y,w,h,r,fill)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();x.fillStyle=fill;x.fill()};
   const fit=(t,max,font)=>{x.font=font;let s=String(t);while(s.length>1&&x.measureText(s).width>max)s=s.slice(0,-2)+"…";return s};
@@ -959,6 +1039,11 @@ async function recapImage(d){
   // mot de la fin
   if(verH){x.fillStyle="#ffb92e";x.fillText(fit(d.verdict.title,W-2*P,F("800 38px")),P,y+36);
     x.fillStyle="#f4f1e8";x.fillText(fit(d.verdict.text,W-2*P,F("500 26px")),P,y+78);y+=verH}
+  // titres
+  if(awH){x.fillStyle="#f4f1e8";x.font=F("700 34px");x.fillText(T("Les titres"),P,y+40);y+=64;
+    d.awards.forEach(a=>{x.fillStyle="#fff";x.font=F("500 34px");x.fillText(a.icon,P,y+38);
+      x.fillStyle="#ffb92e";x.fillText(fit(`${a.title} · ${a.names}`,W-2*P-64,F("700 28px")),P+64,y+26);
+      x.fillStyle="#d9d0f2";x.fillText(fit(a.why,W-2*P-64,F("500 23px")),P+64,y+54);y+=70});y+=20}
   // plus long mot
   if(bestH){rr(P,y,W-2*P,92,20,"#ffb92e");x.fillStyle="#1b2433";x.font=F("500 26px");x.fillText(T("Plus long mot possible"),P+28,y+36);
     x.font=F("800 38px");x.fillText(fit(`${nice(d.best.list[0])} · ${d.best.L} ${tr("lettres","letters")}`,W-2*P-56,F("800 38px")),P+28,y+76);y+=bestH}
