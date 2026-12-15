@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="lettrix-version" content="2026-12-16-1">
+<meta name="lettrix-version" content="2026-12-16-2">
 <title>Lettrix entre amis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -219,7 +219,7 @@ input,select{border:3px solid var(--line);border-radius:14px}
 .obj+h3{margin-top:14px}
 #cxs{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;scrollbar-width:none}
 #cxs span{display:flex;align-items:center;gap:6px;flex:none;background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:3px 9px;font-size:15px}
-#cxs .me{border-color:var(--tray)}#cxs em{font-style:normal;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cxs b{color:var(--tray);font-variant-numeric:tabular-nums}#cxs .dot{width:12px;height:12px}
+#cxs[hidden]{display:none}#cxs .me{border-color:var(--tray)}#cxs em{font-style:normal;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#cxs b{color:var(--tray);font-variant-numeric:tabular-nums}#cxs .dot{width:12px;height:12px}
 #cxb i{position:absolute;left:0;top:0;bottom:0;width:0;background:#8a4fd8;transition:width .3s}
 #cxb span{position:relative}
 #ca{min-height:24px;line-height:24px;margin-top:4px;text-align:center;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -267,8 +267,8 @@ input,select{border:3px solid var(--line);border-radius:14px}
       <div class="prog"><i id="pg"></i></div>
       <span class="you" id="mn" style="flex-basis:100%"></span>
     </div>
+    <div id="cxs" role="group" aria-label="Scores en direct" hidden></div>
     <div id="cx" hidden>
-      <div id="cxs" role="group" aria-label="Scores en direct"></div>
       <div id="cxb"><i id="cxg"></i><span id="cxt"></span></div>
       <div id="cxp" hidden><button id="cxG" type="button"></button><button id="cxB" type="button"></button></div>
       <div id="ca" aria-live="polite"></div>
@@ -622,7 +622,7 @@ function leaveRoom(){
   cli=null;isHost=false;myId=null;roomCode="";S={g:null,p:{},b:{},bk:0,m:null,c:null};seen.clear();ups.clear();lastQ=0;gotState=false;
   try{sessionStorage.removeItem("lx-hosting")}catch(e){}
   // la manche du salon quitté ne doit pas déborder sur le suivant
-  stars=[];spun=0;ice=new Set();$("cx").hidden=true;
+  stars=[];spun=0;ice=new Set();$("cx").hidden=$("cxs").hidden=true;
   if(game){endDrag(false);if($("wf").open)closeWord();game=null;cells=[];found=[];phase="idle";lastSec=null;
     drawGrid();arrows([]);renderMine();showWord("");$("cv").hidden=false;$("cv").querySelector("b").textContent="?";renderCover();
     $("w").value="";$("w").disabled=$("ok").disabled=true;$("ck").textContent="3:00";$("ck").classList.remove("low");$("pg").style.width="0"}
@@ -696,7 +696,7 @@ function openRoom(code){
     const now=Date.now();
     for(const k of Object.keys(S.p))if(k!="host"&&now-(seen.get(k)||0)>15000){
       // parti après avoir rendu ses mots : on garde son score jusqu'à la manche suivante
-      if(S.g&&S.bk!==S.g.id&&((S.p[k].w&&S.p[k].w.r===S.g.id)||(S.g.x&&chaosLive())))S.p[k].off=1;   // en Chaos, un téléphone en veille garde sa jauge et son objet
+      if(S.g&&S.bk!==S.g.id&&((S.p[k].w&&S.p[k].w.r===S.g.id)||chaosLive()))S.p[k].off=1;   // un téléphone en veille garde ses points, sa jauge et son pouvoir
       else{delete S.p[k];seen.delete(k)}
     }
     broadcast();
@@ -735,7 +735,7 @@ function handle(pid,d){               // côté hôte uniquement
   if(d.t=="f"){                       // un joueur a trouvé un mot : on prévient tout le monde (sans dévoiler le mot)
     if(!S.g)return;const len=Math.min(16,Math.max(3,+d.len||3));p.c=(p.c|0)+1;
     const ev={t:"e",pid,n:p.n,len,c:p.c};pub("down",ev);onEvent(ev);
-    if(S.g.x){chaosWord(pid,p,len);broadcast()}
+    if(chaosLive()){chaosWord(pid,p,len);broadcast()}
     return;
   }
   if(d.t=="hi"||d.t=="n")setProfile(p,d,pid);
@@ -777,7 +777,7 @@ function drawItems(p,f){          // en tête : plutôt le bouclier ; derrière 
 function chaosWord(pid,p,len){
   if(!chaosLive())return;const f=lag(pid),v=pts("X".repeat(len));
   p.s=(p.s||0)+v*(p.st>Date.now()?2:1);
-  if(!p.o){p.j=(p.j||0)+v*(1+f)/GAUGE;if(p.j>=1){p.j=0;p.o=drawItems(p,f)}}
+  if(S.g.x&&!p.o){p.j=(p.j||0)+v*(1+f)/GAUGE;if(p.j>=1){p.j=0;p.o=drawItems(p,f)}}
 }
 function chaosUse(pid,p,k){
   const o=p.o[k];if(!o)return;
@@ -826,20 +826,24 @@ function inkNow(){
   for(const c of G.children){c.classList.toggle("ink",ink.has(+c.dataset.i));c.classList.toggle("ice",ice.has(+c.dataset.i))}
 }
 function chaosState(){          // à chaque état reçu
-  if(!game||!game.x)return;const me=meP(),z=(me.z||0)%4;
+  renderScores();if(!game||!game.x)return;const me=meP(),z=(me.z||0)%4;
   if(z!==spun)spinGrid(z);
   if(S.a&&S.a.i!==lastA){lastA=S.a.i;if(phase=="play"&&hostTime()-S.a.i<4000)chaosNews(S.a)}
   const o=myItems();if(o&&!lastItem)SFX.item();lastItem=o;
   renderChaos();
 }
+function renderScores(){
+  const on=!!(game&&(phase=="play"||phase=="count")),el=$("cxs");el.hidden=!on;if(!on)return;
+  /* points de la manche en direct : les mots trouvés à plusieurs ne sont partagés qu'à la fin */
+  const h=Object.entries(S.p).filter(([,p])=>p&&!p.off).map(([pid,p])=>({pid,n:cleanName(p.n)||T("Joueur"),s:+p.s||0})).sort((a,b)=>b.s-a.s)
+    .map((p,i,l)=>`<span class="${p.pid===myId?"me":""}"><i class="dot" style="background:${col(p.pid)}"></i><em>${i==0&&p.s>(l[1]?l[1].s:0)?"👑 ":""}${esc(p.n)}</em><b>${p.s}</b></span>`).join("");
+  if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}
+}
 function renderChaos(){         // aussi quatre fois par seconde, pour la fin des effets
-  const on=!!(game&&game.x&&(phase=="play"||phase=="count"));$("cx").hidden=!on;
+  renderScores();const on=!!(game&&game.x&&(phase=="play"||phase=="count"));$("cx").hidden=!on;
   G.closest(".tray").classList.toggle("star",starOn());if(!game||!game.x)return;
   inkNow();if(!on)return;
   const me=meP(),o=myItems(),set=(id,h)=>{const el=$(id);if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h}},left=u=>Math.ceil((u-hostTime())/1000)+" s";
-  /* points de la manche en direct : les mots trouvés à plusieurs ne sont partagés qu'à la fin */
-  set("cxs",Object.entries(S.p).filter(([,p])=>p&&!p.off).map(([pid,p])=>({pid,n:cleanName(p.n)||T("Joueur"),s:+p.s||0})).sort((a,b)=>b.s-a.s)
-    .map((p,i,l)=>`<span class="${p.pid===myId?"me":""}"><i class="dot" style="background:${col(p.pid)}"></i><em>${i==0&&p.s>(l[1]?l[1].s:0)?"👑 ":""}${esc(p.n)}</em><b>${p.s}</b></span>`).join(""));
   $("cxb").hidden=!!o;$("cxp").hidden=!o;$("cxg").style.width=Math.min(100,100*(me.j||0))+"%";
   set("cxt","🎁 "+tr("Trouve des mots pour gagner un pouvoir","Find words to earn a power"));
   if(o){
