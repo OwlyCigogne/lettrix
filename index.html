@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="lettrix-version" content="2026-12-16-8">
+<meta name="lettrix-version" content="2026-12-16-9">
 <title>Lettrix entre amis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -361,6 +361,9 @@ body.reveal .say{visibility:visible}body.reveal .bar,body.reveal #f,body.reveal 
         <div class="pv"><span id="pva"></span><div><strong id="pvn"></strong><span class="ttl" id="pvt"></span><span class="you">Les autres te voient comme ça.</span></div><button id="rnd" type="button">Surprends-moi !</button></div>
         <div id="atT" role="group" aria-label="Mon cube"></div>
         <div class="avs" id="avs"></div>
+        <h3>Mon son</h3>
+        <div class="row" id="vos"></div>
+        <p class="note">On l'entend quand tes mots sont révélés à la fin de la manche. En automatique, le jeu te donne un son que personne n'a choisi.</p>
       </div>
       <div class="panel">
         <h2>Ma victoire</h2>
@@ -487,7 +490,7 @@ const EN={
 "Elle s'affiche chez tout le monde quand tu gagnes. Tes réglages restent enregistrés dans ce navigateur.":"Everyone sees it when you win. Your settings are saved in this browser.",
 "Salon":"Room","Ton prénom":"Your name","Créer un salon":"Create a room","ou":"or","Code du salon":"Room code","Rejoindre":"Join","Copier le lien":"Copy link","Quitter":"Leave",
 "Durée":"Duration","Lettres minimum":"Minimum letters","3 lettres min.":"3+ letters","4 lettres min.":"4+ letters","5 lettres min.":"5+ letters",
-"Nombre de manches":"Number of rounds","Manches libres":"Endless rounds","3 manches":"3 rounds","5 manches":"5 rounds","10 manches":"10 rounds","Langue des mots":"Word language","Mots français":"French words","Chaos":"Chaos","Les autres te voient comme ça.":"This is how others see you.","Passer":"Skip","On rassemble les mots de tout le monde…":"Gathering everyone's words…","Surprends-moi !":"Surprise me!","Mon cube":"My cube","Ma victoire":"My victory","Mon effet de victoire":"My victory effect","La phrase et l'effet s'affichent chez tout le monde quand tu gagnes.":"Everyone sees the line and the effect when you win.",
+"Nombre de manches":"Number of rounds","Manches libres":"Endless rounds","3 manches":"3 rounds","5 manches":"5 rounds","10 manches":"10 rounds","Langue des mots":"Word language","Mots français":"French words","Chaos":"Chaos","Les autres te voient comme ça.":"This is how others see you.","Mon son":"My sound","On l'entend quand tes mots sont révélés à la fin de la manche. En automatique, le jeu te donne un son que personne n'a choisi.":"It plays when your words are revealed at the end of the round. On automatic, the game gives you a sound nobody picked.","Passer":"Skip","On rassemble les mots de tout le monde…":"Gathering everyone's words…","Surprends-moi !":"Surprise me!","Mon cube":"My cube","Ma victoire":"My victory","Mon effet de victoire":"My victory effect","La phrase et l'effet s'affichent chez tout le monde quand tu gagnes.":"Everyone sees the line and the effect when you win.",
 "Mon écran":"My screen","Style des lettres":"Letter style","Le thème et les lettres changent ton écran et l'image des scores que tu partages. Tes réglages restent enregistrés dans ce navigateur.":"The theme and letters change your screen and the score image you share. Your settings are saved in this browser.",
 "Orange":"Orange","Indigo":"Indigo","Crème":"Cream","Argent":"Silver","Barbe à papa":"Cotton candy","Automne":"Autumn","Banquise":"Ice floe","Néon":"Neon","Ivoire":"Ivory","Bonbon":"Candy","Menthe":"Mint","Ciel":"Sky","Bois":"Wood","Ardoise":"Slate",
 "Confettis":"Confetti","Étoiles":"Stars","Cœurs":"Hearts","Ballons":"Balloons","Poules":"Hens","Fleurs":"Flowers","Aucun":"None",
@@ -527,7 +530,7 @@ const EN={
 };
 /* espagnol : même principe ; sert aussi aux petits bouts de phrase passés à tr() */
 const ES={
-"Les autres te voient comme ça.":"Así te ven los demás.","Passer":"Saltar","On rassemble les mots de tout le monde…":"Reuniendo las palabras de todos…","Surprends-moi !":"¡Sorpréndeme!","Mon cube":"Mi cubo","Ma victoire":"Mi victoria","Mon effet de victoire":"Mi efecto de victoria","La phrase et l'effet s'affichent chez tout le monde quand tu gagnes.":"Todos ven la frase y el efecto cuando ganas.",
+"Les autres te voient comme ça.":"Así te ven los demás.","Mon son":"Mi sonido","On l'entend quand tes mots sont révélés à la fin de la manche. En automatique, le jeu te donne un son que personne n'a choisi.":"Suena cuando se revelan tus palabras al final de la ronda. En automático, el juego te da un sonido que nadie ha elegido.","Passer":"Saltar","On rassemble les mots de tout le monde…":"Reuniendo las palabras de todos…","Surprends-moi !":"¡Sorpréndeme!","Mon cube":"Mi cubo","Ma victoire":"Mi victoria","Mon effet de victoire":"Mi efecto de victoria","La phrase et l'effet s'affichent chez tout le monde quand tu gagnes.":"Todos ven la frase y el efecto cuando ganas.",
 "Mon écran":"Mi pantalla","Style des lettres":"Estilo de las letras","Le thème et les lettres changent ton écran et l'image des scores que tu partages. Tes réglages restent enregistrés dans ce navigateur.":"El tema y las letras cambian tu pantalla y la imagen de puntos que compartes. Tus ajustes se guardan en este navegador.",
 "Orange":"Naranja","Indigo":"Índigo","Crème":"Crema","Argent":"Plata","Barbe à papa":"Algodón de azúcar","Automne":"Otoño","Banquise":"Banquisa","Néon":"Neón","Ivoire":"Marfil","Bonbon":"Caramelo","Menthe":"Menta","Ciel":"Cielo","Bois":"Madera","Ardoise":"Pizarra",
 "Confettis":"Confeti","Étoiles":"Estrellas","Cœurs":"Corazones","Ballons":"Globos","Poules":"Gallinas","Fleurs":"Flores","Aucun":"Ninguno",
@@ -606,6 +609,8 @@ function tone(f,d=.12,type="sine",v=.18,at=0){
 /* révélation : un instrument par joueur. [timbre, note de départ, volume, durée d'une note, écart entre notes, mélodie en demi-tons] */
 const VOICES=[["triangle",523,.17,.16,.07,[0,4,7,12,16]],["sawtooth",131,.11,.2,.1,[0,7,12,7,12]],["square",659,.055,.07,.06,[0,12,7,12,19]],["sine",880,.15,.22,.09,[12,9,7,4,0]],
   ["triangle",262,.2,.09,.11,[0,0,12,0,12]],["sine",1319,.12,.4,.08,[0,3,7,10,14]],["square",196,.065,.1,.09,[0,6,0,6,12]],["sawtooth",330,.07,.25,.06,[0,5,9,12,17]]];
+const VOICEN=[["Xylophone","Xylophone","Xilófono","🎹"],["Tuba","Tuba","Tuba","📯"],["Jeu rétro","Retro game","Juego retro","🕹️"],["Flûte","Flute","Flauta","🎵"],["Ressort","Spring","Muelle","🌀"],["Clochette","Bell","Campanilla","🔔"],["Robot","Robot","Robot","🤖"],["Guitare","Guitar","Guitarra","🎸"]];
+const validVoice=i=>Number.isInteger(i)&&i>=0&&i<VOICES.length;
 const semi=n=>2**(n/12);
 function voice(i,len,at=0){const [type,f,v,d,gap,m]=VOICES[i%VOICES.length],n=Math.min(5,Math.max(3,len-2));for(let k=0;k<n;k++)tone(f*semi(m[k]),d,type,v,at+k*gap);return n*gap+.08}
 /* mot trouvé à plusieurs : les sons se suivent, quatre au plus */
@@ -731,6 +736,7 @@ let myLook=store.get("lx-look",null),part=2,myStyle=store.get("lx-style",0),myEf
 if(!validLook(myLook)){myLook=randLook();store.set("lx-look",myLook)}
 if(myCol==null){myCol=Math.floor(Math.random()*COLORS.length);store.set("lx-col",myCol)}
 if(!STYLES[myStyle])myStyle=0;if(!validEf(myEf))myEf=0;
+let myVoice=store.get("lx-voice",null);if(!validVoice(myVoice))myVoice=null;   // null : automatique
 const lookOf=pid=>pid=="me"||pid===myId?myLook:(S.p[pid]||{}).a;
 const titleOf=pid=>{const a=lookOf(pid);return validLook(a)&&a[4]?tr(...TITLES[a[4]]):""};
 const badge=(pid,mood,ov)=>`<span class="av">${cubeSvg(lookOf(pid),col(pid),mood,ov)}</span>`;
@@ -752,7 +758,7 @@ const podOrder=l=>l.length>2?[l[1],l[0],l[2]]:l;
 const podMood=p=>p.rank==1?"win":p.rank==2?"":"sad";
 const podiumHTML=()=>{const l=podium();return l.length<2?"":`<div class="pod">${podOrder(l).map(p=>`<div class="r${p.rank}"><div class="cu">${cubeSvg(p.pid&&lookOf(p.pid),p.pid?col(p.pid):"#a9b8cc",podMood(p))}</div><div class="tw"><strong>${esc(p.name)}</strong><b>${p.s}</b></div><span class="ttl">${p.pid?esc(titleOf(p.pid)):""}</span></div>`).join("")}</div>`};
 $("vp").value=cleanPhrase(store.get("lx-phrase",""));
-const profile=()=>({n:myName(),k:myCol,v:cleanPhrase($("vp").value),a:myLook,e:myEf});
+const profile=()=>({n:myName(),k:myCol,v:cleanPhrase($("vp").value),a:myLook,e:myEf,i:myVoice});
 function applyTheme(){const t=THEMES[myTheme];for(const k of ["bg","card","tray","tray2","sky1","sky2","hill"])document.documentElement.style.setProperty("--"+k,t[k]);
   const c=STYLES[myStyle],r=document.documentElement.style;r.setProperty("--cube",c.cube);r.setProperty("--cube2",c.cube2);r.setProperty("--cube3",c.hi);r.setProperty("--cubeInk",c.ink)}
 function renderPerso(){
@@ -764,6 +770,9 @@ function renderPerso(){
       const a=myLook.slice();a[part]=i;return `<button type="button" data-a="${i}" aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${on}">${cubeSvg(a,COLORS[myCol])}</button>`}).join("");
   $("ths").innerHTML=THEMES.map((t,i)=>`<button type="button" class="th" data-t="${i}" aria-pressed="${i===myTheme}"><i class="sk" style="background:linear-gradient(${t.sky1},${t.sky2} 62%,${t.tray} 62%)"></i>${T(t.n)}</button>`).join("");
   $("pvt").textContent=titleOf("me");
+  /* un son déjà choisi par quelqu'un d'autre porte son prénom */
+  const by=i=>Object.entries(S.p).filter(([q,p])=>q!==myId&&p&&!p.off&&p.i===i).map(([,p])=>cleanName(p.n)).join(", ");
+  $("vos").innerHTML=[null,...VOICES.keys()].map(i=>{const o=i===null?"":by(i);return `<button type="button" class="th" data-v="${i}" aria-pressed="${i===myVoice}">${i===null?"🎲 "+tr("Automatique","Automatic","Automático"):VOICEN[i][3]+" "+tr(...VOICEN[i].slice(0,3))}${o?` <small class="you">${esc(o)}</small>`:""}</button>`}).join("");
   $("cubs").innerHTML=STYLES.map((c,i)=>`<button type="button" class="th" data-s="${i}" aria-pressed="${i===myStyle}"><i class="cb" style="background:${c.cube};color:${c.ink};box-shadow:inset 0 -4px 0 ${c.cube2}">A</i>${T(c.n)}</button>`).join("");
   $("efs").innerHTML=EFFECTS.map(([n,e],i)=>`<button type="button" class="th" data-e="${i}" aria-pressed="${i===myEf}">${e?[...e][0]:e===null?"🚫":"🎉"} ${T(n)}</button>`).join("");
   $("pva").innerHTML=badge("me");$("pvn").textContent=myName();
@@ -829,6 +838,8 @@ $("tbJ").addEventListener("click",()=>pickMode(0));
 $("tbC").addEventListener("click",()=>pickMode(1));
 $("tbP").addEventListener("click",()=>{showTab(true);renderPerso()});
 $("pwl").addEventListener("click",()=>$("cxi").scrollIntoView({behavior:"smooth",block:"start"}));
+$("vos").addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(!b)return;myVoice=b.dataset.v=="null"?null:+b.dataset.v;store.set("lx-voice",myVoice);
+  if(myVoice!==null){unlock();voice(myVoice,7)}renderPerso();$("vos").querySelector(`[data-v="${myVoice}"]`).focus({preventScroll:true});shareProfile()});
 $("atT").addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(!b)return;part=+b.dataset.p;renderPerso();$("atT").querySelector(`[data-p="${part}"]`).focus()});
 $("ths").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;myTheme=+b.dataset.t;store.set("lx-theme",myTheme);applyTheme();renderPerso()});
 $("avs").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=+b.dataset.a;if(part==5){myCol=a;store.set("lx-col",a)}else{myLook=myLook.slice();myLook[part]=a;store.set("lx-look",myLook)}
@@ -862,7 +873,7 @@ function setProfile(p,d,pid){
   const base=cleanName(d.n)||"Joueur";let n=base,i=2;
   while(Object.entries(S.p).some(([q,o])=>q!==pid&&o.n===n))n=base.slice(0,17)+" "+i++;
   if(p.n&&p.n!==n&&S.b[p.n]&&!S.b[n]){S.b[n]=S.b[p.n];delete S.b[p.n]}
-  p.n=n;p.k=validCol(d.k)?d.k:null;p.v=cleanPhrase(d.v);p.a=validLook(d.a)?d.a:null;p.e=validEf(d.e)?d.e:0;
+  p.n=n;p.k=validCol(d.k)?d.k:null;p.v=cleanPhrase(d.v);p.a=validLook(d.a)?d.a:null;p.i=validVoice(d.i)?d.i:null;p.e=validEf(d.e)?d.e:0;
 }
 
 let lastStatus="Hors salon";
@@ -1364,10 +1375,18 @@ function rvStart(t0){
   let t=0;for(const x of items){x.t=t;t+=x.d}
   if(Date.now()>t0+t)return rvFinish();
   const people=r.slice().sort((a,b)=>a.name.localeCompare(b.name));
-  rv={t0,items,snd:new Map([...people].sort((a,b)=>a.pid<b.pid?-1:1).map((p,i)=>[p.pid==="me"?myId:p.pid,i])),i:-1,n:0,paid:-1,total:t,sum:new Map(people.map(p=>[p.pid,0])),words:top.length};
+  rv={t0,items,snd:voiceMap(people.map(p=>p.pid)),i:-1,n:0,paid:-1,total:t,sum:new Map(people.map(p=>[p.pid,0])),words:top.length};
   $("rvp").innerHTML=people.map(p=>`<div class="rvc" data-r="${esc(p.pid)}"><div class="cu">${cubeSvg(lookOf(p.pid),col(p.pid))}</div><strong>${esc(p.name)}</strong><b>0</b></div>`).join("");
   $("rv").hidden=false;$("cv").hidden=true;$("rvn").textContent="";showWord("");arrows([]);renderPlayers();
   clearInterval(rvT);rvT=setInterval(rvTick,50);rvTick();
+}
+/* chacun son son choisi ; les autres reçoivent un son encore libre, le même sur tous les écrans */
+function voiceMap(ids){
+  const m=new Map(),pick=id=>(S.p[id]||{}).i;ids=[...ids].sort();
+  for(const id of ids)if(validVoice(pick(id)))m.set(id,pick(id));
+  const free=[...VOICES.keys()].filter(i=>![...m.values()].includes(i));let k=0;
+  for(const id of ids)if(!m.has(id))m.set(id,free.length?free[k++%free.length]:k++%VOICES.length);
+  return m;
 }
 const rvVoice=pid=>(rv.snd.get(pid)||0)%VOICES.length;
 const rvCard=pid=>[...$("rvp").children].find(c=>c.dataset.r===pid);
