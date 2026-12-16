@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="lettrix-version" content="2026-12-16-16">
+<meta name="lettrix-version" content="2026-12-16-17">
 <title>Lettrix entre amis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -308,6 +308,13 @@ button.rdy small{display:block;font:500 13px/1.3 Rubik,system-ui,sans-serif;lett
 .rcs span{display:block;font-size:13px;color:var(--mute)}.rcs b{display:block;font:400 25px/1.2 var(--fun);color:var(--tray);overflow-wrap:anywhere}.rcs small{font-size:13px;color:var(--mute)}
 .rcs .new{border-color:var(--ok)}
 .nr{border:3px solid var(--ok);background:var(--bg);border-radius:14px;padding:10px 14px;margin:0 0 12px;text-align:left}.nr b{display:block;font:400 20px/1.3 var(--fun);color:var(--ok)}.nr span{display:block;font-size:15px}
+/* chapeaux à débloquer */
+#unl h3{margin:16px 0 8px}.uq{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.uq button{display:flex;align-items:center;gap:8px;text-align:left;padding:6px 8px;background:var(--bg);color:var(--ink);box-shadow:none;font-size:14px;line-height:1.25;letter-spacing:0}
+.uq button>i{flex:none;width:46px;line-height:0}.uq svg{display:block;width:100%;height:auto}.uq small{display:block;font:500 13px/1.3 Rubik,system-ui,sans-serif;color:var(--mute)}
+.uq [aria-pressed=true]{border-color:var(--tray);background:var(--card)}.uq button:disabled{filter:none;opacity:1}.uq button:disabled>i{filter:grayscale(1) brightness(.6)}
+.uq u{display:block;height:6px;margin-top:5px;border-radius:3px;background:var(--line);overflow:hidden;text-decoration:none}.uq u i{display:block;height:100%;background:var(--ok)}
+.nh{display:flex;align-items:center;gap:12px;margin-top:8px}.nh>i{flex:none;width:62px;line-height:0}.nh svg{display:block;width:100%;height:auto}.nh button{margin-top:6px;min-height:40px;padding:4px 14px}
 /* petit tutoriel : trois écrans */
 #tu{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:18px;border:4px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);box-shadow:0 10px 0 var(--line);text-align:center}
 #tu::backdrop{background:rgba(13,8,34,.78)}
@@ -418,6 +425,7 @@ button.rdy small{display:block;font:500 13px/1.3 Rubik,system-ui,sans-serif;lett
         <div class="pv"><span id="pva"></span><div><strong id="pvn"></strong><span class="ttl" id="pvt"></span><span class="you">Les autres te voient comme ça.</span></div><button id="rnd" type="button">Surprends-moi !</button></div>
         <div id="atT" role="group" aria-label="Mon cube"></div>
         <div class="avs" id="avs"></div>
+        <div id="unl" hidden></div>
         <h3>Mon son</h3>
         <div class="row" id="vos"></div>
         <p class="note" id="von" aria-live="polite" style="color:var(--tray)"></p>
@@ -751,7 +759,15 @@ const HATS=[
   ["Bonnet","Beanie","Gorro",`<circle cx="60" cy="4" r="9" fill="#fff" ${K}/><path d="M24 42q0-30 36-30t36 30z" fill="#3fd6c9" ${K}/><rect x="19" y="36" width="82" height="13" rx="6" fill="#fff" ${K}/>`],
   ["Casquette","Cap","Gorra",`<path d="M24 45q0-33 34-33t34 33z" fill="#4fb3ff" ${K}/><path d="M56 45q34-9 58 0-8 10-58 5z" fill="#2480cc" ${K}/>`],
   ["Cornes","Horns","Cuernos",`<path d="M26 48Q8 30 22 10q4 20 26 28zM94 48q18-18 4-38-4 20-26 28z" fill="#ff5a3c" ${K}/>`],
-  ["Œuf au plat","Fried egg","Huevo frito",`<path d="M18 40q-6-16 14-16Q36 6 56 12q16-12 28 2 20-2 18 14 8 18-18 18H34q-14 2-16-6z" fill="#fff" ${K}/><circle cx="60" cy="28" r="11" fill="#ffc928" ${kw(4)}/>`]
+  ["Œuf au plat","Fried egg","Huevo frito",`<path d="M18 40q-6-16 14-16Q36 6 56 12q16-12 28 2 20-2 18 14 8 18-18 18H34q-14 2-16-6z" fill="#fff" ${K}/><circle cx="60" cy="28" r="11" fill="#ffc928" ${kw(4)}/>`],
+  /* à partir d'ici : chapeaux à débloquer, dans l'ordre de GOALS */
+  ["Lauriers","Laurels","Laureles",`<path d="M24 47Q2 24 28 0M96 47q22-23-4-47" fill="none" ${kw(6)}/>${[[18,36,40],[12,20,80],[20,4,125],[34,30,20],[27,15,60]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="11" ry="6" transform="rotate(${r} ${x} ${y})" fill="#5fd38a" ${kw(3.5)}/><ellipse cx="${120-x}" cy="${y}" rx="11" ry="6" transform="rotate(${-r} ${120-x} ${y})" fill="#5fd38a" ${kw(3.5)}/>`).join("")}`],
+  ["Livre","Book","Libro",`<path d="M60 42Q40 28 10 34V6q30-6 50 8Q80 0 110 6v28q-30-6-50 8z" fill="#fff6df" ${K}/><path d="M60 14v27" ${kw(4)}/><path d="M21 15q16-1 29 6M21 24q16-1 29 6M99 15q-16-1-29 6M99 24q-16-1-29 6" fill="none" stroke="#a58cff" stroke-width="3.500" stroke-linecap="round"/>`],
+  ["Fusée","Rocket","Cohete",`<path d="M42 24L24 46h20zM78 24l18 22H76z" fill="#ff5a3c" ${K}/><path d="M42 46Q34 8 60-11 86 8 78 46z" fill="#fff" ${K}/><path d="M44 9Q49-3 60-11 71-3 76 9z" fill="#ff5a3c" ${K}/><circle cx="60" cy="26" r="8" fill="#4fb3ff" ${kw(4)}/>`],
+  ["Flammes","Flames","Llamas",`<path d="M24 46Q10 24 30 6q2 11 11 13Q41 0 62-11q-3 17 9 25 7-4 7-15 24 20 18 47z" fill="#ff5a3c" ${K}/><path d="M42 46q-5-14 8-21 1 7 6 7 0-10 9-17 1 13 9 17 8 6 4 14z" fill="#ffc928"/>`],
+  ["Couronne de diamant","Diamond crown","Corona de diamante",`<path d="M22 47L12 8l25 15L60-9l23 32 25-15-10 39z" fill="#8fe6ff" ${K}/><path d="M60 10l10 12-10 14-10-14z" fill="#fff" ${kw(3.5)}/><path d="M27 37l8-8M93 37l-8-8" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="12" cy="7" r="5" fill="#ff8fb1" ${kw(3.5)}/><circle cx="108" cy="7" r="5" fill="#ff8fb1" ${kw(3.5)}/>`],
+  ["Trophée","Trophy","Trofeo",`<path d="M40-3H20q0 22 22 22M80-3h20q0 22-22 22" fill="none" ${kw(6)}/><path d="M52 26h16v12H52z" fill="#d98a12" ${K}/><path d="M37-9h46V8q0 21-23 23Q37 29 37 8z" fill="#ffc928" ${K}/><path d="M40 37h40v10H40z" fill="#6a4bd8" ${K}/><path d="M60-4l4 8 8 1-6 6 2 8-8-4-8 4 2-8-6-6 8-1z" fill="#fff"/>`],
+  ["Soucoupe volante","Flying saucer","Platillo volante",`<path d="M36 24Q36-9 60-9t24 33z" fill="#9fe0ff" ${K}/><path d="M47 8q3-8 9-9" fill="none" stroke="#fff" stroke-width="4.500" stroke-linecap="round"/><ellipse cx="60" cy="30" rx="50" ry="14" fill="#a9b8cc" ${K}/><circle cx="28" cy="30" r="5" fill="#ffd84a"/><circle cx="49" cy="35" r="5" fill="#ff5a3c"/><circle cx="71" cy="35" r="5" fill="#ffd84a"/><circle cx="92" cy="30" r="5" fill="#ff5a3c"/>`]
 ];
 const EXTRAS=[
   ["Rien","None","Nada",""],
@@ -767,12 +783,30 @@ const TITLES=[["Aucun titre","No title","Sin título"],["Touriste de la grille",
 /* l'allure d'un cube : [yeux, bouche, chapeau, détail, titre] */
 const PARTS=[EYES,MOUTHS,HATS,EXTRAS,TITLES],PARTN=[["Yeux","Eyes","Ojos"],["Bouche","Mouth","Boca"],["Chapeau","Hat","Sombrero"],["Détail","Extra","Detalle"],["Titre","Title","Título"],["Couleur","Colour","Color"]];
 const validLook=a=>Array.isArray(a)&&a.length==5&&a.every((v,i)=>Number.isInteger(v)&&v>=0&&v<PARTS[i].length);
-const randLook=()=>PARTS.map((p,i)=>i==4?1+Math.floor(Math.random()*(p.length-1)):Math.floor(Math.random()*p.length));
+/* chapeaux à débloquer avec les records : [valeur actuelle, but, condition]. Un chapeau gagné le reste, même si on efface ses records */
+const FREE=16,GOALS=[
+  [r=>r.w,1,()=>tr("Gagne 1 manche","Win 1 round","Gana 1 ronda")],
+  [r=>r.lw&&r.lw.n,8,()=>tr("Trouve un mot de 8 lettres","Find an 8-letter word","Encuentra una palabra de 8 letras")],
+  [r=>r.mw,15,()=>tr("Trouve 15 mots en une manche","Find 15 words in one round","Encuentra 15 palabras en una ronda")],
+  [r=>r.bs&&r.bs.s,100,()=>tr("Fais 100 points en une manche","Score 100 points in one round","Consigue 100 puntos en una ronda")],
+  [r=>r.w,10,()=>tr("Gagne 10 manches","Win 10 rounds","Gana 10 rondas")],
+  [r=>r.g,5,()=>tr("Gagne 5 parties","Win 5 games","Gana 5 partidas")],
+  [r=>r.r,25,()=>tr("Joue 25 manches","Play 25 rounds","Juega 25 rondas")]];
+let unlocked=store.get("lx-unl",[]);if(!Array.isArray(unlocked))unlocked=[];
+const isOpen=i=>i<FREE||unlocked.includes(i);
+function unlock2(){                   // ajoute les chapeaux mérités et renvoie les nouveaux
+  const r=store.get("lx-rec",null);if(!r||typeof r!="object")return[];
+  const n=GOALS.map((g,i)=>i+FREE).filter(i=>!isOpen(i)&&(+GOALS[i-FREE][0](r)||0)>=GOALS[i-FREE][1]);
+  if(n.length){unlocked=[...unlocked,...n];store.set("lx-unl",unlocked)}
+  return n;
+}
+unlock2();
+const randLook=()=>PARTS.map((p,i)=>i==2?p.map((_,k)=>k).filter(isOpen):p).map((p,i)=>i==4?1+Math.floor(Math.random()*(p.length-1)):i==2?p[Math.floor(Math.random()*p.length)]:Math.floor(Math.random()*p.length));
 /* mood : "win" (couronne et rire), "joy", "ouch", "sad" ; ov : "ice" ou "ink" par-dessus */
 function cubeSvg(a,color,mood,ov){
   const [e,m,h,x]=validLook(a)?a:[0,0,0,0,0],back=x==6?EXTRAS[6][3]:"";
   const eye=mood=="joy"||mood=="win"?(e==0||e==2?3:e):e,mouth=mood=="joy"||mood=="win"?(m==4||m==8?m:1):mood=="ouch"?3:mood=="sad"?(m==4||m==8?m:7):m;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -14 120 156" width="120" height="156" aria-hidden="true">${back}<path d="M40 128v8M80 128v8" ${kw(11)}/><path d="${mood=="win"||mood=="joy"?"M16 88L5 72M104 88l11-16":"M16 94L6 106M104 94l10 12"}" ${kw(9)}/><rect x="13" y="40" width="94" height="90" rx="20" fill="${color}" ${K}/><path d="M15.500 108v2q0 17.500 17.500 17.500h54q17.500 0 17.500-17.500v-2q-3 10-17.500 10H33q-14.500 0-17.500-10z" fill="#140c30" opacity=".24"/><path d="M27 48h66" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45"/>${x==6?"":EXTRAS[x][3]}${EYES[eye][3]}${MOUTHS[mouth][3]}${mood=="win"?CROWN:HATS[h][3]}${ov=="ice"?`<rect x="5" y="30" width="110" height="106" rx="16" fill="#9fe0ff" opacity=".62"/><rect x="5" y="30" width="110" height="106" rx="16" fill="none" ${K}/><path d="M18 62l18-18M18 82l34-34" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`:ov=="ink"?`<path d="M30 52q12-16 28-4 20-12 28 6 18 4 8 20 8 16-8 16v14q-6 8-10 0V92q-10 8-20-2v22q-6 8-11 0V90q-20 4-20-14-10-14 5-24z" ${INKC}/>`:""}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -14 120 156" width="120" height="156" aria-hidden="true">${back}<path d="M40 128v8M80 128v8" ${kw(11)}/><path d="${mood=="win"||mood=="joy"?"M16 88L5 72M104 88l11-16":"M16 94L6 106M104 94l10 12"}" ${kw(9)}/><rect x="13" y="40" width="94" height="90" rx="20" fill="${color}" ${K}/><path d="M15.500 108v2q0 17.500 17.500 17.500h54q17.500 0 17.500-17.500v-2q-3 10-17.500 10H33q-14.500 0-17.500-10z" fill="#140c30" opacity=".24"/><path d="M27 48h66" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45"/>${x==6?"":EXTRAS[x][3]}${EYES[eye][3]}${MOUTHS[mouth][3]}${mood=="win"&&h<FREE?CROWN:HATS[h][3]}${ov=="ice"?`<rect x="5" y="30" width="110" height="106" rx="16" fill="#9fe0ff" opacity=".62"/><rect x="5" y="30" width="110" height="106" rx="16" fill="none" ${K}/><path d="M18 62l18-18M18 82l34-34" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`:ov=="ink"?`<path d="M30 52q12-16 28-4 20-12 28 6 18 4 8 20 8 16-8 16v14q-6 8-10 0V92q-10 8-20-2v22q-6 8-11 0V90q-20 4-20-14-10-14 5-24z" ${INKC}/>`:""}</svg>`;
 }
 /* style des cases de la grille ; hi : reflet du haut */
 const STYLES=[
@@ -834,8 +868,12 @@ function renderPerso(){
   /* chaque choix est montré sur ton cube */
   $("avs").className="avs"+(part==4?" tx":"");
   $("avs").innerHTML=part==5?COLORS.map((c,i)=>`<button type="button" data-a="${i}" aria-label="${T(COLNAMES[i])}" title="${T(COLNAMES[i])}" aria-pressed="${i===myCol}">${cubeSvg(myLook,c)}</button>`).join("")
-    :PARTS[part].map((o,i)=>{const n=tr(o[0],o[1],o[2]),on=i===myLook[part];if(part==4)return `<button type="button" data-a="${i}" aria-pressed="${on}">${esc(n)}</button>`;
+    :(part==2?HATS.slice(0,FREE):PARTS[part]).map((o,i)=>{const n=tr(o[0],o[1],o[2]),on=i===myLook[part];if(part==4)return `<button type="button" data-a="${i}" aria-pressed="${on}">${esc(n)}</button>`;
       const a=myLook.slice();a[part]=i;return `<button type="button" data-a="${i}" aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${on}">${cubeSvg(a,COLORS[myCol])}</button>`}).join("");
+  const rec=store.get("lx-rec",null)||{};$("unl").hidden=part!=2;
+  $("unl").innerHTML=part!=2?"":`<h3>${tr("Chapeaux à débloquer","Hats to unlock","Sombreros por desbloquear")} · ${unlocked.length}/${GOALS.length}</h3><div class="uq">${GOALS.map(([cur,max,txt],k)=>{
+    const i=k+FREE,ok=isOpen(i),a=myLook.slice(),v=Math.min(max,+cur(rec)||0);a[2]=i;
+    return `<button type="button" data-a="${i}" aria-pressed="${i===myLook[2]}"${ok?"":" disabled"}><i>${cubeSvg(a,COLORS[myCol])}</i><span style="flex:1;min-width:0">${ok?"":"🔒 "}${esc(tr(...HATS[i].slice(0,3)))}<small>${txt()}${ok?" ✔":max>1?` (${v}/${max})`:""}</small>${ok?"":`<u><i style="width:${100*v/max}%"></i></u>`}</span></button>`}).join("")}</div>`;
   $("ths").innerHTML=THEMES.map((t,i)=>`<button type="button" class="th" data-t="${i}" aria-pressed="${i===myTheme}"><i class="sk" style="background:linear-gradient(${t.sky1},${t.sky2} 62%,${t.tray} 62%)"></i>${T(t.n)}</button>`).join("");
   $("pvt").textContent=titleOf("me");
   renderVoices();
@@ -877,14 +915,16 @@ function saveRec(v){
   c.r++;if(rows.length>1&&me.score>0&&rows.filter(p=>p.score>=me.score).length==1)c.w++;
   if(v.fin&&v.win&&v.win===me.name&&rows.length>1)c.g++;
   c.id=game.id;store.set("lx-rec",c);
-  recNews={id:game.id,l:old?news:[]};  // à la toute première manche, tout serait un record : on ne l'annonce pas
-  if(recNews.l.length)for(const [i,f] of [523,659,784,1047].entries())tone(f,.12,"triangle",.12,.5+i*.09);
+  const hats=unlock2();recNews={id:game.id,l:old?news:[],h:hats};if(hats.length)renderPerso();  // à la toute première manche, tout serait un record : on ne l'annonce pas
+  if(recNews.l.length||hats.length)for(const [i,f] of [523,659,784,1047].entries())tone(f,.12,"triangle",.12,.5+i*.09);
   renderRec();
 }
 function newsHTML(){
-  const c=readRec();if(!recNews||!game||recNews.id!==game.id||!recNews.l.length||!c)return"";
+  const c=readRec();if(!recNews||!game||recNews.id!==game.id||!recNews.l.length&&!recNews.h.length||!c)return"";
+  const hats=recNews.h.length?`<div class="nr"><b>🎁 ${recNews.h.length>1?tr("Nouveaux chapeaux débloqués !","New hats unlocked!","¡Nuevos sombreros desbloqueados!"):tr("Nouveau chapeau débloqué !","New hat unlocked!","¡Nuevo sombrero desbloqueado!")}</b>${recNews.h.map(i=>{const a=myLook.slice(),on=a[2]===i;a[2]=i;return `<div class="nh"><i>${cubeSvg(a,COLORS[myCol],"joy")}</i><div><span>${esc(tr(...HATS[i].slice(0,3)))}</span><button type="button" data-wear="${i}"${on?" disabled":""}>${on?tr("Porté ✔","Wearing it ✔","Puesto ✔"):tr("Le porter","Wear it","Ponérmelo")}</button></div></div>`}).join("")}</div>`:"";
+  if(!recNews.l.length)return hats;
   const say={lw:()=>`${tr("Plus long mot","Longest word","Palabra más larga")} : ${c.lw.w} (${nLet(c.lw.n)})`,bs:()=>`${tr("Meilleure manche","Best round","Mejor ronda")} : ${c.bs.s} pts`,mw:()=>`${tr("Plus de mots en une manche","Most words in a round","Más palabras en una ronda")} : ${c.mw}`};
-  return `<div class="nr"><b>🏅 ${recNews.l.length>1?tr("Nouveaux records personnels !","New personal bests!","¡Nuevos récords personales!"):tr("Nouveau record personnel !","New personal best!","¡Nuevo récord personal!")}</b>${recNews.l.map(k=>`<span>${esc(say[k]())}</span>`).join("")}</div>`;
+  return `<div class="nr"><b>🏅 ${recNews.l.length>1?tr("Nouveaux records personnels !","New personal bests!","¡Nuevos récords personales!"):tr("Nouveau record personnel !","New personal best!","¡Nuevo récord personal!")}</b>${recNews.l.map(k=>`<span>${esc(say[k]())}</span>`).join("")}</div>`+hats;
 }
 function renderRec(){
   const c=readRec(),z=$("rcz");z.hidden=!c;z.textContent=z.dataset.sure?tr("Confirmer","Confirm","Confirmar"):tr("Effacer","Clear","Borrar");
@@ -964,6 +1004,9 @@ $("avs").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
   renderPerso();$("avs").querySelector(`[data-a="${a}"]`).focus({preventScroll:true});shareProfile()});
 $("cubs").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;myStyle=+b.dataset.s;store.set("lx-style",myStyle);applyTheme();renderPerso()});
 $("efs").addEventListener("click",e=>{const b=e.target.closest("[data-e]");if(!b)return;myEf=+b.dataset.e;store.set("lx-ef",myEf);renderPerso();shareProfile();burst(myEf)});
+function wearHat(i){if(!isOpen(i))return;myLook=myLook.slice();myLook[2]=i;store.set("lx-look",myLook);renderPerso();shareProfile()}
+$("unl").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const i=+b.dataset.a;wearHat(i);$("unl").querySelector(`[data-a="${i}"]`).focus({preventScroll:true})});
+$("pl").addEventListener("click",e=>{const b=e.target.closest("[data-wear]");if(b){wearHat(+b.dataset.wear);renderPlayers()}});
 $("rnd").addEventListener("click",()=>{
   const r=n=>Math.floor(Math.random()*n);myLook=randLook();myCol=r(COLORS.length);
   store.set("lx-look",myLook);store.set("lx-col",myCol);renderPerso();shareProfile();
