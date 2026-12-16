@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="lettrix-version" content="2026-12-16-14">
+<meta name="lettrix-version" content="2026-12-16-15">
 <title>Lettrix entre amis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -301,7 +301,7 @@ button.rdy small{display:block;font:500 13px/1.3 Rubik,system-ui,sans-serif;lett
 .rdl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:6px}
 .rdl span.r{display:inline-flex;align-items:center;gap:6px;flex:none;padding:3px 10px 3px 5px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-size:14px;color:var(--mute)}
 .rdl span.r.ok{border-color:var(--ok);color:var(--ink)}.rdl .av{width:28px}.rdl b{color:var(--ok)}
-#rvf{flex:none;min-width:48px;padding:8px 6px}#rvf[aria-pressed=true]{background:var(--tray);color:#1b2433}#rvs{flex:none}
+#rvf{flex:none;min-width:48px;padding:8px 6px}#rvf[hidden]{display:none}#rvf:disabled{filter:none}#rvf[aria-pressed=true]{background:var(--tray);color:#1b2433}#rvs{flex:none}
 /* petit tutoriel : trois écrans */
 #tu{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:18px;border:4px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);box-shadow:0 10px 0 var(--line);text-align:center}
 #tu::backdrop{background:rgba(13,8,34,.78)}
@@ -1452,10 +1452,18 @@ function renderMine(){
 }
 
 /* révélation : après la manche, chaque mot est retracé sur la grille avec qui l'a trouvé, et les points tombent.
-   L'hôte donne le départ (S.v) quand tous les mots sont arrivés : tout le monde voit le même mot au même moment. Chacun peut passer. */
+   L'hôte donne le départ (S.v) quand tous les mots sont arrivés : tout le monde voit le même mot au même moment. Chacun peut passer. L'hôte choisit la vitesse pour tout le monde.
+   S.v : g la manche, b où en était la révélation (en ms) à l'instant t, f vitesse ×3. */
 let rv=null,rvT=null,rvDone=0,rvSeen=0;
 const RVMAX=16,rvOn=()=>!!game&&phase=="done"&&rvDone!==game.id;
-let rvFast=false;                     // vitesse ×3, gardée d'une manche à l'autre tant que la page reste ouverte
+let rvFast=false;                     // côté hôte : vitesse ×3, gardée d'une manche à l'autre tant que la page reste ouverte
+/* où en est la révélation ; l'annonce du gagnant, qui commence à « last », garde sa vitesse normale */
+function rvClock(last){
+  const v=S.v,b=Number.isFinite(v.b)?v.b:0,el=Math.max(0,Date.now()+offset-v.t);
+  if(!v.f||b>=last)return b+el;
+  const need=(last-b)/3;return el<need?b+el*3:last+el-need;
+}
+function rvSpeed(){const f=!!(S.v&&S.v.f),b=$("rvf");b.hidden=!isHost&&!f;b.disabled=!isHost;b.setAttribute("aria-pressed",String(f))}
 FIXED.push(()=>{const l=tr("Accélérer la révélation","Speed up the reveal","Acelerar la revelación");$("rvf").title=l;$("rvf").setAttribute("aria-label",l+" ×3")});
 function rvStop(){clearInterval(rvT);rv=null;$("rv").hidden=true}
 function rvFinish(){
@@ -1468,12 +1476,12 @@ function rvCheck(){
   const late=Date.now()-(game.start+game.dur*1000),ready=S.v&&S.v.g===game.id;
   if(peerList().length<2||late>(ready?180000:14000))return rvFinish();
   if(!ready){
-    if(isHost&&S.g&&S.g.id===game.id&&(late>6000||Object.values(S.p).every(p=>p.off||(p.w&&p.w.r===game.id)))){S.v={g:game.id,t:Date.now()+900};broadcast()}
+    if(isHost&&S.g&&S.g.id===game.id&&(late>6000||Object.values(S.p).every(p=>p.off||(p.w&&p.w.r===game.id)))){S.v={g:game.id,t:Date.now()+900,b:0,f:rvFast?1:0};broadcast()}
     return;
   }
-  const t0=S.v.t-offset;if(Date.now()>=t0)rvStart(t0);
+  const t0=S.v.t-offset;if(Date.now()>=t0)rvStart();
 }
-function rvStart(t0){
+function rvStart(){
   const r=results(),by=new Map();
   for(const p of r)for(const x of p.list){if(!by.has(x.w))by.set(x.w,[]);by.get(x.w).push({pid:p.pid,name:p.name,pts:x.pts,k:x.k})}
   /* à longueur égale, ordre mélangé, mais identique sur tous les écrans */
@@ -1488,9 +1496,9 @@ function rvStart(t0){
   const b=longest();if(b&&!b.list.some(w=>by.has(w))&&b.L>top[top.length-1].w.length){const w=b.list[0];items.push({w,who:[],path:findPath(w,true)||[],d:2600})}
   items.push({end:1,who:[],path:[],d:1900});
   let t=0;for(const x of items){x.t=t;t+=x.d}
-  if(Date.now()>t0+t)return rvFinish();
+  const last=items[items.length-1].t;if(rvClock(last)>t)return rvFinish();
   const people=r.slice().sort((a,b)=>a.name.localeCompare(b.name));
-  rv={now:Date.now()-t0,at:Date.now(),items,snd:voiceMap(people.map(p=>p.pid)),i:-1,n:0,paid:-1,total:t,sum:new Map(people.map(p=>[p.pid,0])),words:top.length};
+  rv={now:0,last,items,snd:voiceMap(people.map(p=>p.pid)),i:-1,n:0,paid:-1,total:t,sum:new Map(people.map(p=>[p.pid,0])),words:top.length};
   $("rvp").innerHTML=people.map(p=>`<div class="rvc" data-r="${esc(p.pid)}"><div class="cu">${cubeSvg(lookOf(p.pid),col(p.pid))}</div><strong>${esc(p.name)}</strong><b>0</b></div>`).join("");
   $("rxb").innerHTML=reactHTML();$("rv").hidden=false;$("cv").hidden=true;$("rvn").textContent="";showWord("");arrows([]);renderPlayers();
   clearInterval(rvT);rvT=setInterval(rvTick,50);rvTick();
@@ -1512,10 +1520,8 @@ function rvPay(x,quiet){
 }
 function rvTick(){
   if(!rv||!game)return rvStop();
-  /* chacun peut accélérer sur son écran ; l'annonce du gagnant garde sa vitesse normale */
-  const at=Date.now(),last=rv.items[rv.items.length-1].t,go=at-rv.at;rv.at=at;
-  rv.now=rvFast&&rv.now<last?Math.max(rv.now+go,Math.min(rv.now+go*3,last)):rv.now+go;
-  const dt=rv.now;if(dt>=rv.total)return rvFinish();
+  if(S.v&&S.v.g===game.id)rv.now=Math.max(rv.now,rvClock(rv.last));   // jamais en arrière, même si l'horloge se recale
+  rvSpeed();const dt=rv.now;if(dt>=rv.total)return rvFinish();
   let i=rv.items.length-1;while(i>0&&rv.items[i].t>dt)i--;
   const x=rv.items[i],wd=$("wd"),m=$("m");
   if(i!==rv.i){
@@ -1540,13 +1546,13 @@ function rvTick(){
   if(rv.paid<i&&n>=x.path.length&&into>(x.path.length?75*x.path.length+80:350)){
     rv.paid=i;rvPay(x);
     if(x.w){const k=Math.max(1,...x.who.map(a=>a.k));wd.textContent=nice(x.w)+(k>1?multTag(k):"");
-      if(x.who.length){voices(x.who.map(a=>rvVoice(a.pid)),rvFast?3:x.w.length);wd.classList.add("good");m.textContent=x.who.map(a=>a.name).join(" + ")+(x.who.length>1?tr(" : moitié des points chacun",": half the points each",": la mitad de los puntos cada uno"):"")}
+      if(x.who.length){voices(x.who.map(a=>rvVoice(a.pid)),S.v&&S.v.f?3:x.w.length);wd.classList.add("good");m.textContent=x.who.map(a=>a.name).join(" + ")+(x.who.length>1?tr(" : moitié des points chacun",": half the points each",": la mitad de los puntos cada uno"):"")}
       else{SFX.again();wd.classList.add("again");m.textContent=tr("Personne ne l'a trouvé !","Nobody found it!","¡Nadie la encontró!")}}
     else if(x.small)voices(x.who.map(a=>rvVoice(a.pid)),3);
   }
 }
 $("rvs").addEventListener("click",()=>{if(rvOn())rvFinish()});
-$("rvf").addEventListener("click",()=>{rvFast=!rvFast;$("rvf").setAttribute("aria-pressed",String(rvFast))});
+$("rvf").addEventListener("click",()=>{if(!isHost||!rv||!S.v)return;const b=rvClock(rv.last);rvFast=!S.v.f;S.v={g:S.v.g,t:Date.now(),b,f:rvFast?1:0};rvSpeed();broadcast()});
 
 /* déroulé d'une partie */
 function adopt(g){
