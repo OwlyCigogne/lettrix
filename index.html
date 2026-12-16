@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="lettrix-version" content="2026-12-16-15">
+<meta name="lettrix-version" content="2026-12-16-16">
 <title>Lettrix entre amis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -302,6 +302,12 @@ button.rdy small{display:block;font:500 13px/1.3 Rubik,system-ui,sans-serif;lett
 .rdl span.r{display:inline-flex;align-items:center;gap:6px;flex:none;padding:3px 10px 3px 5px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-size:14px;color:var(--mute)}
 .rdl span.r.ok{border-color:var(--ok);color:var(--ink)}.rdl .av{width:28px}.rdl b{color:var(--ok)}
 #rvf{flex:none;min-width:48px;padding:8px 6px}#rvf[hidden]{display:none}#rvf:disabled{filter:none}#rvf[aria-pressed=true]{background:var(--tray);color:#1b2433}#rvs{flex:none}
+/* records personnels */
+.rcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}
+.rcs div{background:var(--bg);border:3px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}.rcs div.wide{grid-column:1/-1}
+.rcs span{display:block;font-size:13px;color:var(--mute)}.rcs b{display:block;font:400 25px/1.2 var(--fun);color:var(--tray);overflow-wrap:anywhere}.rcs small{font-size:13px;color:var(--mute)}
+.rcs .new{border-color:var(--ok)}
+.nr{border:3px solid var(--ok);background:var(--bg);border-radius:14px;padding:10px 14px;margin:0 0 12px;text-align:left}.nr b{display:block;font:400 20px/1.3 var(--fun);color:var(--ok)}.nr span{display:block;font-size:15px}
 /* petit tutoriel : trois écrans */
 #tu{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:18px;border:4px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);box-shadow:0 10px 0 var(--line);text-align:center}
 #tu::backdrop{background:rgba(13,8,34,.78)}
@@ -383,7 +389,7 @@ button.rdy small{display:block;font:500 13px/1.3 Rubik,system-ui,sans-serif;lett
       <div class="prog"><i id="pg"></i></div>
       <span class="you" id="mn" style="flex-basis:100%"></span>
     </div>
-    <div id="rv" hidden><div id="rvp"></div><div id="rvx"><span class="you" id="rvn" style="min-width:52px"></span><div class="rxs" id="rxb" role="group"></div><button id="rvf" type="button" class="alt" aria-pressed="false">×3</button><button id="rvs" type="button" class="alt">Passer</button></div></div>
+    <div id="rv" hidden><div id="rvp"></div><div id="rvx"><span class="you" id="rvn" style="min-width:52px"></span><div class="rxs" id="rxb" role="group"></div><button id="rvf" type="button" class="alt" aria-pressed="false">×1</button><button id="rvs" type="button" class="alt">Passer</button></div></div>
     <div id="cxs" role="group" aria-label="Scores en direct" hidden></div>
     <div id="cx" hidden>
       <div id="cxb"><i id="cxg"></i><span id="cxt"></span></div>
@@ -478,6 +484,10 @@ button.rdy small{display:block;font:500 13px/1.3 Rubik,system-ui,sans-serif;lett
       <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Tableau des scores</h2><div class="row"><button id="sh" type="button" hidden>Partager</button><button id="rz" type="button" class="alt" hidden>Remettre à zéro</button></div></div>
       <div id="sb"><p class="note">Les scores s'additionnent ici de manche en manche.</p></div>
     </div>
+    <div class="panel">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Mes records</h2><button id="rcz" type="button" class="alt" hidden></button></div>
+      <div id="rc"></div>
+    </div>
     <div class="panel" id="cxi" hidden>
       <h2>Mode Chaos</h2>
       <p class="note">Chaque mot remplit ta jauge, plus vite si tu es derrière les autres. Une fois pleine, elle te propose deux pouvoirs : un pour toi, un contre tous les autres. Tu n'en choisis qu'un ! Sur ordinateur, les touches 1 et 2 marchent aussi.</p>
@@ -546,7 +556,7 @@ const EN={
 "Elle s'affiche chez tout le monde quand tu gagnes. Tes réglages restent enregistrés dans ce navigateur.":"Everyone sees it when you win. Your settings are saved in this browser.",
 "Salon":"Room","Ton prénom":"Your name","Créer un salon":"Create a room","ou":"or","Code du salon":"Room code","Rejoindre":"Join","Copier le lien":"Copy link","Quitter":"Leave",
 "Durée":"Duration","Lettres minimum":"Minimum letters","3 lettres min.":"3+ letters","4 lettres min.":"4+ letters","5 lettres min.":"5+ letters",
-"Nombre de manches":"Number of rounds","Manches libres":"Endless rounds","3 manches":"3 rounds","5 manches":"5 rounds","10 manches":"10 rounds","Comment jouer ?":"How to play","Langue des mots":"Word language","Grilles":"Grids","Riches":"Rich","Très riches":"Very rich","Au hasard":"Random","Grilles riches":"Rich grids","Grilles très riches":"Very rich grids","Grilles au hasard":"Random grids","Mots français":"French words","Chaos":"Chaos","Les autres te voient comme ça.":"This is how others see you.","Mon son":"My sound","On l'entend quand tes mots sont révélés à la fin de la manche. Chaque joueur a un son différent : en automatique, le jeu t'en donne un de libre.":"It plays when your words are revealed at the end of the round. Every player has a different sound: on automatic, the game gives you a free one.","Passer":"Skip","On rassemble les mots de tout le monde…":"Gathering everyone's words…","Surprends-moi !":"Surprise me!","Mon cube":"My cube","Ma victoire":"My victory","Mon effet de victoire":"My victory effect","La phrase et l'effet s'affichent chez tout le monde quand tu gagnes.":"Everyone sees the line and the effect when you win.",
+"Nombre de manches":"Number of rounds","Manches libres":"Endless rounds","3 manches":"3 rounds","5 manches":"5 rounds","10 manches":"10 rounds","Comment jouer ?":"How to play","Mes records":"My records","Langue des mots":"Word language","Grilles":"Grids","Riches":"Rich","Très riches":"Very rich","Au hasard":"Random","Grilles riches":"Rich grids","Grilles très riches":"Very rich grids","Grilles au hasard":"Random grids","Mots français":"French words","Chaos":"Chaos","Les autres te voient comme ça.":"This is how others see you.","Mon son":"My sound","On l'entend quand tes mots sont révélés à la fin de la manche. Chaque joueur a un son différent : en automatique, le jeu t'en donne un de libre.":"It plays when your words are revealed at the end of the round. Every player has a different sound: on automatic, the game gives you a free one.","Passer":"Skip","On rassemble les mots de tout le monde…":"Gathering everyone's words…","Surprends-moi !":"Surprise me!","Mon cube":"My cube","Ma victoire":"My victory","Mon effet de victoire":"My victory effect","La phrase et l'effet s'affichent chez tout le monde quand tu gagnes.":"Everyone sees the line and the effect when you win.",
 "Mon écran":"My screen","Style des lettres":"Letter style","Le thème et les lettres changent ton écran et l'image des scores que tu partages. Tes réglages restent enregistrés dans ce navigateur.":"The theme and letters change your screen and the score image you share. Your settings are saved in this browser.",
 "Orange":"Orange","Indigo":"Indigo","Crème":"Cream","Argent":"Silver","Barbe à papa":"Cotton candy","Automne":"Autumn","Banquise":"Ice floe","Néon":"Neon","Ivoire":"Ivory","Bonbon":"Candy","Menthe":"Mint","Ciel":"Sky","Bois":"Wood","Ardoise":"Slate",
 "Confettis":"Confetti","Étoiles":"Stars","Cœurs":"Hearts","Ballons":"Balloons","Poules":"Hens","Fleurs":"Flowers","Aucun":"None",
@@ -611,7 +621,7 @@ const ES={
 "Elle s'affiche chez tout le monde quand tu gagnes. Tes réglages restent enregistrés dans ce navigateur.":"Todos la ven cuando ganas. Tus ajustes se guardan en este navegador.",
 "Salon":"Sala","Ton prénom":"Tu nombre","Créer un salon":"Crear una sala","ou":"o","Code du salon":"Código de la sala","Rejoindre":"Entrar","Copier le lien":"Copiar el enlace","Quitter":"Salir",
 "Durée":"Duración","Lettres minimum":"Mínimo de letras","3 lettres min.":"3 letras mín.","4 lettres min.":"4 letras mín.","5 lettres min.":"5 letras mín.",
-"Nombre de manches":"Número de rondas","Manches libres":"Rondas libres","3 manches":"3 rondas","5 manches":"5 rondas","10 manches":"10 rondas","Comment jouer ?":"Cómo se juega","Langue des mots":"Idioma de las palabras","Grilles":"Cuadrículas","Riches":"Ricas","Très riches":"Muy ricas","Au hasard":"Al azar","Grilles riches":"Cuadrículas ricas","Grilles très riches":"Cuadrículas muy ricas","Grilles au hasard":"Cuadrículas al azar","Langue du jeu":"Idioma del juego","Mots français":"En francés","Mots anglais":"En inglés","Mots espagnols":"En español",
+"Nombre de manches":"Número de rondas","Manches libres":"Rondas libres","3 manches":"3 rondas","5 manches":"5 rondas","10 manches":"10 rondas","Comment jouer ?":"Cómo se juega","Mes records":"Mis récords","Langue des mots":"Idioma de las palabras","Grilles":"Cuadrículas","Riches":"Ricas","Très riches":"Muy ricas","Au hasard":"Al azar","Grilles riches":"Cuadrículas ricas","Grilles très riches":"Cuadrículas muy ricas","Grilles au hasard":"Cuadrículas al azar","Langue du jeu":"Idioma del juego","Mots français":"En francés","Mots anglais":"En inglés","Mots espagnols":"En español",
 "Tableau des scores":"Marcador","Partager":"Compartir","Remettre à zéro":"Poner a cero","Confirmer la remise à zéro":"Confirmar","Les scores s'additionnent ici de manche en manche.":"Aquí se suman los puntos de cada ronda.",
 "Règles.":"Reglas.",
 "Relie des lettres voisines (y compris en diagonale) sans réutiliser un dé. Le minimum de lettres (3, 4 ou 5) se choisit au lancement de la partie ; le mot doit exister dans le dictionnaire du Scrabble (ODS8 en français, Collins en anglais, FILE en espagnol), conjugaisons et pluriels compris. Tape sans t'occuper des accents : le jeu les ajoute. En espagnol, le Ñ est une lettre à part. À la fin, les mots trouvés par plusieurs joueurs sont en jaune et rapportent la moitié de leurs points à chacun. Touche un mot pour voir sa définition. Si la personne qui a créé le salon ferme sa page, les autres l'attendent : il suffit de rouvrir le jeu sur le même appareil pour retrouver le salon et les scores.":"Une letras vecinas (también en diagonal) sin repetir un dado. El mínimo de letras (3, 4 o 5) se elige al empezar la partida. La palabra debe estar en el diccionario de Scrabble (FILE en español, ODS8 en francés, Collins en inglés), con plurales y formas verbales. Escribe sin preocuparte por las tildes: el juego las pone. En español, la Ñ es una letra aparte. Al final, las palabras encontradas por varios jugadores salen en amarillo y dan la mitad de los puntos a cada uno. Toca una palabra para ver su definición. Si quien creó la sala cierra su página, los demás esperan: basta con volver a abrir el juego en el mismo dispositivo para recuperar la sala y los puntos.",
@@ -851,7 +861,49 @@ function burst(e){
   document.body.appendChild(box);setTimeout(()=>box.remove(),5400);
 }
 let partied=0;
+/* records personnels, gardés dans ce navigateur : lw plus long mot, bs meilleure manche, mw plus de mots en une manche,
+   r manches jouées, w manches gagnées, g parties gagnées, id dernière manche comptée */
+let recNews=null;
+function readRec(){const r=store.get("lx-rec",null);return r&&typeof r=="object"&&Number.isInteger(r.r)&&r.r>0?r:null}
+const recCtx=b=>[b.d/60+" min",...(b.x?[T("Chaos")]:[])].join(" · ");
+const nWords=n=>tr(`${n} mot${s_(n)}`,`${n} word${n==1?"":"s"}`,`${n} palabra${n==1?"":"s"}`),nLet=n=>tr(`${n} lettres`,`${n} letters`,`${n} letras`);
+function saveRec(v){
+  if(!DICT)return;                     // sans dictionnaire, les mots ne sont pas vérifiés : pas de record
+  const rows=results()||[],me=rows.find(p=>p.me),old=readRec(),raw=store.get("lx-rec",null);if(!me||raw&&raw.id===game.id)return;
+  const c=old||{r:0,w:0,g:0,mw:0},news=[],top=me.list[0];
+  if(top&&top.w.length>(c.lw?c.lw.n:0)){c.lw={w:nice(top.w),n:top.w.length};news.push("lw")}
+  if(me.score>(c.bs?c.bs.s:0)){c.bs={s:me.score,d:game.dur,x:game.x};news.push("bs")}
+  if(me.list.length>(+c.mw||0)){c.mw=me.list.length;news.push("mw")}
+  c.r++;if(rows.length>1&&me.score>0&&rows.filter(p=>p.score>=me.score).length==1)c.w++;
+  if(v.fin&&v.win&&v.win===me.name&&rows.length>1)c.g++;
+  c.id=game.id;store.set("lx-rec",c);
+  recNews={id:game.id,l:old?news:[]};  // à la toute première manche, tout serait un record : on ne l'annonce pas
+  if(recNews.l.length)for(const [i,f] of [523,659,784,1047].entries())tone(f,.12,"triangle",.12,.5+i*.09);
+  renderRec();
+}
+function newsHTML(){
+  const c=readRec();if(!recNews||!game||recNews.id!==game.id||!recNews.l.length||!c)return"";
+  const say={lw:()=>`${tr("Plus long mot","Longest word","Palabra más larga")} : ${c.lw.w} (${nLet(c.lw.n)})`,bs:()=>`${tr("Meilleure manche","Best round","Mejor ronda")} : ${c.bs.s} pts`,mw:()=>`${tr("Plus de mots en une manche","Most words in a round","Más palabras en una ronda")} : ${c.mw}`};
+  return `<div class="nr"><b>🏅 ${recNews.l.length>1?tr("Nouveaux records personnels !","New personal bests!","¡Nuevos récords personales!"):tr("Nouveau record personnel !","New personal best!","¡Nuevo récord personal!")}</b>${recNews.l.map(k=>`<span>${esc(say[k]())}</span>`).join("")}</div>`;
+}
+function renderRec(){
+  const c=readRec(),z=$("rcz");z.hidden=!c;z.textContent=z.dataset.sure?tr("Confirmer","Confirm","Confirmar"):tr("Effacer","Clear","Borrar");
+  const on=k=>recNews&&game&&recNews.id===game.id&&recNews.l.includes(k)?" new":"";
+  $("rc").innerHTML=c?`<div class="rcs">${[
+    ["wide"+on("lw"),tr("Plus long mot","Longest word","Palabra más larga"),c.lw?esc(String(c.lw.w)):"–",c.lw?nLet(+c.lw.n):""],
+    [on("bs"),tr("Meilleure manche","Best round","Mejor ronda"),c.bs?+c.bs.s+" pts":"–",c.bs?recCtx(c.bs):""],
+    [on("mw"),tr("Le plus de mots","Most words","Más palabras"),+c.mw||0,tr("en une manche","in one round","en una ronda")],
+    ["",tr("Manches gagnées","Rounds won","Rondas ganadas"),+c.w||0,tr(`sur ${c.r} jouée${s_(c.r)}`,`of ${c.r} played`,`de ${c.r} jugada${s_(c.r)}`)],
+    ["",tr("Parties gagnées","Games won","Partidas ganadas"),+c.g||0,""]
+  ].map(([k,t,v,s])=>`<div class="${k}"><span>${t}</span><b>${v}</b><small>${s}</small></div>`).join("")}</div><p class="note">${tr("Visibles par toi seulement, et gardés dans ce navigateur.","Only you can see them. They are kept in this browser.","Solo los ves tú. Se guardan en este navegador.")}</p>`
+    :`<p class="note">${tr("Joue une manche pour poser tes premiers records.","Play a round to set your first records.","Juega una ronda para marcar tus primeros récords.")}</p>`;
+}
+$("rcz").addEventListener("click",()=>{const z=$("rcz");
+  if(z.dataset.sure){delete z.dataset.sure;const r=readRec();store.set("lx-rec",{r:0,id:r?r.id:0});recNews=null;renderRec();return renderPlayers()}
+  z.dataset.sure="1";renderRec();setTimeout(()=>{if(z.dataset.sure){delete z.dataset.sure;renderRec()}},4000)});
+FIXED.push(renderRec);
 function celebrate(){
+  const done=verdict();if(done)saveRec(done);
   const v=verdict();if(!v||!v.win||partied===game.id)return;partied=game.id;
   const p=Object.values(S.p).find(p=>p&&p.n===v.win);
   if(p&&peerList().length>1&&(rvSeen===game.id||Date.now()-(game.start+game.dur*1000)<25000))burst(p.e);
@@ -1453,18 +1505,19 @@ function renderMine(){
 
 /* révélation : après la manche, chaque mot est retracé sur la grille avec qui l'a trouvé, et les points tombent.
    L'hôte donne le départ (S.v) quand tous les mots sont arrivés : tout le monde voit le même mot au même moment. Chacun peut passer. L'hôte choisit la vitesse pour tout le monde.
-   S.v : g la manche, b où en était la révélation (en ms) à l'instant t, f vitesse ×3. */
+   S.v : g la manche, b où en était la révélation (en ms) à l'instant t, f vitesse de 1 à 5. */
 let rv=null,rvT=null,rvDone=0,rvSeen=0;
 const RVMAX=16,rvOn=()=>!!game&&phase=="done"&&rvDone!==game.id;
-let rvFast=false;                     // côté hôte : vitesse ×3, gardée d'une manche à l'autre tant que la page reste ouverte
+let rvFast=1;                         // côté hôte : vitesse, gardée d'une manche à l'autre tant que la page reste ouverte
 /* où en est la révélation ; l'annonce du gagnant, qui commence à « last », garde sa vitesse normale */
+const rvX=()=>S.v&&Number.isInteger(S.v.f)&&S.v.f>=1&&S.v.f<=5?S.v.f:1;
 function rvClock(last){
   const v=S.v,b=Number.isFinite(v.b)?v.b:0,el=Math.max(0,Date.now()+offset-v.t);
-  if(!v.f||b>=last)return b+el;
-  const need=(last-b)/3;return el<need?b+el*3:last+el-need;
+  const k=rvX();if(b>=last)return b+el;
+  const need=(last-b)/k;return el<need?b+el*k:last+el-need;
 }
-function rvSpeed(){const f=!!(S.v&&S.v.f),b=$("rvf");b.hidden=!isHost&&!f;b.disabled=!isHost;b.setAttribute("aria-pressed",String(f))}
-FIXED.push(()=>{const l=tr("Accélérer la révélation","Speed up the reveal","Acelerar la revelación");$("rvf").title=l;$("rvf").setAttribute("aria-label",l+" ×3")});
+function rvSpeed(){const k=rvX(),b=$("rvf"),l=tr("Vitesse de la révélation","Reveal speed","Velocidad de la revelación")+" ×"+k;
+  b.hidden=!isHost&&k==1;b.disabled=!isHost;b.setAttribute("aria-pressed",String(k>1));if(b.title!==l){b.textContent="×"+k;b.title=l;b.setAttribute("aria-label",l)}}
 function rvStop(){clearInterval(rvT);rv=null;$("rv").hidden=true}
 function rvFinish(){
   if(!game)return;if(rv)rvSeen=game.id;
@@ -1476,7 +1529,7 @@ function rvCheck(){
   const late=Date.now()-(game.start+game.dur*1000),ready=S.v&&S.v.g===game.id;
   if(peerList().length<2||late>(ready?180000:14000))return rvFinish();
   if(!ready){
-    if(isHost&&S.g&&S.g.id===game.id&&(late>6000||Object.values(S.p).every(p=>p.off||(p.w&&p.w.r===game.id)))){S.v={g:game.id,t:Date.now()+900,b:0,f:rvFast?1:0};broadcast()}
+    if(isHost&&S.g&&S.g.id===game.id&&(late>6000||Object.values(S.p).every(p=>p.off||(p.w&&p.w.r===game.id)))){S.v={g:game.id,t:Date.now()+900,b:0,f:rvFast};broadcast()}
     return;
   }
   const t0=S.v.t-offset;if(Date.now()>=t0)rvStart();
@@ -1546,13 +1599,13 @@ function rvTick(){
   if(rv.paid<i&&n>=x.path.length&&into>(x.path.length?75*x.path.length+80:350)){
     rv.paid=i;rvPay(x);
     if(x.w){const k=Math.max(1,...x.who.map(a=>a.k));wd.textContent=nice(x.w)+(k>1?multTag(k):"");
-      if(x.who.length){voices(x.who.map(a=>rvVoice(a.pid)),S.v&&S.v.f?3:x.w.length);wd.classList.add("good");m.textContent=x.who.map(a=>a.name).join(" + ")+(x.who.length>1?tr(" : moitié des points chacun",": half the points each",": la mitad de los puntos cada uno"):"")}
+      if(x.who.length){voices(x.who.map(a=>rvVoice(a.pid)),rvX()>1?3:x.w.length);wd.classList.add("good");m.textContent=x.who.map(a=>a.name).join(" + ")+(x.who.length>1?tr(" : moitié des points chacun",": half the points each",": la mitad de los puntos cada uno"):"")}
       else{SFX.again();wd.classList.add("again");m.textContent=tr("Personne ne l'a trouvé !","Nobody found it!","¡Nadie la encontró!")}}
     else if(x.small)voices(x.who.map(a=>rvVoice(a.pid)),3);
   }
 }
 $("rvs").addEventListener("click",()=>{if(rvOn())rvFinish()});
-$("rvf").addEventListener("click",()=>{if(!isHost||!rv||!S.v)return;const b=rvClock(rv.last);rvFast=!S.v.f;S.v={g:S.v.g,t:Date.now(),b,f:rvFast?1:0};rvSpeed();broadcast()});
+$("rvf").addEventListener("click",()=>{if(!isHost||!rv||!S.v)return;const b=rvClock(rv.last);rvFast=rvX()%5+1;S.v={g:S.v.g,t:Date.now(),b,f:rvFast};rvSpeed();broadcast()});   // ×1, ×2 … ×5, puis on repart à ×1
 
 /* déroulé d'une partie */
 function adopt(g){
@@ -1805,7 +1858,7 @@ function renderPlayers(){
   if(r){
     celebrate();$("pt").textContent=T("Résultats de la manche");
     const waiting=peerList().filter(p=>!p.words).length;
-    setPl(verdictHTML()+podiumHTML()+awardsHTML()+bestHTML()+r.map((p,i)=>`<div class="pl" data-r="${esc(p.pid)}">${badge(p.pid)}<strong>${i==0&&p.score>0&&r.length>1?'<span style="color:var(--tray)">'+T("1er")+' · </span>':""}${esc(p.name)}${p.me?` <span class="you">${T("(toi)")}</span>`:p.off?` <span class="you">${T("(a quitté)")}</span>`:""}</strong><span class="pts">${p.score}</span><span class="cnt">${countLabel(p)}</span>
+    setPl(verdictHTML()+newsHTML()+podiumHTML()+awardsHTML()+bestHTML()+r.map((p,i)=>`<div class="pl" data-r="${esc(p.pid)}">${badge(p.pid)}<strong>${i==0&&p.score>0&&r.length>1?'<span style="color:var(--tray)">'+T("1er")+' · </span>':""}${esc(p.name)}${p.me?` <span class="you">${T("(toi)")}</span>`:p.off?` <span class="you">${T("(a quitté)")}</span>`:""}</strong><span class="pts">${p.score}</span><span class="cnt">${countLabel(p)}</span>
       <div class="chips">${p.list.length?p.list.map(x=>`<button type="button" class="chip ${x.st}" data-w="${esc(x.w)}">${esc(nice(x.w))}<small>${x.pts||""}${multTag(x.k)}</small></button>`).join(""):`<span class="note">${T("Aucun mot.")}</span>`}</div></div>`).join("")
       +(waiting?`<p class="note">${tr(`En attente de ${waiting} joueur${s_(waiting)}`,`Waiting for ${waiting} player${s_(waiting)}`,`Esperando a ${waiting} jugador${waiting==1?"":"es"}`)}…</p>`:"")
       +`<p class="note">${T("Touche un mot pour voir sa définition.")}</p>`
