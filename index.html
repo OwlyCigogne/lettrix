@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="lettrix-version" content="2026-12-16-11">
+<meta name="lettrix-version" content="2026-12-16-12">
 <title>Lettrix entre amis</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -145,7 +145,7 @@ body:not(.room):not(.done) .inroom{display:none}
   #mk{flex:1 1 100%}#code{flex:1 1 120px;width:auto}
   #out .you{flex:1 1 100%;text-align:center}
   body.room.done #res{order:-1}
-  body.room:not(.live){padding-bottom:130px}
+  body.room:not(.live){padding-bottom:190px}
   body.room:not(.live) .cta{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--card);box-shadow:0 -8px 24px rgba(0,0,0,.35)}
   .cta button{width:100%;min-height:52px;font-size:18px}
 }
@@ -290,6 +290,17 @@ body.reveal .say{visibility:visible}body.reveal .bar,body.reveal #f,body.reveal 
   body.reveal #rvp{grid-column:1;grid-row:2/8;justify-self:end;align-self:start;width:min(250px,100%);margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
   body.reveal #rvx{grid-column:2;grid-row:3;margin-top:20px}.rvc .cu{width:64px}
 }
+/* bouton « prêt » des invités : vert et qui respire tant qu'on n'a pas cliqué, puis calme avec une coche */
+button.rdy{background:var(--ok);color:#10331a;box-shadow:inset 0 -4px 0 #45b65c;font-family:var(--fun);font-weight:400;letter-spacing:.4px}
+button.rdy[aria-pressed=false]:not(:disabled){animation:rdy 1.5s ease-in-out infinite}
+button.rdy[aria-pressed=true]{background:var(--bg);color:var(--ok);border-color:var(--ok);box-shadow:none}
+button.rdy small{display:block;font:500 13px/1.3 Rubik,system-ui,sans-serif;letter-spacing:0;color:var(--mute)}
+@keyframes rdy{50%{transform:scale(1.03);box-shadow:inset 0 -4px 0 #45b65c,0 0 0 6px rgba(123,232,143,.3)}}
+@media(prefers-reduced-motion:reduce){button.rdy[aria-pressed=false]:not(:disabled){animation:none}}
+#ry2{display:block;margin:18px auto 0;font-size:24px;padding:14px 26px}#ry2[hidden]{display:none}
+.rdl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:6px}
+.rdl span.r{display:inline-flex;align-items:center;gap:6px;flex:none;padding:3px 10px 3px 5px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-size:14px;color:var(--mute)}
+.rdl span.r.ok{border-color:var(--ok);color:var(--ink)}.rdl .av{width:28px}.rdl b{color:var(--ok)}
 /* réactions rapides */
 .rxs{display:flex;gap:6px;justify-content:center}.rxs button{min-width:48px;min-height:46px;padding:0;font-size:24px;line-height:1;background:var(--card);box-shadow:none}
 #rvx .rxs{flex:0 1 270px;min-width:0}#rvx .rxs button{flex:1 1 48px;min-width:0}@media(min-width:821px) and (max-height:780px){#rvn{display:none}}
@@ -352,7 +363,7 @@ body.reveal .say{visibility:visible}body.reveal .bar,body.reveal #f,body.reveal 
     <div class="tray">
       <svg class="cren" aria-hidden="true"><defs><pattern id="cr" width="56" height="24" patternUnits="userSpaceOnUse"><rect class="m" x="4" y="2" width="30" height="30" rx="4"/></pattern></defs><rect width="100%" height="100%" fill="url(#cr)"/></svg>
       <div class="gw"><div class="grid" id="g" aria-label="Grille de lettres"></div><svg id="ar" class="arrows" aria-hidden="true"></svg><button id="hen" type="button" tabindex="-1" aria-label="Chasser la poule" hidden><span>🐔</span></button><div id="ants" aria-hidden="true" hidden><span style="top:6%"><i>🐜</i></span><span class="r" style="top:21%;animation-duration:3.1s"><i>🐜</i></span><span style="top:38%;animation-duration:2.6s;animation-delay:-1s"><i>🐜</i></span><span class="r" style="top:52%;animation-duration:3.6s;animation-delay:-2s"><i>🐜</i></span><span style="top:68%;animation-duration:3.3s;animation-delay:-2.4s"><i>🐜</i></span><span class="r" style="top:85%;animation-duration:2.8s;animation-delay:-.7s"><i>🐜</i></span></div></div>
-      <div class="cover" id="cv"><div><b>?</b><span>Crée un salon ou rejoins celui d'un ami, puis lance la partie.</span></div></div>
+      <div class="cover" id="cv"><div><b>?</b><span>Crée un salon ou rejoins celui d'un ami, puis lance la partie.</span><button id="ry2" type="button" class="rdy" aria-pressed="false" hidden></button></div></div>
     </div>
     <div class="bar">
       <div class="clock" id="ck">3:00</div>
@@ -432,13 +443,14 @@ body.reveal .say{visibility:visible}body.reveal .bar,body.reveal #f,body.reveal 
           <label class="fld">Lettres minimum<select id="mi" aria-label="Lettres minimum"><option value="3" selected>3 lettres min.</option><option value="4">4 lettres min.</option><option value="5">5 lettres min.</option></select></label>
           <label class="fld">Nombre de manches<select id="rd" aria-label="Nombre de manches"><option value="0">Manches libres</option><option value="3" selected>3 manches</option><option value="5">5 manches</option><option value="10">10 manches</option></select></label>
           <label class="fld">Langue des mots<select id="lg" aria-label="Langue des mots"><option value="fr">Mots français</option><option value="en">Mots anglais</option><option value="es">Mots espagnols</option></select></label>
+          <label class="fld">Grilles<select id="gq" aria-label="Grilles"><option value="1" selected>Riches</option><option value="2">Très riches</option><option value="0">Au hasard</option></select></label>
         </div>
         <p class="note" id="cf" hidden></p>
         <button id="pwl" type="button" class="alt" hidden></button>
         <div class="cta">
-          <p class="note" id="rs" aria-live="polite" style="color:var(--ink);overflow-wrap:anywhere"></p>
+          <div class="note" id="rs" aria-live="polite" style="color:var(--ink);overflow-wrap:anywhere"></div>
           <button id="go" type="button">Nouvelle partie</button>
-          <button id="ry" type="button" aria-pressed="false" hidden>OK, on peut lancer !</button>
+          <button id="ry" type="button" class="rdy" aria-pressed="false" hidden></button>
         </div>
       </div>
       <p class="msg" id="m2" aria-live="polite" style="margin-bottom:0;overflow-wrap:anywhere"></p>
@@ -518,11 +530,11 @@ const EN={
 "Elle s'affiche chez tout le monde quand tu gagnes. Tes réglages restent enregistrés dans ce navigateur.":"Everyone sees it when you win. Your settings are saved in this browser.",
 "Salon":"Room","Ton prénom":"Your name","Créer un salon":"Create a room","ou":"or","Code du salon":"Room code","Rejoindre":"Join","Copier le lien":"Copy link","Quitter":"Leave",
 "Durée":"Duration","Lettres minimum":"Minimum letters","3 lettres min.":"3+ letters","4 lettres min.":"4+ letters","5 lettres min.":"5+ letters",
-"Nombre de manches":"Number of rounds","Manches libres":"Endless rounds","3 manches":"3 rounds","5 manches":"5 rounds","10 manches":"10 rounds","Langue des mots":"Word language","Mots français":"French words","Chaos":"Chaos","Les autres te voient comme ça.":"This is how others see you.","Mon son":"My sound","On l'entend quand tes mots sont révélés à la fin de la manche. Chaque joueur a un son différent : en automatique, le jeu t'en donne un de libre.":"It plays when your words are revealed at the end of the round. Every player has a different sound: on automatic, the game gives you a free one.","Passer":"Skip","On rassemble les mots de tout le monde…":"Gathering everyone's words…","Surprends-moi !":"Surprise me!","Mon cube":"My cube","Ma victoire":"My victory","Mon effet de victoire":"My victory effect","La phrase et l'effet s'affichent chez tout le monde quand tu gagnes.":"Everyone sees the line and the effect when you win.",
+"Nombre de manches":"Number of rounds","Manches libres":"Endless rounds","3 manches":"3 rounds","5 manches":"5 rounds","10 manches":"10 rounds","Langue des mots":"Word language","Grilles":"Grids","Riches":"Rich","Très riches":"Very rich","Au hasard":"Random","Grilles riches":"Rich grids","Grilles très riches":"Very rich grids","Grilles au hasard":"Random grids","Mots français":"French words","Chaos":"Chaos","Les autres te voient comme ça.":"This is how others see you.","Mon son":"My sound","On l'entend quand tes mots sont révélés à la fin de la manche. Chaque joueur a un son différent : en automatique, le jeu t'en donne un de libre.":"It plays when your words are revealed at the end of the round. Every player has a different sound: on automatic, the game gives you a free one.","Passer":"Skip","On rassemble les mots de tout le monde…":"Gathering everyone's words…","Surprends-moi !":"Surprise me!","Mon cube":"My cube","Ma victoire":"My victory","Mon effet de victoire":"My victory effect","La phrase et l'effet s'affichent chez tout le monde quand tu gagnes.":"Everyone sees the line and the effect when you win.",
 "Mon écran":"My screen","Style des lettres":"Letter style","Le thème et les lettres changent ton écran et l'image des scores que tu partages. Tes réglages restent enregistrés dans ce navigateur.":"The theme and letters change your screen and the score image you share. Your settings are saved in this browser.",
 "Orange":"Orange","Indigo":"Indigo","Crème":"Cream","Argent":"Silver","Barbe à papa":"Cotton candy","Automne":"Autumn","Banquise":"Ice floe","Néon":"Neon","Ivoire":"Ivory","Bonbon":"Candy","Menthe":"Mint","Ciel":"Sky","Bois":"Wood","Ardoise":"Slate",
 "Confettis":"Confetti","Étoiles":"Stars","Cœurs":"Hearts","Ballons":"Balloons","Poules":"Hens","Fleurs":"Flowers","Aucun":"None",
-"Choisis tes réglages, puis lance la partie !":"Pick your settings, then start the game!","L'hôte va bientôt lancer la partie.":"The host will start the game soon.",
+"Choisis tes réglages, puis lance la partie !":"Pick your settings, then start the game!","Dis à l'hôte que tu es prêt(e) :":"Tell the host you're ready:",
 "Mode Chaos":"Chaos mode","Chaque mot remplit ta jauge, plus vite si tu es derrière les autres. Une fois pleine, elle te propose deux pouvoirs : un pour toi, un contre tous les autres. Tu n'en choisis qu'un ! Sur ordinateur, les touches 1 et 2 marchent aussi.":"Every word fills your gauge, faster when you are behind. Once full, it offers two powers: one for you, one against everyone else. You can only pick one! On a computer, keys 1 and 2 work too.",
 "Indice":"Hint","montre les 2 premières cases d'un mot pas encore trouvé":"shows the first 2 tiles of a word you haven't found","Case en or":"Golden tile","pendant 15 secondes, un mot qui passe par elle compte double":"for 15 seconds, words going through it count double",
 "Brouillard":"Fog","floute la grille pendant 6 secondes, sauf autour du doigt":"blurs the grid for 6 seconds, except around your finger","Mots longs":"Long words","pendant 10 secondes, 5 lettres minimum":"for 10 seconds, 5 letters minimum","Fourmis":"Ants","les lettres gigotent pendant 8 secondes":"letters wriggle for 8 seconds",
@@ -545,10 +557,10 @@ const EN={
 "Aucun salon ouvert avec ce code. Vérifie le code, ou demande à l'hôte de garder sa page ouverte.":"No open room with this code. Check the code, or ask the host to keep their page open.","On attend le retour de l'hôte…":"Waiting for the host to come back…","Te revoilà ! Ton salon et les scores sont là.":"Welcome back! Your room and the scores are here.","Ton salon continue dans un autre onglet.":"Your room is now running in another tab.",
 "Une personne crée le salon et envoie le lien (ou le code) aux autres. Aucun compte nécessaire.":"One person creates the room and sends the link (or the code) to the others. No account needed.",
 "Tu es l'hôte : toi seul(e) choisis les réglages et lances les manches. Envoie le lien à tes amis. Si ta page se ferme, rouvre le jeu sur cet appareil pour retrouver ton salon.":"You are the host: only you choose the settings and start the rounds. Send the link to your friends. If your page closes, reopen the game on this device to get your room back.",
-"Tu as rejoint le salon. L'hôte choisit les réglages et lance quand tout le monde a dit OK.":"You joined the room. The host chooses the settings and starts once everyone is ready.",
+"Tu as rejoint le salon. L'hôte choisit les réglages et lance quand tout le monde est prêt.":"You joined the room. The host chooses the settings and starts once everyone is ready.",
 "Dictionnaire en cours de chargement, réessaie dans une seconde.":"The dictionary is still loading, try again in a second.","Dictionnaire indisponible : les mots ne seront pas vérifiés.":"Dictionary unavailable: words won't be checked.",
 "Une partie est déjà en cours.":"A round is already running.","Crée un salon ou rejoins celui d'un ami, puis lance la partie.":"Create a room or join a friend's, then start the game.","Prépare-toi…":"Get ready…","Fin !":"Time!","Compare tes mots avec les autres à droite.":"Compare your words with the others.",
-"Nouvelle manche":"New round","Nouvelle partie":"New game","Lancer sans attendre ?":"Start without waiting?","C'est noté (annuler)":"Ready! (cancel)","OK, on peut lancer !":"I'm ready!","Tout le monde est OK, tu peux lancer !":"Everyone is ready, you can start!","Tout le monde est OK, l'hôte peut lancer.":"Everyone is ready, the host can start.",
+"Nouvelle manche":"New round","Nouvelle partie":"New game","Lancer sans attendre ?":"Start without waiting?","Tout le monde est prêt, tu peux lancer !":"Everyone is ready, you can start!","Tout le monde est prêt, l'hôte peut lancer.":"Everyone is ready, the host can start.",
 "Résultats de la manche":"Round results","Classement général":"Overall ranking","Plus long mot possible":"Longest possible word","Joué entre amis sur Lettrix":"Played with friends on Lettrix","Total":"Total","Victoires":"Wins","Manches":"Rounds","Record":"Best",
 "Inclut la manche qui vient de se terminer.":"Includes the round that just ended.","Crée ou rejoins un salon pour jouer.":"Create or join a room to play.","Personne d'autre pour l'instant. Envoie le lien à tes amis.":"Nobody else yet. Send the link to your friends.",
 "Recherche du plus long mot possible…":"Looking for the longest possible word…","Joue au moins une manche pour partager les scores.":"Play at least one round to share the scores.",
@@ -562,7 +574,7 @@ const ES={
 "Mon écran":"Mi pantalla","Style des lettres":"Estilo de las letras","Le thème et les lettres changent ton écran et l'image des scores que tu partages. Tes réglages restent enregistrés dans ce navigateur.":"El tema y las letras cambian tu pantalla y la imagen de puntos que compartes. Tus ajustes se guardan en este navegador.",
 "Orange":"Naranja","Indigo":"Índigo","Crème":"Crema","Argent":"Plata","Barbe à papa":"Algodón de azúcar","Automne":"Otoño","Banquise":"Banquisa","Néon":"Neón","Ivoire":"Marfil","Bonbon":"Caramelo","Menthe":"Menta","Ciel":"Cielo","Bois":"Madera","Ardoise":"Pizarra",
 "Confettis":"Confeti","Étoiles":"Estrellas","Cœurs":"Corazones","Ballons":"Globos","Poules":"Gallinas","Fleurs":"Flores","Aucun":"Ninguno",
-"Choisis tes réglages, puis lance la partie !":"Elige los ajustes y empieza la partida.","L'hôte va bientôt lancer la partie.":"El anfitrión empezará pronto la partida.",
+"Choisis tes réglages, puis lance la partie !":"Elige los ajustes y empieza la partida.","Dis à l'hôte que tu es prêt(e) :":"Dile al anfitrión que estás listo/a:",
 "Mode Chaos":"Modo Caos","Chaos":"Caos","Chaque mot remplit ta jauge, plus vite si tu es derrière les autres. Une fois pleine, elle te propose deux pouvoirs : un pour toi, un contre tous les autres. Tu n'en choisis qu'un ! Sur ordinateur, les touches 1 et 2 marchent aussi.":"Cada palabra llena tu barra, más rápido si vas por detrás. Cuando está llena, te ofrece dos poderes: uno para ti y otro contra todos los demás. ¡Solo puedes elegir uno! En el ordenador también sirven las teclas 1 y 2.",
 "Indice":"Pista","montre les 2 premières cases d'un mot pas encore trouvé":"muestra las 2 primeras casillas de una palabra que no has encontrado","Case en or":"Casilla de oro","pendant 15 secondes, un mot qui passe par elle compte double":"durante 15 segundos, las palabras que pasan por ella valen el doble",
 "Brouillard":"Niebla","floute la grille pendant 6 secondes, sauf autour du doigt":"difumina el tablero durante 6 segundos, salvo alrededor del dedo","Mots longs":"Palabras largas","pendant 10 secondes, 5 lettres minimum":"durante 10 segundos, mínimo 5 letras","Fourmis":"Hormigas","les lettres gigotent pendant 8 secondes":"las letras se mueven durante 8 segundos",
@@ -583,7 +595,7 @@ const ES={
 "Elle s'affiche chez tout le monde quand tu gagnes. Tes réglages restent enregistrés dans ce navigateur.":"Todos la ven cuando ganas. Tus ajustes se guardan en este navegador.",
 "Salon":"Sala","Ton prénom":"Tu nombre","Créer un salon":"Crear una sala","ou":"o","Code du salon":"Código de la sala","Rejoindre":"Entrar","Copier le lien":"Copiar el enlace","Quitter":"Salir",
 "Durée":"Duración","Lettres minimum":"Mínimo de letras","3 lettres min.":"3 letras mín.","4 lettres min.":"4 letras mín.","5 lettres min.":"5 letras mín.",
-"Nombre de manches":"Número de rondas","Manches libres":"Rondas libres","3 manches":"3 rondas","5 manches":"5 rondas","10 manches":"10 rondas","Langue des mots":"Idioma de las palabras","Langue du jeu":"Idioma del juego","Mots français":"En francés","Mots anglais":"En inglés","Mots espagnols":"En español",
+"Nombre de manches":"Número de rondas","Manches libres":"Rondas libres","3 manches":"3 rondas","5 manches":"5 rondas","10 manches":"10 rondas","Langue des mots":"Idioma de las palabras","Grilles":"Cuadrículas","Riches":"Ricas","Très riches":"Muy ricas","Au hasard":"Al azar","Grilles riches":"Cuadrículas ricas","Grilles très riches":"Cuadrículas muy ricas","Grilles au hasard":"Cuadrículas al azar","Langue du jeu":"Idioma del juego","Mots français":"En francés","Mots anglais":"En inglés","Mots espagnols":"En español",
 "Tableau des scores":"Marcador","Partager":"Compartir","Remettre à zéro":"Poner a cero","Confirmer la remise à zéro":"Confirmar","Les scores s'additionnent ici de manche en manche.":"Aquí se suman los puntos de cada ronda.",
 "Règles.":"Reglas.",
 "Relie des lettres voisines (y compris en diagonale) sans réutiliser un dé. Le minimum de lettres (3, 4 ou 5) se choisit au lancement de la partie ; le mot doit exister dans le dictionnaire du Scrabble (ODS8 en français, Collins en anglais, FILE en espagnol), conjugaisons et pluriels compris. Tape sans t'occuper des accents : le jeu les ajoute. En espagnol, le Ñ est une lettre à part. À la fin, les mots trouvés par plusieurs joueurs sont en jaune et rapportent la moitié de leurs points à chacun. Touche un mot pour voir sa définition. Si la personne qui a créé le salon ferme sa page, les autres l'attendent : il suffit de rouvrir le jeu sur le même appareil pour retrouver le salon et les scores.":"Une letras vecinas (también en diagonal) sin repetir un dado. El mínimo de letras (3, 4 o 5) se elige al empezar la partida. La palabra debe estar en el diccionario de Scrabble (FILE en español, ODS8 en francés, Collins en inglés), con plurales y formas verbales. Escribe sin preocuparte por las tildes: el juego las pone. En español, la Ñ es una letra aparte. Al final, las palabras encontradas por varios jugadores salen en amarillo y dan la mitad de los puntos a cada uno. Toca una palabra para ver su definición. Si quien creó la sala cierra su página, los demás esperan: basta con volver a abrir el juego en el mismo dispositivo para recuperar la sala y los puntos.",
@@ -596,10 +608,10 @@ const ES={
 "Aucun salon ouvert avec ce code. Vérifie le code, ou demande à l'hôte de garder sa page ouverte.":"No hay ninguna sala abierta con este código. Compruébalo, o pide al anfitrión que deje su página abierta.","On attend le retour de l'hôte…":"Esperando al anfitrión…","Te revoilà ! Ton salon et les scores sont là.":"¡Hola de nuevo! Tu sala y los puntos siguen aquí.","Ton salon continue dans un autre onglet.":"Tu sala sigue en otra pestaña.",
 "Une personne crée le salon et envoie le lien (ou le code) aux autres. Aucun compte nécessaire.":"Una persona crea la sala y envía el enlace (o el código) a los demás. No hace falta cuenta.",
 "Tu es l'hôte : toi seul(e) choisis les réglages et lances les manches. Envoie le lien à tes amis. Si ta page se ferme, rouvre le jeu sur cet appareil pour retrouver ton salon.":"La sala es tuya: solo tú eliges los ajustes y empiezas las rondas. Envía el enlace a tus amigos. Si se cierra tu página, vuelve a abrir el juego en este dispositivo para recuperar la sala.",
-"Tu as rejoint le salon. L'hôte choisit les réglages et lance quand tout le monde a dit OK.":"Estás en la sala. El anfitrión elige los ajustes y empieza cuando todos han dicho OK.",
+"Tu as rejoint le salon. L'hôte choisit les réglages et lance quand tout le monde est prêt.":"Estás en la sala. El anfitrión elige los ajustes y empieza cuando todos están listos.",
 "Dictionnaire en cours de chargement, réessaie dans une seconde.":"El diccionario se está cargando, inténtalo en un segundo.","Dictionnaire indisponible : les mots ne seront pas vérifiés.":"Diccionario no disponible: las palabras no se comprobarán.",
 "Une partie est déjà en cours.":"Ya hay una ronda en curso.","Crée un salon ou rejoins celui d'un ami, puis lance la partie.":"Crea una sala o entra en la de un amigo y empieza la partida.","Prépare-toi…":"Prepárate…","Fin !":"¡Tiempo!","Compare tes mots avec les autres à droite.":"Compara tus palabras con las de los demás.",
-"Nouvelle manche":"Nueva ronda","Nouvelle partie":"Nueva partida","Lancer sans attendre ?":"¿Empezar sin esperar?","C'est noté (annuler)":"¡Anotado! (cancelar)","OK, on peut lancer !":"OK, ¡podemos empezar!","Tout le monde est OK, tu peux lancer !":"Todos han dicho OK, ¡puedes empezar!","Tout le monde est OK, l'hôte peut lancer.":"Todos han dicho OK, el anfitrión puede empezar.",
+"Nouvelle manche":"Nueva ronda","Nouvelle partie":"Nueva partida","Lancer sans attendre ?":"¿Empezar sin esperar?","Tout le monde est prêt, tu peux lancer !":"Todos están listos, ¡puedes empezar!","Tout le monde est prêt, l'hôte peut lancer.":"Todos están listos, el anfitrión puede empezar.",
 "Résultats de la manche":"Resultados de la ronda","Classement général":"Clasificación general","Plus long mot possible":"Palabra más larga posible","Joué entre amis sur Lettrix":"Jugado entre amigos en Lettrix","Total":"Total","Victoires":"Victorias","Manches":"Rondas","Record":"Récord",
 "Inclut la manche qui vient de se terminer.":"Incluye la ronda que acaba de terminar.","Crée ou rejoins un salon pour jouer.":"Crea una sala o entra en una para jugar.","Personne d'autre pour l'instant. Envoie le lien à tes amis.":"Nadie más por ahora. Envía el enlace a tus amigos.",
 "Recherche du plus long mot possible…":"Buscando la palabra más larga…","Joue au moins une manche pour partager les scores.":"Juega al menos una ronda para compartir los puntos.",
@@ -610,7 +622,7 @@ const ES={
 "Reprendre mon salon ":"Volver a mi sala ","déjà trouvé":"ya encontrada"," n'est pas dans la grille.":" no está en el tablero."," n'est pas dans le dictionnaire.":" no está en el diccionario.","Lien copié : ":"Enlace copiado: ","Lien à envoyer : ":"Enlace para enviar: ","Égalité entre":"Empate entre",
 "La girafe":"La jirafa","le mot le plus long : ":"la palabra más larga: ","L'abeille":"La abeja","La fusée":"El cohete","La licorne":"El unicornio","Le perroquet":"El loro",
 "La mascotte":"La mascota","sans qui la partie aurait été bien triste":"sin quien la partida habría sido muy triste","Le ninja":"El ninja","des mots si discrets que le score ne les a pas vus":"palabras tan discretas que el marcador no las vio","La tortue":"La tortuga","rien ne sert de courir, la revanche arrive":"despacio se llega lejos, la revancha está cerca","Le paresseux":"El perezoso","garde ses forces pour la prochaine partie":"guarda fuerzas para la próxima partida","Le pingouin":"El pingüino","a perdu avec beaucoup d'élégance":"perdió con mucha elegancia","Le hibou":"El búho","connaissait tous les mots, mais après la fin":"sabía todas las palabras, pero después del final",
-"Lancer la manche":"Empezar la ronda","Réglages de l'hôte : ":"Ajustes del anfitrión: ","En attente du OK de : ":"Falta el OK de: "," Les plus longs que personne n'a trouvés :":" Las más largas que nadie encontró:","Voir la page sur le Wiktionnaire":"Ver la página en el Wikcionario","Retirés (hors dictionnaire) : ":"Quitadas (no están en el diccionario): "
+"Lancer la manche":"Empezar la ronda","Réglages de l'hôte : ":"Ajustes del anfitrión: "," Les plus longs que personne n'a trouvés :":" Las más largas que nadie encontró:","Voir la page sur le Wiktionnaire":"Ver la página en el Wikcionario","Retirés (hors dictionnaire) : ":"Quitadas (no están en el diccionario): "
 };
 const LANGS=["fr","en","es"];
 let UI=store.get("lx-ui",null);if(!LANGS.includes(UI)){const n=(navigator.language||"fr").slice(0,2).toLowerCase();UI=LANGS.includes(n)?n:"en"}
@@ -900,7 +912,8 @@ let cli=null,isHost=false,myId=null,roomCode="",timers=[],seen=new Map(),lastSta
 /* état partagé (tenu par l'hôte) ; b = tableau des scores, bk = dernière manche comptée, m = partie {n: manches prévues (0 = libre), k: manche en cours} */
 let S={g:null,p:{},b:{},bk:0,m:null,c:null};   // c = réglages choisis par l'hôte
 const lang2=l=>LANGS.includes(l)?l:"fr";
-const readCfg=()=>({dur:+$("du").value,min:+$("mi").value,rounds:+$("rd").value,lang:lang2($("lg").value),x:mode,pw:powers});
+const readCfg=()=>({dur:+$("du").value,min:+$("mi").value,rounds:+$("rd").value,lang:lang2($("lg").value),q:gridQ($("gq").value),x:mode,pw:powers});
+const gridQ=v=>v===undefined||v===null||![0,1,2].includes(+v)?1:+v;
 const validCfg=c=>c&&typeof c=="object"&&[60,120,180,240].includes(c.dur)&&[3,4,5].includes(c.min)&&ROUNDS.includes(c.rounds);
 const ROUNDS=[0,3,5,10];
 const validMatch=m=>m&&typeof m=="object"&&ROUNDS.includes(m.n)&&Number.isInteger(m.k)&&m.k>=1;
@@ -916,7 +929,7 @@ function setProfile(p,d,pid){
 
 let lastStatus="Hors salon";
 function setStatus(t,k){const s=$("st");lastStatus=t;s.className="status"+(k?" "+k:"");s.querySelector("span").textContent=T(t)}
-function renderHint(){$("hint").textContent=T(!roomCode||$("in").hidden?"Une personne crée le salon et envoie le lien (ou le code) aux autres. Aucun compte nécessaire.":isHost?"Tu es l'hôte : toi seul(e) choisis les réglages et lances les manches. Envoie le lien à tes amis. Si ta page se ferme, rouvre le jeu sur cet appareil pour retrouver ton salon.":"Tu as rejoint le salon. L'hôte choisit les réglages et lance quand tout le monde a dit OK.")}
+function renderHint(){$("hint").textContent=T(!roomCode||$("in").hidden?"Une personne crée le salon et envoie le lien (ou le code) aux autres. Aucun compte nécessaire.":isHost?"Tu es l'hôte : toi seul(e) choisis les réglages et lances les manches. Envoie le lien à tes amis. Si ta page se ferme, rouvre le jeu sur cet appareil pour retrouver ton salon.":"Tu as rejoint le salon. L'hôte choisit les réglages et lance quand tout le monde est prêt.")}
 function newCode(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ";let c="";for(let i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];return c}
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 function enterRoom(code){
@@ -979,7 +992,7 @@ function resumeRoom(){
   leaveRoom();lastSent=Math.max(lastSent,+r.q||0);
   S={g:validGame(r.S.g)?r.S.g:null,p:r.S.p,b:r.S.b&&typeof r.S.b=="object"?r.S.b:{},bk:Number.isFinite(r.S.bk)?r.S.bk:0,m:validMatch(r.S.m)?r.S.m:null,c:validCfg(r.S.c)?r.S.c:readCfg(),a:r.S.a||null};
   mode=S.c.x?1:0;if(S.c.pw)powers=cleanPw(S.c.pw);
-  const c=S.c;$("du").value=c.dur;$("mi").value=c.min;$("rd").value=c.rounds;$("lg").value=lang2(c.lang);
+  const c=S.c;$("du").value=c.dur;$("mi").value=c.min;$("rd").value=c.rounds;$("lg").value=lang2(c.lang);$("gq").value=gridQ(c.q);
   for(const k of Object.keys(S.p))if(k!="host")seen.set(k,Date.now());   // les amis ont 15 s pour se manifester
   if(!nm.value)nm.value=cleanName(S.p.host.n);
   openRoom(r.code);say("Te revoilà ! Ton salon et les scores sont là.","good");return true;
@@ -1067,7 +1080,7 @@ function handle(pid,d){               // côté hôte uniquement
     const rounds=ROUNDS.includes(+d.rounds)?+d.rounds:0,m=S.m,x=d.x?1:0;
     if(!m||(m.n>0?m.k>=m.n:rounds>0)||(m.x?1:0)!=x){S.m={n:rounds,k:1,x};S.b={}}else m.k++;
     for(const k of Object.keys(S.p))if(S.p[k].off){delete S.p[k];seen.delete(k)}
-    S.g={id:now,seed:Math.floor(Math.random()*2**31),start:now+4000,dur,min,lang:lang2(d.lang),x,...(x?{pw:cleanPw(d.pw)}:{})};S.a=null;
+    S.g={id:now,seed:pickSeed(lang2(d.lang),gridQ(d.q)),start:now+4000,dur,min,lang:lang2(d.lang),x,...(x?{pw:cleanPw(d.pw)}:{})};S.a=null;
     for(const k in S.p){const q=S.p[k];q.w=null;q.c=0;q.r=0;for(const f of ["s","j","o","h","st","im","ik","iz","z","fg","lg","an","he","hi","go","lu"])delete q[f]}
   }else if(d.t=="reset"){
     S.b={};
@@ -1278,6 +1291,32 @@ function onState(s,hostNow){
 
 /* grille */
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+/* grilles généreuses : l'hôte relance les dés jusqu'à ce que la grille ait assez de mots. GRIDMIN : [mots en tout, mots de 5 lettres ou plus] */
+const GRIDMIN=[null,[100,30],[180,60]],sorted={};
+const NEAR=[...Array(16).keys()].map(i=>[...Array(16).keys()].filter(j=>i!=j&&Math.abs(i%4-j%4)<2&&Math.abs((i>>2)-(j>>2))<2));
+/* compte les mots d'une grille, en resserrant à chaque lettre la tranche du dictionnaire trié qui commence pareil */
+function countWords(g,L){
+  const got=new Set();let long=0;
+  const cut=(lo,hi,k,c,after)=>{while(lo<hi){const m=(lo+hi)>>1,x=L[m].length>k?L[m].charCodeAt(k):-1;if(x<c||after&&x==c)lo=m+1;else hi=m}return lo};
+  const go=(i,lo,hi,k,used)=>{
+    for(const ch of g[i]){const c=ch.charCodeAt(0);lo=cut(lo,hi,k,c,false);hi=cut(lo,hi,k,c,true);if(lo>=hi)return;k++}
+    if(L[lo].length==k&&!got.has(lo)){got.add(lo);if(k>=5)long++}
+    used|=1<<i;for(const j of NEAR[i])if(!(used>>j&1))go(j,lo,hi,k,used);
+  };
+  for(let i=0;i<16;i++)go(i,0,L.length,0,0);
+  return[got.size,long];
+}
+function pickSeed(lang,q){
+  const any=()=>Math.floor(Math.random()*2**31),need=GRIDMIN[q],D=DICTS[lang];
+  if(!need||!D)return any();           // au hasard, ou dictionnaire pas encore chargé
+  if(!sorted[lang]||sorted[lang].of!==D)sorted[lang]={of:D,l:[...D].sort()};
+  let best=any(),top=-1;const end=Date.now()+1500;
+  for(let n=0;n<300&&Date.now()<end;n++){
+    const s=any(),[a,b]=countWords(roll(s,lang),sorted[lang].l),v=Math.min(a/need[0],b/need[1]);
+    if(v>=1)return s;if(v>top){top=v;best=s}
+  }
+  return best;
+}
 function roll(seed,lang){const r=rng(seed);const d=(lang=="en"?DICE_EN:lang=="es"?DICE_ES:DICE).slice();for(let i=d.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d.map(f=>{const c=f[Math.floor(r()*6)];return c=="Q"?"QU":c})}
 const G=$("g");
 function drawGrid(){
@@ -1504,8 +1543,9 @@ $("go").addEventListener("click",()=>{
   clearTimeout(goArmed);goArmed=null;
   send({t:"go",...readCfg()});
 });
-$("ry").addEventListener("click",()=>{const me=S.p[myId];if(!me||isHost)return;const v=me.r?0:1;me.r=v;send({t:"r",v});renderMatch()});
-for(const id of ["du","mi","rd","lg"])$(id).addEventListener("change",()=>{if(id=="lg"){store.set("lx-words",$("lg").value);ensureDict($("lg").value)}if(isHost)send({t:"cfg"})});
+for(const id of ["ry","ry2"])$(id).addEventListener("click",()=>{const me=S.p[myId];if(!me||isHost)return;const v=me.r?0:1;me.r=v;if(v){tone(660,.09,"triangle",.14);tone(990,.14,"triangle",.14,.08)}send({t:"r",v});renderMatch();if(phase!="done")renderCover()});
+$("gq").value=gridQ(store.get("lx-grid",1));
+for(const id of ["du","mi","rd","lg","gq"])$(id).addEventListener("change",()=>{if(id=="gq")store.set("lx-grid",+$("gq").value);if(id=="lg"){store.set("lx-words",$("lg").value);ensureDict($("lg").value)}if(isHost)send({t:"cfg"})});
 $("rz").addEventListener("click",()=>{
   const b=$("rz");if(b.dataset.sure){delete b.dataset.sure;b.textContent=T("Remettre à zéro");send({t:"reset"});return}
   b.dataset.sure="1";b.textContent=T("Confirmer la remise à zéro");setTimeout(()=>{delete b.dataset.sure;b.textContent=T("Remettre à zéro")},4000);
@@ -1553,7 +1593,8 @@ function renderCover(){
   const b=$("cv").querySelector("b"),s=$("cv").querySelector("span");
   if(phase=="count")s.textContent=T("Prépare-toi…");
   else if(phase=="done"){b.textContent=T("Fin !");s.textContent=T(rvOn()?"On rassemble les mots de tout le monde…":"Compare tes mots avec les autres à droite.");showBestOnCover()}
-  else if(!game)s.textContent=T(!roomCode||$("in").hidden?"Crée un salon ou rejoins celui d'un ami, puis lance la partie.":isHost?"Choisis tes réglages, puis lance la partie !":"L'hôte va bientôt lancer la partie.");
+  else if(!game&&roomCode&&!isHost&&(S.p[myId]||{}).r)s.textContent=tr("La partie va bientôt commencer.","The game is about to start.","La partida va a empezar pronto.");
+  else if(!game)s.textContent=T(!roomCode||$("in").hidden?"Crée un salon ou rejoins celui d'un ami, puis lance la partie.":isHost?"Choisis tes réglages, puis lance la partie !":"Dis à l'hôte que tu es prêt(e) :");
 }
 /* changer la langue de l'interface */
 function applyUI(){
@@ -1708,15 +1749,18 @@ function renderMatch(){
   $("go").textContent=m&&m.n>0&&m.k<m.n?`${tr("Lancer la manche","Start round")} ${m.k+1}/${m.n}`:T(m&&m.n==0&&$("rd").value=="0"?"Nouvelle manche":"Nouvelle partie");
   // l'hôte voit les réglages et le bouton de lancement, les autres le bouton OK
   const me=S.p[myId],guests=Object.entries(S.p).filter(([k,p])=>k!="host"&&p&&!p.off).length,wait=notReady();
-  for(const id of ["du","mi","rd","lg","go"])$(id).hidden=!isHost;
+  for(const id of ["du","mi","rd","lg","gq","go"])$(id).hidden=!isHost;
   $("go").disabled=live||!roomCode;
   if(goArmed&&!live)$("go").textContent=T("Lancer sans attendre ?");
   $("ry").hidden=isHost;$("ry").disabled=live||!me;
-  const ok=!!(me&&me.r);$("ry").textContent=T(ok?"C'est noté (annuler)":"OK, on peut lancer !");
-  $("ry").className=ok?"alt":"";$("ry").setAttribute("aria-pressed",String(ok));
+  const ok=!!(me&&me.r),rh=ok?`✔ ${tr("Tu es prêt(e) !","You're ready!","¡Estás listo/a!")}<small>${tr("On attend que l'hôte lance. Toucher pour annuler.","Waiting for the host to start. Tap to cancel.","Esperando a que empiece el anfitrión. Toca para cancelar.")}</small>`:tr("Je suis prêt(e) !","I'm ready!","¡Estoy listo/a!");
+  for(const id of ["ry","ry2"]){const b=$(id);if(b.dataset.h!==rh){b.dataset.h=rh;b.innerHTML=rh}b.setAttribute("aria-pressed",String(ok))}
+  $("ry2").hidden=isHost||live||!me||!roomCode||rvOn();
   const c=S.c;$("cf").hidden=isHost||!c;
-  if(c)$("cf").textContent=[tr("Réglages de l'hôte : ","Host settings: ")+c.dur/60+" min",T(c.min+" lettres min."),T(c.rounds?c.rounds+" manches":"Manches libres"),T(wordsLabel(c.lang)),...(c.x?[T("Mode Chaos")]:[])].join(" · ");
-  $("rs").textContent=live||!guests?"":wait.length?tr("En attente du OK de : ","Waiting for: ")+wait.join(", "):T(isHost?"Tout le monde est OK, tu peux lancer !":"Tout le monde est OK, l'hôte peut lancer.");
+  if(c)$("cf").textContent=[tr("Réglages de l'hôte : ","Host settings: ")+c.dur/60+" min",T(c.min+" lettres min."),T(c.rounds?c.rounds+" manches":"Manches libres"),T(wordsLabel(c.lang)),T(["Grilles au hasard","Grilles riches","Grilles très riches"][gridQ(c.q)]),...(c.x?[T("Mode Chaos")]:[])].join(" · ");
+  const rs=live||!guests?"":(wait.length?tr(`Prêts : ${guests-wait.length} sur ${guests}`,`Ready: ${guests-wait.length} of ${guests}`,`Listos: ${guests-wait.length} de ${guests}`):T(isHost?"Tout le monde est prêt, tu peux lancer !":"Tout le monde est prêt, l'hôte peut lancer."))
+    +`<div class="rdl">${Object.entries(S.p).filter(([k,p])=>k!="host"&&p&&!p.off).map(([k,p])=>`<span class="r${p.r?" ok":""}">${badge(k)}${esc(cleanName(p.n)||T("Joueur"))} ${p.r?`<b aria-label="${tr("prêt","ready","listo")}">✔</b>`:`<i aria-label="${tr("pas encore prêt","not ready yet","aún no")}">…</i>`}</span>`).join("")}</div>`;
+  if($("rs").dataset.h!==rs){$("rs").dataset.h=rs;$("rs").innerHTML=rs}
   $("mn").textContent=game?[roundLabel(),T(wordsLabel(game.lang)),T(game.min+" lettres min.")].filter(Boolean).join(" · "):"";
 }
 const wordsLabel=l=>l=="en"?"Mots anglais":l=="es"?"Mots espagnols":"Mots français";
