@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="lettrix-version" content="2026-12-16-17">
+<meta name="lettrix-version" content="2026-12-20-1">
 <title>Lettrix entre amis</title>
 <link rel="icon" href="icone-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
@@ -327,6 +327,14 @@ button.rdy small{display:block;font:500 13px/1.3 Rubik,system-ui,sans-serif;lett
 .uq [aria-pressed=true]{border-color:var(--tray);background:var(--card)}.uq button:disabled{filter:none;opacity:1}.uq button:disabled>i{filter:grayscale(1) brightness(.6)}
 .uq u{display:block;height:6px;margin-top:5px;border-radius:3px;background:var(--line);overflow:hidden;text-decoration:none}.uq u i{display:block;height:100%;background:var(--ok)}
 .nh{display:flex;align-items:center;gap:12px;margin-top:8px}.nh>i{flex:none;width:62px;line-height:0}.nh svg{display:block;width:100%;height:auto}.nh button{margin-top:6px;min-height:40px;padding:4px 14px}
+/* sortir ou recommencer, même pendant une manche */
+#lv{display:none;position:fixed;top:8px;right:8px;z-index:6;min-height:44px;padding:4px 14px}
+body.room.live #lv,body.room.reveal #lv{display:block}
+@media(min-width:821px){#lv{top:auto;bottom:16px;right:16px}}
+@media(max-width:820px){body:has(.status.err) #lv{top:76px}body.room.live .say,body.room.reveal .say{padding-right:78px;padding-left:78px}}
+#ld{border:4px solid var(--line);width:min(440px,94vw)}#ld h2{font:400 25px/1.2 var(--fun);margin:0 0 6px}#ld p{margin:0 0 14px;line-height:1.45;color:var(--mute)}
+#ld div{display:grid;gap:10px}#ld button{width:100%;min-height:50px;line-height:1.25}#ld button small{display:block;margin-top:2px;font:500 13px/1.3 Rubik,system-ui,sans-serif}
+#sr{margin-top:12px;display:flex;gap:12px;align-items:center;justify-content:space-between}#sr[hidden]{display:none}
 /* petit tutoriel : trois écrans */
 #tu{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:18px;border:4px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);box-shadow:0 10px 0 var(--line);text-align:center}
 #tu::backdrop{background:rgba(13,8,34,.78)}
@@ -465,7 +473,8 @@ button.rdy small{display:block;font:500 13px/1.3 Rubik,system-ui,sans-serif;lett
       <h2>Salon</h2>
       <div class="row"><input id="nm" placeholder="Ton prénom" aria-label="Ton prénom" maxlength="20" style="flex:1 1 160px"></div>
       <div id="out">
-        <div class="row" style="margin-top:10px">
+        <div id="sr" hidden><div><div class="you" id="srt"></div><div class="big" id="src"></div></div><button id="srx" type="button" class="alt"></button></div>
+        <div class="row" id="ou" style="margin-top:10px">
           <button id="rh" type="button" hidden></button><button id="mk" type="button">Créer un salon</button>
           <span class="you">ou</span>
           <input id="code" placeholder="CODE" aria-label="Code du salon" maxlength="6">
@@ -529,6 +538,8 @@ button.rdy small{display:block;font:500 13px/1.3 Rubik,system-ui,sans-serif;lett
 </div>
 
 <dialog id="tu" aria-labelledby="tut"><div class="tv" id="tuv" aria-hidden="true"></div><h2 id="tut"></h2><p id="tup"></p><div class="td" id="tud" aria-hidden="true"></div><div class="tb"><button id="tub" type="button" class="alt"></button><button id="tun" type="button"></button></div></dialog>
+<button id="lv" type="button" class="alt"></button>
+<dialog id="ld" aria-labelledby="ldt"><h2 id="ldt"></h2><p id="ldp"></p><div id="ldb"></div></dialog>
 <dialog id="wf" aria-label="Définition">
   <h2 id="wfw" style="font-size:30px;overflow-wrap:anywhere"></h2>
   <div id="wfd" aria-live="polite"></div>
@@ -1001,7 +1012,7 @@ function showTab(p){$("tabP").hidden=!p;$("tabJ").hidden=p;renderTabs()}
 function pickMode(x){
   showTab(false);if(x==modeNow())return;
   if(roomCode&&!isHost)return say("C'est l'hôte qui choisit le mode de jeu.");
-  const m=S.m;if(roomCode&&(phase=="play"||phase=="count"||(m&&m.n>0&&m.k<m.n)))return say("Le mode de jeu se choisit entre deux parties.");
+  if(inParty())return openLeave();
   mode=x;say("");if(isHost)send({t:"cfg"});renderTabs();renderPlayers();
 }
 $("tbJ").addEventListener("click",()=>pickMode(0));
@@ -1031,7 +1042,7 @@ applyTheme();
    Chaque message porte un numéro q qui ne fait que monter : le double (ou un message en retard) est ignoré */
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"],TOPIC="lettrix-jeu-v9/";   // v3 : depuis l'espagnol, une ancienne page ne peut pas entrer dans un nouveau salon
 let lastSent=0,lastQ=0;const ups=new Map(),nextQ=()=>lastSent=Math.max(Date.now(),lastSent+1);
-let cli=null,isHost=false,myId=null,roomCode="",timers=[],seen=new Map(),lastState=0,gotState=false;
+let cli=null,isHost=false,myId=null,roomCode="",timers=[],seen=new Map(),lastState=0,gotState=false,lastIn=0,newbie=false;
 /* état partagé (tenu par l'hôte) ; b = tableau des scores, bk = dernière manche comptée, m = partie {n: manches prévues (0 = libre), k: manche en cours} */
 let S={g:null,p:{},b:{},bk:0,m:null,c:null};   // c = réglages choisis par l'hôte
 const lang2=l=>LANGS.includes(l)?l:"fr";
@@ -1058,35 +1069,109 @@ const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).sli
 function enterRoom(code){
   roomCode=code;$("cd").textContent=code;$("out").hidden=true;$("in").hidden=false;
   $("go").disabled=phase=="play"||phase=="count";
-  try{history.replaceState(null,"","#"+code)}catch(e){location.hash=code}
-  renderHint();
+  setHash(code);renderHint();renderSeek();awake();
 }
-function leaveRoom(){
+function setHash(code){try{history.replaceState(null,"",code?"#"+code:location.pathname+location.search)}catch(e){if(code)location.hash=code}}
+/* écran du téléphone gardé allumé tant qu'on est dans un salon : un écran qui s'éteint coupe la connexion */
+let wake=null;
+async function awake(){
+  if(!roomCode||document.hidden||wake||!navigator.wakeLock)return;
+  try{const w=wake=await navigator.wakeLock.request("screen");w.addEventListener("release",()=>{if(wake===w)wake=null});if(!roomCode)w.release()}catch(e){wake=null}
+}
+/* retour sur la page : si plus rien n'arrive, la connexion est morte sans le dire ; on la relance */
+document.addEventListener("visibilitychange",()=>{if(document.hidden||!roomCode)return;awake();
+  setTimeout(()=>{if(cli&&roomCode&&Date.now()-lastIn>6000&&(!isHost||Object.keys(S.p).length>1))cli.kick()},3500)});
+/* recherche d'un salon : on n'abandonne pas tant que la personne n'annule pas */
+function renderSeek(){
+  renderHint();const s=!!roomCode&&$("in").hidden;$("hint").hidden=s;$("sr").hidden=!s;$("ou").hidden=s;
+  $("srt").textContent=tr("Recherche du salon","Looking for room","Buscando la sala");$("src").textContent=roomCode;$("srx").textContent=tr("Annuler","Cancel","Cancelar");
+}
+$("srx").addEventListener("click",()=>{leaveRoom();say("")});
+function dropGame(){                  // plus de manche à l'écran : retour à l'écran d'attente
   rvStop();
+  stars=[];spun=0;ice=new Set();gold=-1;tip=null;G.classList.remove("fog","ants");$("ants").hidden=$("hen").hidden=true;$("cx").hidden=$("cxs").hidden=true;
+  if(!game)return;
+  endDrag(false);if($("wf").open)closeWord();game=null;cells=[];found=[];phase="idle";lastSec=null;
+  drawGrid();arrows([]);renderMine();showWord("");$("cv").hidden=false;$("cv").querySelector("b").textContent="?";renderCover();
+  $("w").value="";$("w").disabled=$("ok").disabled=true;$("ck").textContent="3:00";$("ck").classList.remove("low");$("pg").style.width="0";
+}
+/* keep : salon fermé par l'hôte ; on reste à l'écoute, au cas où il en ouvre un autre */
+function leaveRoom(keep){
   for(const t of timers)clearInterval(t),clearTimeout(t);timers=[];
-  try{cli&&cli.end(true)}catch(e){}
-  cli=null;isHost=false;myId=null;roomCode="";S={g:null,p:{},b:{},bk:0,m:null,c:null};seen.clear();ups.clear();lastQ=0;gotState=false;
+  if(!keep){try{cli&&cli.end()}catch(e){}cli=null}
+  try{wake&&wake.release()}catch(e){}if($("ld").open)$("ld").close();
+  isHost=false;myId=null;roomCode="";S={g:null,p:{},b:{},bk:0,m:null,c:null};seen.clear();ups.clear();lastQ=0;gotState=false;
   try{sessionStorage.removeItem("lx-hosting")}catch(e){}
   // la manche du salon quitté ne doit pas déborder sur le suivant
-  stars=[];spun=0;ice=new Set();gold=-1;tip=null;G.classList.remove("fog","ants");$("ants").hidden=$("hen").hidden=true;$("cx").hidden=$("cxs").hidden=true;
-  if(game){endDrag(false);if($("wf").open)closeWord();game=null;cells=[];found=[];phase="idle";lastSec=null;
-    drawGrid();arrows([]);renderMine();showWord("");$("cv").hidden=false;$("cv").querySelector("b").textContent="?";renderCover();
-    $("w").value="";$("w").disabled=$("ok").disabled=true;$("ck").textContent="3:00";$("ck").classList.remove("low");$("pg").style.width="0"}
+  dropGame();
   $("out").hidden=false;$("in").hidden=true;setStatus("Hors salon");
-  try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}
-  renderPlayers();
+  setHash("");renderSeek();renderPlayers();
 }
+/* salon fermé ou remplacé : un petit message reste accroché à l'ancien code (3 h), pour que l'ancien lien mène au bon endroit */
+const CODE=/^[A-Z]{4,6}$/,moveMsg=to=>JSON.stringify({t:"mv",to,at:Date.now()});
+function moved(d,from){
+  if(!Number.isFinite(d.at)||Math.abs(Date.now()-d.at)>HOST_KEEP)return;
+  const to=typeof d.to=="string"&&CODE.test(d.to)&&d.to!==from?d.to:null;
+  if(to){joinRoom(to);return say(tr(`L'hôte a ouvert un nouveau salon : ${to}. On t'y emmène !`,`The host opened a new room: ${to}. Taking you there!`,`El anfitrión abrió una sala nueva: ${to}. ¡Te llevamos allí!`),"good")}
+  if(!roomCode)return;
+  leaveRoom(true);say(tr("Ce salon est fermé. Si l'hôte en ouvre un nouveau, tu le rejoindras tout seul : garde cette page ouverte.","This room is closed. If the host opens a new one, you'll join it automatically: keep this page open.","Esta sala está cerrada. Si el anfitrión abre otra, entrarás automáticamente: deja esta página abierta."));
+}
+/* départ voulu : on prévient les autres au lieu de disparaître */
+function quitRoom(){
+  if(isHost){
+    const r=store.get("lx-host",null);if(r&&r.own===OWN)store.set("lx-host",null);   // rien à reprendre
+    if(cli)cli.publish(TOPIC+roomCode+"/down",moveMsg(null),{retain:true});
+  }else send({t:"bye"});
+  leaveRoom();say("");renderResume();checkVersion();
+}
+const inParty=()=>!!roomCode&&(phase=="play"||phase=="count"||!!(S.m&&S.m.n>0&&S.m.k<S.m.n));
+/* menu : recommencer (tout le monde reste), changer de mode, sortir. next : salon à rejoindre à la place */
+function openLeave(next){
+  if(!roomCode)return;
+  const b=(a,t,s,c)=>`<button type="button" data-l="${a}"${c?` class="${c}"`:""}>${t}${s?`<small>${s}</small>`:""}</button>`,x=modeNow(),l=[];
+  const stay=tr("Tout le monde reste dans le salon.","Everyone stays in the room.","Todos se quedan en la sala.");
+  if(next)l.push(b("next",tr(`Rejoindre le salon ${next}`,`Join room ${next}`,`Entrar en la sala ${next}`),isHost?tr("Ton salon sera fermé.","Your room will close.","Tu sala se cerrará."):""));
+  else{
+    if(isHost&&inParty())l.push(b("mode",x?tr("Recommencer en mode normal","Restart in normal mode","Reiniciar en modo normal"):tr("Recommencer en mode Chaos","Restart in Chaos mode","Reiniciar en modo Caos"),stay),
+      b("stop",tr("Recommencer dans le même mode","Restart in the same mode","Reiniciar en el mismo modo"),stay));
+    l.push(b("quit",isHost?tr("Fermer le salon","Close the room","Cerrar la sala"):tr("Quitter le salon","Leave the room","Salir de la sala"),isHost?tr("Tout le monde sort.","Everyone leaves.","Todos salen."):tr("Tu pourras revenir avec le même lien.","You can come back with the same link.","Podrás volver con el mismo enlace."),"alt"));
+  }
+  l.push(b("no",tr("Annuler","Cancel","Cancelar"),"","alt"));
+  $("ldt").textContent=next?tr("Changer de salon ?","Switch rooms?","¿Cambiar de sala?"):isHost?tr("Que veux-tu faire ?","What do you want to do?","¿Qué quieres hacer?"):tr("Quitter le salon ?","Leave the room?","¿Salir de la sala?");
+  $("ldp").textContent=next?tr(`Tu es dans le salon ${roomCode}.`,`You are in room ${roomCode}.`,`Estás en la sala ${roomCode}.`):isHost&&inParty()?tr("Recommencer arrête la partie en cours.","Restarting stops the current game.","Reiniciar detiene la partida actual."):"";
+  $("ldb").innerHTML=l.join("");$("ld").dataset.next=next||"";if(!$("ld").open)$("ld").showModal();
+}
+$("ld").addEventListener("click",e=>{
+  const b=e.target.closest("[data-l]");if(!b)return;const a=b.dataset.l,next=$("ld").dataset.next;$("ld").close();
+  if(a=="quit")quitRoom();
+  else if(a=="next"){quitRoom();joinRoom(next)}
+  else if(a=="stop"||a=="mode"){if(!isHost)return;if(a=="mode")mode=modeNow()?0:1;send({t:"stop"});showTab(false);
+    say(tr("Partie arrêtée. Vérifie les réglages, puis relance !","Game stopped. Check the settings, then start again!","Partida detenida. ¡Revisa los ajustes y vuelve a empezar!"),"good")}
+});
+$("lv").addEventListener("click",()=>openLeave());
+/* lien d'invitation ouvert : on entre directement si le prénom est déjà connu */
+function linkIn(code){
+  if(cleanName(nm.value))return joinRoom(code);
+  $("code").value=code;$("jn").className="";$("mk").className="alt";say("Entre ton prénom puis clique sur Rejoindre.");nm.focus({preventScroll:true});
+}
+addEventListener("hashchange",()=>{     // nouveau lien ouvert alors que le jeu est déjà là
+  const c=norm(location.hash).slice(0,6);if(!CODE.test(c)||c===roomCode)return;
+  if(roomCode&&!$("in").hidden&&(isHost||phase=="play"||phase=="count")){setHash(roomCode);return openLeave(c)}
+  if(roomCode)quitRoom();
+  linkIn(c);
+});
 function connect(sub,onUp,onMessage){
   if(!window.mqtt){setStatus("Module de connexion non chargé","err");say("Impossible de charger le module de connexion. Vérifie ta connexion internet puis recharge la page.","bad");return null}
   const topic=TOPIC+roomCode+"/"+sub,list=[],net={
     get connected(){return list.some(c=>c.connected)},
-    publish(t,m){for(const c of list)if(c.connected)try{c.publish(t,m)}catch(e){}},
-    end(){for(const c of list)try{c.end(true)}catch(e){}}};
-  const down=t=>{if(cli===net&&!net.connected)setStatus(t,"err")};   // on n'alerte que si les deux relais sont tombés
+    publish(t,m,o){for(const c of list)if(c.connected)try{c.publish(t,m,o||{})}catch(e){}},
+    kick(){for(const c of list)if(c.connected)try{c.stream.destroy()}catch(e){}},
+    end(){for(const c of list)try{c.end(!c.connected)}catch(e){}}};   // connecté : on laisse partir les derniers messages
+  const down=t=>{if(cli===net&&roomCode&&!net.connected)setStatus(t,"err")};   // on n'alerte que si les deux relais sont tombés
   for(const url of BROKERS)try{
     const c=mqtt.connect(url,{clientId:"lx_"+rid(),clean:true,keepalive:30,reconnectPeriod:2000,connectTimeout:10000});list.push(c);
-    c.on("connect",()=>c.subscribe(topic,()=>{if(cli===net)onUp()}));
-    c.on("message",(t,buf)=>{if(cli!==net)return;let d;try{d=JSON.parse(buf.toString())}catch(e){return}if(d&&typeof d=="object")onMessage(t,d)});
+    c.on("connect",()=>c.subscribe(topic,()=>{if(cli===net&&roomCode)onUp(c)}));
+    c.on("message",(t,buf)=>{if(cli!==net)return;let d;try{d=JSON.parse(buf.toString())}catch(e){return}if(d&&typeof d=="object"){lastIn=Date.now();onMessage(t,d)}});
     c.on("reconnect",()=>down("Reconnexion au relais…"));
     c.on("offline",()=>down("Relais injoignable, nouvelle tentative…"));
     c.on("error",()=>{});
@@ -1105,7 +1190,7 @@ function savedHost(){
 }
 function saveHost(gone){          // faux si un autre onglet a repris ce salon
   const r=store.get("lx-host",null);
-  if(r&&r.own!==OWN&&hosting){if(r.code===roomCode)return false;return true}   // un salon plus récent est ouvert ailleurs : on ne l'écrase pas
+  if(r&&r.own!==OWN&&hosting)return false;   // repris, ou remplacé par un salon plus récent, dans un autre onglet
   store.set("lx-host",{code:roomCode,S,q:lastSent,own:OWN,at:Date.now(),gone:!!gone});hosting=true;return true;
 }
 let hosting=false;
@@ -1125,21 +1210,31 @@ $("rh").addEventListener("click",()=>{if(!resumeRoom())renderResume()});
 addEventListener("pagehide",()=>{if(isHost&&roomCode)saveHost(true)});
 setInterval(renderResume,2000);
 
+addEventListener("storage",e=>{if(e.key=="lx-host"&&e.newValue&&isHost&&roomCode&&hosting)broadcast()});   // un seul salon ouvert à la fois par navigateur
 function createRoom(){
+  if(roomCode&&!isHost)send({t:"bye"});
   leaveRoom();S={g:null,p:{host:{...profile(),w:null}},b:{},bk:0,m:null,c:readCfg()};openRoom(newCode());
 }
 function openRoom(code){
   isHost=true;myId="host";hosting=false;enterRoom(code);try{sessionStorage.setItem("lx-hosting",code)}catch(e){}
+  const last=store.get("lx-last",null),old=last&&CODE.test(last.code)&&last.code!==code&&Date.now()-last.at<HOST_KEEP?last.code:null;
+  store.set("lx-last",{code,at:Date.now()});
   broadcast();setStatus("Ouverture du salon…");
-  cli=connect("up",()=>{setStatus("Salon ouvert","live");broadcast()},
+  cli=connect("up",c=>{setStatus("Salon ouvert","live");
+      c.publish(TOPIC+code+"/down","",{retain:true});                        // ce code est ouvert : on enlève un éventuel avis de fermeture
+      if(old)c.publish(TOPIC+old+"/down",moveMsg(code),{retain:true});       // l'ancien lien mène au nouveau salon
+      broadcast()},
     (topic,d)=>{const pid=typeof d.from=="string"?d.from.slice(0,24):"";if(!pid||pid=="host")return;
       const isNew=!S.p[pid];seen.set(pid,Date.now());if(!isNew)delete S.p[pid].off;
       if(Number.isFinite(d.q)&&d.t!="w"){if(d.q<=(ups.get(pid)||0))return;ups.set(pid,d.q)}
       if(d.t=="ping"){if(isNew)handle(pid,{...d,t:"hi"});else if(validVoice(d.i)&&S.p[pid].i!==d.i)setProfile(S.p[pid],d,pid);return}   // le son voulu s'est peut-être libéré
       handle(pid,d)});
   if(!cli){setStatus("Hors ligne : mode solo","err");return}
+  let beat=Date.now();
   timers.push(setInterval(()=>{          // battement de cœur + départs
     const now=Date.now();
+    if(now-beat>9000)for(const k of Object.keys(S.p))seen.set(k,now);   // c'est l'hôte qui s'était absenté, pas les joueurs
+    beat=now;
     for(const k of Object.keys(S.p))if(k!="host"&&now-(seen.get(k)||0)>15000){
       // parti après avoir rendu ses mots : on garde son score jusqu'à la manche suivante
       if(S.g&&S.bk!==S.g.id&&((S.p[k].w&&S.p[k].w.r===S.g.id)||chaosLive()))S.p[k].off=1;   // un téléphone en veille garde ses points, sa jauge et son pouvoir
@@ -1150,9 +1245,12 @@ function openRoom(code){
 }
 function joinRoom(code){
   code=norm(code).slice(0,6);if(code.length<4)return say("Entre le code du salon (5 caractères).","bad");
-  leaveRoom();isHost=false;myId=tabId();roomCode=code;setStatus("Connexion au relais…");
+  if(roomCode&&!isHost)send({t:"bye"});
+  leaveRoom();isHost=false;myId=tabId();roomCode=code;setStatus("Connexion au relais…");say("");setHash(code);renderSeek();
   cli=connect("down",()=>{if(!gotState)setStatus("Recherche du salon…");send({t:"hi",...profile()})},
-    (topic,d)=>{if(Number.isFinite(d.q)){if(d.q<=lastQ)return;lastQ=d.q}
+    (topic,d)=>{if(d.t=="mv")return moved(d,code);
+      if(!roomCode)return;
+      if(Number.isFinite(d.q)){if(d.q<=lastQ)return;lastQ=d.q}
       if(d.t=="e")return onEvent(d);
       if(d.t!="s"||!d.s||typeof d.s!="object")return;
       lastState=Date.now();
@@ -1160,11 +1258,13 @@ function joinRoom(code){
         if(game&&phase=="done")sendWords()}
       else setStatus("Connecté","live");
       if(!d.s.p||!d.s.p[myId])send({t:"hi",...profile()});
-      onState(d.s,d.now)});
-  if(!cli){roomCode="";return}
-  timers.push(setTimeout(()=>{if(!gotState){setStatus("Salon introuvable","err");say("Aucun salon ouvert avec ce code. Vérifie le code, ou demande à l'hôte de garder sa page ouverte.","bad");leaveRoom()}},12000));
+      onState(d.s,d.now);
+      if(newbie){newbie=false;openTuto()}});
+  if(!cli){roomCode="";renderSeek();return}
+  timers.push(setTimeout(()=>{if(!gotState)say(tr("Pas encore de réponse. Vérifie le code, et demande à l'hôte de revenir sur la page du jeu. On continue à chercher : laisse cette page ouverte.","No answer yet. Check the code, and ask the host to go back to the game page. We keep looking: leave this page open.","Aún no hay respuesta. Comprueba el código y pide al anfitrión que vuelva a la página del juego. Seguimos buscando: deja esta página abierta."))},10000));
+  timers.push(setTimeout(()=>{if(!gotState){leaveRoom();$("code").value=code;say("Aucun salon ouvert avec ce code. Vérifie le code, ou demande à l'hôte de garder sa page ouverte.","bad")}},600000));
   timers.push(setInterval(()=>{
-    if(!gotState)return;
+    if(!gotState)return send({t:"hi",...profile()});
     send({t:"ping",...profile()});
     if(Date.now()-lastState>12000){if(cli.connected)setStatus("On attend le retour de l'hôte…","err")}
   },4000));
@@ -1175,11 +1275,17 @@ function send(msg){
 }
 function validGame(g){return g&&typeof g=="object"&&Number.isFinite(g.id)&&Number.isFinite(g.seed)&&Number.isFinite(g.start)&&[60,120,180,240].includes(g.dur)&&(g.min===undefined||[3,4,5].includes(g.min))}
 const wordList=l=>Array.isArray(l)?l.slice(0,200).filter(x=>typeof x=="string").map(norm).filter(x=>x.length>=3&&x.length<=16):[];
+function cleanPlayers(){for(const k in S.p){const q=S.p[k];q.w=null;q.c=0;q.r=0;for(const f of ["s","j","o","h","st","im","ik","iz","z","fg","lg","an","he","hi","go","lu"])delete q[f]}}
 function handle(pid,d){               // côté hôte uniquement
   if(!isHost||!d||typeof d!="object")return;
   if(d.t=="x"){                       // réaction : relayée telle quelle, sans toucher à la partie
     const p=S.p[pid],now=Date.now();if(!p||!REACTS[d.x]||now-(lastRx.get(pid)||0)<200)return;
     lastRx.set(pid,now);const ev={t:"e",x:d.x,pid};pub("down",ev);return onEvent(ev);
+  }
+  if(d.t=="bye"){                     // départ voulu : pas besoin d'attendre 15 s
+    const p=S.p[pid];if(pid=="host"||!p)return;
+    if(S.g&&S.bk!==S.g.id&&((p.w&&p.w.r===S.g.id)||chaosLive()))p.off=1;else{delete S.p[pid];seen.delete(pid)}
+    return broadcast();
   }
   const p=S.p[pid]||(S.p[pid]={n:"",w:null});
   if(d.t=="f"){                       // un joueur a trouvé un mot : on prévient tout le monde (sans dévoiler le mot)
@@ -1192,7 +1298,12 @@ function handle(pid,d){               // côté hôte uniquement
   else if(d.t=="w"&&S.g&&d.r===S.g.id)p.w={r:d.r,l:wordList(d.l),...(S.g.x?{d:wordList(d.d)}:{})};
   else if(d.t=="o"){if(!S.g||!S.g.x||d.r!==S.g.id||!Array.isArray(p.o)||!chaosLive())return;chaosUse(pid,p,d.k?1:0)}
   else if(d.t=="r"){if(S.g&&Date.now()<S.g.start+S.g.dur*1000)return;p.r=d.v?1:0}
-  else if((d.t=="go"||d.t=="reset"||d.t=="cfg")&&pid!="host")return;   // réservé à l'hôte
+  else if((d.t=="go"||d.t=="reset"||d.t=="cfg"||d.t=="stop")&&pid!="host")return;   // réservé à l'hôte
+  else if(d.t=="stop"){               // partie arrêtée : mêmes joueurs, même salon, tout est à relancer
+    bankRound();S.g=S.m=S.a=S.v=null;S.bk=0;S.c=readCfg();
+    for(const k of Object.keys(S.p))if(S.p[k].off){delete S.p[k];seen.delete(k)}
+    cleanPlayers();
+  }
   else if(d.t=="cfg")S.c=readCfg();
   else if(d.t=="go"){
     const now=Date.now();
@@ -1204,7 +1315,7 @@ function handle(pid,d){               // côté hôte uniquement
     if(!m||(m.n>0?m.k>=m.n:rounds>0)||(m.x?1:0)!=x){S.m={n:rounds,k:1,x};S.b={}}else m.k++;
     for(const k of Object.keys(S.p))if(S.p[k].off){delete S.p[k];seen.delete(k)}
     S.g={id:now,seed:pickSeed(lang2(d.lang),gridQ(d.q)),start:now+4000,dur,min,lang:lang2(d.lang),x,...(x?{pw:cleanPw(d.pw)}:{})};S.a=null;
-    for(const k in S.p){const q=S.p[k];q.w=null;q.c=0;q.r=0;for(const f of ["s","j","o","h","st","im","ik","iz","z","fg","lg","an","he","hi","go","lu"])delete q[f]}
+    cleanPlayers();
   }else if(d.t=="reset"){
     S.b={};
     if(S.g&&Date.now()<S.g.start+S.g.dur*1000)S.m={n:S.m?S.m.n:0,k:1,x:S.g.x?1:0}; // la manche en cours devient la première
@@ -1367,7 +1478,8 @@ document.addEventListener("keydown",e=>{
 });
 
 function broadcast(){
-  if(!saveHost()){leaveRoom();say("Ton salon continue dans un autre onglet.");return}
+  if(!saveHost()){const same=(store.get("lx-host",null)||{}).code===roomCode;leaveRoom();
+    say(same?"Ton salon continue dans un autre onglet.":tr("Tu as ouvert un nouveau salon dans un autre onglet : celui-ci est fermé.","You opened a new room in another tab: this one is closed.","Abriste una sala nueva en otra pestaña: esta está cerrada."));return}
   const now=Date.now(),msg={t:"s",s:S,now};
   pub("down",msg);
   onState(JSON.parse(JSON.stringify(S)),now);
@@ -1405,6 +1517,7 @@ function onState(s,hostNow){
   if(before>=1&&Object.keys(S.p).length>before)SFX.join();
   if(S.c)ensureDict(lang2(S.c.lang));
   if(S.g&&(!game||S.g.id!==game.id))adopt(S.g);
+  else if(!S.g&&game){dropGame();if(!isHost){SFX.join();say(tr("L'hôte a arrêté la partie. Une nouvelle va commencer : reste ici !","The host stopped the game. A new one is about to start: stay here!","El anfitrión detuvo la partida. Va a empezar otra: ¡quédate aquí!"))}}
   // mes mots ne sont pas arrivés chez l'hôte (message perdu, téléphone en veille) : on les renvoie
   const mine=S.p[myId];
   if(!isHost&&phase=="done"&&game&&S.g&&S.g.id===game.id&&S.bk!==game.id&&mine&&!(mine.w&&mine.w.r===game.id))sendWords();
@@ -1689,10 +1802,8 @@ $("rz").addEventListener("click",()=>{
 $("mk").addEventListener("click",()=>createRoom());
 $("jn").addEventListener("click",()=>joinRoom($("code").value));
 $("code").addEventListener("keydown",e=>{if(e.key=="Enter")joinRoom($("code").value)});
-$("qt").addEventListener("click",()=>{
-  if(isHost){const r=store.get("lx-host",null);if(r&&r.own===OWN)store.set("lx-host",null)}   // départ voulu : rien à reprendre
-  leaveRoom();renderResume();checkVersion();
-});
+$("qt").addEventListener("click",()=>{if(inParty()||isHost&&Object.keys(S.p).length>1)openLeave();else quitRoom()});
+nm.addEventListener("keydown",e=>{if(e.key=="Enter"&&!roomCode&&$("code").value){nm.blur();joinRoom($("code").value)}});
 $("cp").addEventListener("click",async()=>{
   const link=location.href.split("#")[0]+"#"+roomCode;
   try{await navigator.clipboard.writeText(link);say(tr("Lien copié : ","Link copied: ")+link,"good")}catch(e){say(tr("Lien à envoyer : ","Link to send: ")+link)}
@@ -1737,7 +1848,7 @@ function renderCover(){
 function applyUI(){
   document.documentElement.lang=UI;for(const f of FIXED)f();
   $("ui").value=UI;
-  showMute();renderPerso();setStatus(lastStatus,$("st").className.replace("status","").trim());say("");renderHint();renderCover();renderMine();renderPlayers();
+  showMute();renderPerso();setStatus(lastStatus,$("st").className.replace("status","").trim());say("");renderSeek();renderCover();renderMine();renderPlayers();
 }
 $("ui").addEventListener("change",()=>{UI=$("ui").value;store.set("lx-ui",UI);applyUI()});
 /* l'état de l'écran, utilisé par la mise en page */
@@ -1883,7 +1994,8 @@ function renderMatch(){
   renderTabs();
   const m=S.m,live=phase=="play"||phase=="count",inMatch=!!(m&&m.n>0&&(m.k<m.n||live));
   $("rd").disabled=inMatch||live;if(inMatch)$("rd").value=String(m.n);
-  $("go").textContent=m&&m.n>0&&m.k<m.n?`${tr("Lancer la manche","Start round")} ${m.k+1}/${m.n}`:T(m&&m.n==0&&$("rd").value=="0"?"Nouvelle manche":"Nouvelle partie");
+  $("go").textContent=m&&m.n>0&&m.k<m.n?`${tr("Lancer la manche","Start round")} ${m.k+1}/${m.n}`:m&&m.n==0&&$("rd").value=="0"&&(m.x?1:0)==modeNow()?T("Nouvelle manche"):modeNow()?tr("Lancer en mode Chaos","Start in Chaos mode","Empezar en modo Caos"):tr("Lancer en mode normal","Start in normal mode","Empezar en modo normal");
+  $("lv").textContent=isHost?tr("Menu","Menu","Menú"):tr("Quitter","Leave","Salir");
   // l'hôte voit les réglages et le bouton de lancement, les autres le bouton OK
   const me=S.p[myId],guests=Object.entries(S.p).filter(([k,p])=>k!="host"&&p&&!p.off).length,wait=notReady();
   for(const id of ["du","mi","rd","lg","gq","go"])$(id).hidden=!isHost;
@@ -2191,12 +2303,14 @@ $("tu").addEventListener("close",()=>{clearInterval(tuT);store.set("lx-tuto",1)}
 for(const b of document.querySelectorAll("[data-tuto]"))b.addEventListener("click",openTuto);
 
 drawGrid();applyUI();setInterval(tick,250);
-if(!store.get("lx-tuto",0)&&!store.get("lx-name","")&&!savedHost())openTuto();
+newbie=!store.get("lx-tuto",0)&&!store.get("lx-name","")&&!savedHost();
 /* page rechargée ou rouverte par l'hôte : on reprend le salon tout seul */
-const h=norm(location.hash),hs=savedHost();let mineTab=null;try{mineTab=sessionStorage.getItem("lx-hosting")}catch(e){}
+const h=norm(location.hash).slice(0,6),hs=savedHost();let mineTab=null;try{mineTab=sessionStorage.getItem("lx-hosting")}catch(e){}
 renderResume();
-if(hs&&(mineTab===hs.code||(h===hs.code&&!hs.alive)))resumeRoom();
-else if(h){$("code").value=h;$("jn").className="";$("mk").className="alt";say("Entre ton prénom puis clique sur Rejoindre.")}
+if(newbie&&!h){newbie=false;openTuto()}      // avec un lien d'invitation, le tutoriel attend qu'on soit dans le salon
+if(hs&&(mineTab===hs.code&&(!h||h===hs.code)||(h===hs.code&&!hs.alive)))resumeRoom();
+else if(h&&hs&&h===hs.code){$("code").value=h;say("Ton salon continue dans un autre onglet.")}
+else if(h)linkIn(h);
 }
 </script>
 </body>
