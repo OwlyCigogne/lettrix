@@ -3,11 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="lettrix-version" content="2026-12-20-3">
+<meta name="lettrix-version" content="2026-12-20-4">
 <title>Lettrix entre amis</title>
 <link rel="icon" href="icone-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2a1b66">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lettrix">
 <meta name="description" content="Un jeu de lettres entre amis, sans compte. Crée un salon, envoie le lien et trouvez un maximum de mots.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Lettrix entre amis">
@@ -349,6 +353,12 @@ body.room.live #lv,body.room.reveal #lv{display:block}
   #opb[aria-expanded=false]+.flds{display:none}
   body.room #hint,body.room #scp.empty,body.room #rcp,body.room #tabJ>.panel:first-child>h2{display:none}
 }
+/* vibration : bouton toujours à portée pendant la manche, en face du menu */
+#vb{display:none;position:fixed;top:8px;left:8px;z-index:6;width:48px;min-height:44px;padding:0;font-size:20px;line-height:1}
+body.room.live #vb:not([hidden]){display:block}#vb[aria-pressed=false]::after{content:"";position:absolute;left:7px;right:7px;top:50%;height:5px;margin-top:-3px;border:1px solid var(--line);border-radius:3px;background:var(--acc);transform:rotate(-45deg)}
+@media(min-width:821px){#vb{top:auto;bottom:16px;left:16px}}
+@media(max-width:820px){body:has(.status.err) #vb{top:76px}}
+#ldp{white-space:pre-line}
 /* petit tutoriel : trois écrans */
 #tu{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:18px;border:4px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);box-shadow:0 10px 0 var(--line);text-align:center}
 #tu::backdrop{background:rgba(13,8,34,.78)}
@@ -481,6 +491,7 @@ body.room.live #lv,body.room.reveal #lv{display:block}
         <h3>Style des lettres</h3>
         <div class="row" id="cubs"></div>
         <p class="note">Le thème et les lettres changent ton écran et l'image des scores que tu partages. Tes réglages restent enregistrés dans ce navigateur.</p>
+        <div id="vbw" hidden><h3 id="vbh">Vibrations</h3><button id="vbp" type="button" class="alt"></button></div>
       </div>
     </div>
     <div id="tabJ" role="tabpanel" aria-labelledby="tbJ">
@@ -495,7 +506,7 @@ body.room.live #lv,body.room.reveal #lv{display:block}
           <input id="code" placeholder="CODE" aria-label="Code du salon" maxlength="6">
           <button id="jn" type="button" class="alt">Rejoindre</button>
         </div>
-        <button type="button" class="alt hw" data-tuto>Comment jouer ?</button>
+        <div class="row" style="row-gap:0"><button type="button" class="alt hw" data-tuto>Comment jouer ?</button><button id="ins" type="button" class="alt hw" hidden></button></div>
       </div>
       <div id="in" hidden>
         <div class="row" style="margin-top:12px;justify-content:space-between">
@@ -555,6 +566,7 @@ body.room.live #lv,body.room.reveal #lv{display:block}
 
 <dialog id="tu" aria-labelledby="tut"><div class="tv" id="tuv" aria-hidden="true"></div><h2 id="tut"></h2><p id="tup"></p><div class="td" id="tud" aria-hidden="true"></div><div class="tb"><button id="tub" type="button" class="alt"></button><button id="tun" type="button"></button></div></dialog>
 <button id="lv" type="button" class="alt"></button>
+<button id="vb" type="button" class="alt" hidden></button>
 <dialog id="ld" aria-labelledby="ldt"><h2 id="ldt"></h2><p id="ldp"></p><div id="ldb"></div></dialog>
 <dialog id="wf" aria-label="Définition">
   <h2 id="wfw" style="font-size:30px;overflow-wrap:anywhere"></h2>
@@ -749,7 +761,31 @@ const SFX={
 const snd=$("snd");
 const showMute=()=>{snd.textContent=muted?"🔇":"🔊";snd.setAttribute("aria-label",tr("Son","Sound"));snd.title=tr("Son","Sound");snd.setAttribute("aria-pressed",String(!muted))};
 snd.addEventListener("click",()=>{muted=!muted;store.set("lx-mute",muted);showMute();unlock();if(!muted)SFX.join()});
-showMute();nm.value=store.get("lx-name","");
+/* vibration (téléphones Android) : un coup pour un mot trouvé, deux pour un mot refusé */
+const canVib=!!navigator.vibrate&&matchMedia("(pointer:coarse)").matches;
+let vib=store.get("lx-vib",!matchMedia("(prefers-reduced-motion:reduce)").matches);
+const buzz=p=>{if(canVib&&vib)try{navigator.vibrate(p)}catch(e){}};
+function showVib(){
+  $("vb").hidden=$("vbw").hidden=!canVib;$("vb").textContent="📳";$("vb").setAttribute("aria-pressed",String(!!vib));
+  $("vb").title=$("vbh").textContent=tr("Vibrations","Vibration","Vibración");$("vb").setAttribute("aria-label",$("vb").title);
+  $("vbp").textContent=vib?tr("📳 Activées","📳 On","📳 Activada"):tr("📴 Coupées","📴 Off","📴 Desactivada");
+}
+for(const id of ["vb","vbp"])$(id).addEventListener("click",()=>{
+  vib=!vib;store.set("lx-vib",vib);showVib();if(vib)buzz(25);else if(canVib)navigator.vibrate(0);
+  if(id=="vb")say(vib?tr("Vibrations activées","Vibration on","Vibración activada"):tr("Vibrations coupées","Vibration off","Vibración desactivada"))});
+/* installation sur l'écran d'accueil : Android la propose, sur iPhone on explique comment faire */
+let insEv=null;const appOn=()=>matchMedia("(display-mode:standalone)").matches||navigator.standalone===true,
+  iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
+function showIns(){$("ins").hidden=appOn()||!insEv&&!iOS;$("ins").textContent=tr("📲 Installer le jeu","📲 Install the game","📲 Instalar el juego")}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();insEv=e;showIns()});
+addEventListener("appinstalled",()=>{insEv=null;$("ins").hidden=true});
+$("ins").addEventListener("click",async()=>{
+  if(insEv){const e=insEv;insEv=null;try{await e.prompt()}catch(x){}return showIns()}
+  $("ldt").textContent=tr("Installer sur l'écran d'accueil","Add to your Home Screen","Añadir a la pantalla de inicio");
+  $("ldp").textContent=tr("1. Dans Safari, touche Partager (le carré avec une flèche). Il est parfois rangé dans le menu « … ».\n2. Choisis « Sur l'écran d'accueil ».\n3. Touche « Ajouter ».","1. In Safari, tap Share (the square with an arrow). It may be inside the “…” menu.\n2. Choose “Add to Home Screen”.\n3. Tap “Add”.","1. En Safari, toca Compartir (el cuadrado con una flecha). A veces está en el menú «…».\n2. Elige «Añadir a pantalla de inicio».\n3. Toca «Añadir».");
+  $("ldb").innerHTML=`<button type="button" data-l="no">${tr("Compris","Got it","Entendido")}</button>`;$("ld").dataset.next="";$("ld").showModal();
+});
+showMute();showVib();showIns();nm.value=store.get("lx-name","");
 const myName=()=>cleanName(nm.value)||T("Joueur");
 
 /* personnalisation : gardée dans ce navigateur */
@@ -1664,12 +1700,12 @@ function say(t,k){for(const id of ["m","m2"]){const m=$(id);m.textContent=T(t);m
 const validPath=p=>Array.isArray(p)&&p.every((i,k)=>Number.isInteger(i)&&i>=0&&i<16&&p.indexOf(i)==k&&(k==0||near(p[k-1],i)));
 function submit(w,path){
   if(phase!="play")return;
-  const no=t=>{SFX.bad();showWord(w,"bad");say(t,"bad")};
+  const no=t=>{SFX.bad();buzz([20,70,20]);showWord(w,"bad");say(t,"bad")};
   if(w.length<game.min)return no(tr(`${game.min} lettres minimum dans cette partie.`,`${game.min} letters minimum in this game.`,`Mínimo ${game.min} letras en esta partida.`));
   path=path&&validPath(path)&&!path.some(i=>ice.has(i))&&path.map(i=>cells[i]).join("")===w?path:(gold>=0&&findPath(w,false,gold))||findPath(w);
   if(w.length<longMin())return no("📏 "+tr(`${longMin()} lettres minimum en ce moment !`,`${longMin()} letters minimum right now!`,`¡Ahora mínimo ${longMin()} letras!`));
   if(found.includes(w)){            // déjà dans ma liste : ni réussite ni erreur, tout passe en bleu
-    SFX.again();if(path)flashPath(path,"again");showWord(`${nice(w)} · ${tr("déjà trouvé","already found")}`,"again");say("");
+    SFX.again();buzz([20,70,20]);if(path)flashPath(path,"again");showWord(`${nice(w)} · ${tr("déjà trouvé","already found")}`,"again");say("");
     const chip=$("fw").querySelector(`[data-w="${w}"]`);
     if(chip){chip.classList.remove("again");void chip.offsetWidth;chip.classList.add("again");setTimeout(()=>chip.classList.remove("again"),1000)}
     return;
@@ -1680,7 +1716,7 @@ function submit(w,path){
   if(DICT&&!DICT.has(w))return no(w+tr(" n'est pas dans le dictionnaire."," is not in the dictionary."));
   found.push(w);const x2=starOn()||(gold>=0&&path.includes(gold)),lu=luckOn(),lk=lu?1+Math.floor(rng(lu.s)()*4):0,mul=(x2?2:1)*(lk||1);
   if(lu){luckUsed=lu.s;if(lk>2)SFX.star();announce(`🎰 × ${lk}`+(lk==1?" · "+tr("pas de chance !","bad luck!"):" !"),lk>1?"good":"")}
-  for(let i=1;i<mul;i++)stars.push(w);saveFound();SFX.ok(w.length);flashPath(path);send({t:"f",len:w.length,...(mul>1?{d:mul-1}:{}),...(lu?{lu:1}:{})});showWord(mul>1?`${nice(w)} +${mul*pts(w)}${multTag(mul)}`:`${nice(w)} +${pts(w)}`,"good");say("");renderMine();
+  for(let i=1;i<mul;i++)stars.push(w);saveFound();SFX.ok(w.length);buzz(25);flashPath(path);send({t:"f",len:w.length,...(mul>1?{d:mul-1}:{}),...(lu?{lu:1}:{})});showWord(mul>1?`${nice(w)} +${mul*pts(w)}${multTag(mul)}`:`${nice(w)} +${pts(w)}`,"good");say("");renderMine();
 }
 function renderMine(){
   $("mc").textContent=found.length?`${found.length} ${tr("mot","word")}${s_(found.length)}`:"";
@@ -1865,7 +1901,7 @@ function applyUI(){
   document.documentElement.lang=UI;for(const f of FIXED)f();
   $("ui").value=UI;
   $("cg").title=tr("Mes autres applications","My other apps","Mis otras aplicaciones");$("cg").setAttribute("aria-label",$("cg").title);
-  showMute();renderPerso();setStatus(lastStatus,$("st").className.replace("status","").trim());say("");renderSeek();renderCover();renderMine();renderPlayers();
+  showMute();showVib();showIns();renderPerso();setStatus(lastStatus,$("st").className.replace("status","").trim());say("");renderSeek();renderCover();renderMine();renderPlayers();
 }
 $("ui").addEventListener("change",()=>{UI=$("ui").value;store.set("lx-ui",UI);applyUI()});
 /* l'état de l'écran, utilisé par la mise en page */
