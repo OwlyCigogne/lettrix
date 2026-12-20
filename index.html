@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="lettrix-version" content="2026-12-20-10">
+<meta name="lettrix-version" content="2026-12-20-11">
 <title>Lettrix entre amis</title>
 <link rel="icon" href="icone-32.png?2" sizes="32x32" type="image/png">
 <link rel="icon" href="icone.svg?2" type="image/svg+xml">
@@ -404,6 +404,11 @@ body.room.live #vb:not([hidden]){display:block}#vb[aria-pressed=false]::after{co
 @keyframes spin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(.55)}100%{transform:rotate(360deg) scale(1)}}
 .tray.star{background:#ffe67a}
 svg.em{display:inline-block;width:1.3em!important;height:1.3em!important;margin:0;vertical-align:-.3em;flex:none}:is(.aw,#hen,#ants,#fxl) svg.em{display:block}.aw i{align-self:center}:is(#snd,#vb) svg.em{width:24px!important;height:24px!important;vertical-align:middle;display:block;margin:auto}
+/* écran de fin : icônes en autocollants sur pastille foncée, lisibles sur le papier clair de toutes les couleurs */
+.aw div{grid-template-columns:44px minmax(0,1fr);column-gap:11px;align-items:center}.aw i,.nr>b>svg.em{background:var(--chip);border-radius:50%}.aw i{width:44px;height:44px;display:grid;place-items:center}
+.aw i svg.em{width:30px!important;height:30px!important}:is(.aw i,.nr>b,.pod+.rxs,.mr+.rxs) svg{filter:drop-shadow(1px 0 0 #fff8e8) drop-shadow(-1px 0 0 #fff8e8) drop-shadow(0 1px 0 #fff8e8) drop-shadow(0 -1px 0 #fff8e8)}
+.nr>b{display:flex;align-items:center;gap:6px}.nr>b>svg.em{box-sizing:border-box;width:38px!important;height:38px!important;padding:6px;margin-right:5px;vertical-align:middle}
+.paper :is(.pod,.mr)+.rxs button{background:var(--chip);--be:var(--deep)}
 .rxi{display:block;width:30px;height:30px;margin:auto}.rx .rxi{width:60px;height:60px}.rxs button:active .rxi{transform:scale(.88)}
 /* total en grand, manche en petit */
 #cxs b small{font:700 .72em Rubik,system-ui,sans-serif;margin-left:4px;color:var(--mute)}.rvc small,.pod .tw small{display:block;font:500 13px/1.3 Rubik,system-ui,sans-serif;color:var(--mute)}.pod .r1 .tw small{color:#140c30}
@@ -2436,7 +2441,7 @@ async function recapImage(d){
   const pics=new Map(),prep=async(pid,mood="")=>{const k=pid+mood;if(pics.has(k))return;pics.set(k,null);
     const im=new Image();im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(cubeSvg(pid&&lookOf(pid),pid?col(pid):"#a9b8cc",mood).replace('width="120" height="156"','width="480" height="624"'));
     try{await im.decode();pics.set(k,im)}catch(e){}};
-  const prepE=async e=>{const k=emKey(e),im=new Image();if(!k||pics.has(k))return;pics.set(k,null);im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="192" height="192">${EMO[k]}</svg>`);try{await im.decode();pics.set(k,im)}catch(e){}},emo=(e,X,Y,s)=>{const im=pics.get(emKey(e));if(im)x.drawImage(im,X,Y,s,s)};
+  const prepE=async e=>{const k=emKey(e),im=new Image();if(!k||pics.has(k))return;pics.set(k,null);im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="192" height="192">${EMO[k]}</svg>`);try{await im.decode();pics.set(k,im)}catch(e){}},emo=(e,X,Y,s,o)=>{const im=pics.get(emKey(e));if(!im)return;x.save();if(o){x.shadowColor="#fff8e8";for(const [a,b] of [[2,0],[-2,0],[0,2],[0,-2]]){x.shadowOffsetX=a;x.shadowOffsetY=b;x.drawImage(im,X,Y,s,s)}}x.restore();x.drawImage(im,X,Y,s,s)};
   await Promise.all([...d.rows.map(p=>prep(p.pid)),...d.board.map(([n])=>prep(pidOf(n))),...d.pod.map(p=>prep(p.pid,podMood(p))),...["👑",...d.awards.map(a=>a.icon)].map(prepE)]);
   const face=(X,Y,h,pid,mood="")=>{const im=pics.get(pid+mood);if(im)x.drawImage(im,X,Y,h*120/156,h)};
 
@@ -2487,7 +2492,7 @@ async function recapImage(d){
       txt(`${p.score} pt${s_(p.score)}`,W-P-42,Y+53,LI(42),NUM,"right")});y+=roundH}
   // titres, deux par ligne
   if(awH){panel(awH,T("Les titres"));const w=(W-2*P-60)/2;d.awards.forEach((a,i)=>{const X=P+20+(i%2)*(w+20),Y=y+72+(i>>1)*126;box(X,Y,w,112,t.bg,{r:18,b:4,sh:0,top:t.bg});
-      emo(a.icon,X+20,Y+30,56);
+      x.beginPath();x.arc(X+48,Y+58,35,0,7);x.fillStyle=t.v.chip;x.fill();emo(a.icon,X+24,Y+34,48,1);
       txt(fit(a.title,w-112,LI(29)),X+92,Y+38,LI(29),NUM);txt(fit(a.names,w-112,R("700 23px")),X+92,Y+66,R("700 23px"),INK);txt(fit(a.why,w-112,R("500 19px")),X+92,Y+92,R("500 19px"),MUTE)});y+=awH}
   // classement général
   if(boardH){panel(boardH,T("Classement général"));const C=[W-P-42,W-P-210,W-P-370];["Total","Victoires","Manches"].forEach((h,i)=>txt(T(h),C[i],y+88,R("700 21px"),MUTE,"right"));
