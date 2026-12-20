@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="lettrix-version" content="2026-12-20-4">
+<meta name="lettrix-version" content="2026-12-20-5">
 <title>Lettrix entre amis</title>
 <link rel="icon" href="icone-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
@@ -272,10 +272,10 @@ summary{cursor:pointer;min-height:32px}.rules summary b{font-family:var(--fun);f
 .pod{display:flex;justify-content:center;align-items:flex-end;gap:8px;margin:4px 0 16px}
 .pod>div{flex:1 1 0;max-width:130px;min-width:0;text-align:center}
 .pod .cu{width:min(84px,90%);margin:0 auto -5px;position:relative}.pod .r1 .cu{width:min(104px,100%);animation:hop 1s ease-in-out infinite}
-.pod .tw{position:relative;background:var(--bg);border:3px solid var(--line);border-radius:6px 6px 10px 10px;padding:8px 4px;height:66px;overflow:hidden}
-.pod .r1 .tw{height:112px;background:var(--tray);color:#140c30}.pod .r2 .tw{height:88px}
+.pod .tw{position:relative;background:var(--bg);border:3px solid var(--line);border-radius:6px 6px 10px 10px;padding:8px 4px;height:82px;overflow:hidden}
+.pod .r1 .tw{height:124px;background:var(--tray);color:#140c30}.pod .r2 .tw{height:102px}
 .pod b{display:block;font:400 24px/1.1 var(--fun);color:var(--tray)}.pod .r1 b{color:#140c30;font-size:30px}
-.pod strong{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pod .ttl{font-size:12.5px;line-height:1.25;margin-bottom:4px;min-height:2.5em}
+.pod strong{display:block;font-size:15px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pod .ttl{font-size:12.5px;line-height:1.25;margin-bottom:4px;min-height:2.5em}
 /* révélation des mots : la grille raconte la manche, puis les résultats s'affichent */
 #rv{margin-top:14px}#rvp{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px}
 .rvc{position:relative;text-align:center;background:var(--card);border:3px solid var(--line);border-radius:14px;padding:6px 4px;transition:border-color .15s}
@@ -1105,12 +1105,39 @@ const ROUNDS=[0,3,5,10];
 const validMatch=m=>m&&typeof m=="object"&&ROUNDS.includes(m.n)&&Number.isInteger(m.k)&&m.k>=1;
 /* identifiant gardé pendant la vie de l'onglet : recharger la page ne crée pas un deuxième joueur */
 function tabId(){try{let v=sessionStorage.getItem("lx-id");if(!v){v=rid();sessionStorage.setItem("lx-id",v)}return v}catch(e){return rid()}}
+/* place dans le salon, retenue par le navigateur : revenir par le lien dans un nouvel onglet rend la même place (même salon, même prénom).
+   own = page qui occupe la place ; la dernière ouverte gagne, l'ancienne s'efface */
+function keepSeat(){if(roomCode&&!isHost&&myId)store.set("lx-seat",{code:roomCode,id:myId,n:myName(),own:OWN,at:Date.now()})}
+function seatId(code){
+  const s=store.get("lx-seat",null);let id=tabId();
+  if(s&&s.code===code&&typeof s.id=="string"&&s.n===myName()&&Date.now()-s.at<HOST_KEEP){id=s.id;try{sessionStorage.setItem("lx-id",id)}catch(e){}}
+  return id;
+}
+const seatLost=()=>{const s=store.get("lx-seat",null);return !!s&&!!roomCode&&!isHost&&s.code===roomCode&&s.id===myId&&s.own!==OWN};
+addEventListener("storage",e=>{if(e.key!="lx-seat"||!seatLost())return;
+  const c=roomCode;leaveRoom();$("code").value=c;say(tr("Ta partie continue dans un autre onglet.","Your game goes on in another tab.","Tu partida sigue en otra pestaña."))});
+/* côté hôte : quelqu'un revient depuis un autre navigateur ou appareil. On lui rend la place du même prénom si elle ne répond plus,
+   et seulement si elle s'est tue avant ou juste au moment de son arrivée : deux vraies personnes au même prénom restent séparées */
+const born=new Map(),heard=new Map();let calm=0;
+function sumRow(a,b){for(const f of ["t","m","v","w","u","d"])a[f]=(a[f]||0)+(b[f]||0);a.best=Math.max(a.best||0,b.best||0);if((b.ll||0)>(a.ll||0)){a.ll=b.ll;a.lw=b.lw}return a}
+function seatBack(pid){
+  const p=S.p[pid],now=Date.now();if(!p||pid=="host"||p.off||!p.q||!born.has(pid)||now<calm)return false;
+  const q=Object.keys(S.p).find(k=>k!=="host"&&k!==pid&&S.p[k].q===p.q&&now-(heard.get(k)||0)>9000&&(heard.get(k)||0)<born.get(pid)+3000);if(!q)return false;
+  const o=S.p[q],from=p.n;born.delete(pid);delete S.p[q];seen.delete(q);ups.delete(q);
+  const to=Object.entries(S.p).some(([k,x])=>k!==pid&&x.n===p.q)?o.n:p.q;
+  for(const n of new Set([o.n,from]))if(n!==to&&S.b[n]){S.b[to]=S.b[to]?sumRow(S.b[to],S.b[n]):S.b[n];delete S.b[n]}
+  p.n=to;p.s=(p.s||0)+(o.s||0);p.c=(p.c||0)+(o.c||0);p.j=Math.max(p.j||0,o.j||0);
+  for(const f of ["o","h","st","im","z","hi","go","lu"])if(p[f]==null&&o[f]!=null)p[f]=o[f];
+  if(S.g&&o.w&&o.w.r===S.g.id){p.kw=o.w;p.w=joinWords(p.w,o.w)}
+  return true;
+}
+const joinWords=(a,b)=>!b||a&&a.r!==b.r?a:!a?b:{...a,l:[...new Set([...b.l,...a.l])],...(a.d||b.d?{d:[...b.d||[],...a.d||[]]}:{})};
 /* côté hôte : prénoms uniques, car le tableau des scores est rangé par prénom */
 function setProfile(p,d,pid){
   const base=cleanName(d.n)||"Joueur";let n=base,i=2;
   while(Object.entries(S.p).some(([q,o])=>q!==pid&&o.n===n))n=base.slice(0,17)+" "+i++;
   if(p.n&&p.n!==n&&S.b[p.n]&&!S.b[n]){S.b[n]=S.b[p.n];delete S.b[p.n]}
-  p.n=n;p.k=validCol(d.k)?d.k:null;p.v=cleanPhrase(d.v);p.a=validLook(d.a)?d.a:null;p.i=validVoice(d.i)&&!Object.entries(S.p).some(([q,o])=>q!==pid&&o&&!o.off&&o.i===d.i)?d.i:null;   // premier arrivé, premier servip.e=validEf(d.e)?d.e:0;
+  p.n=n;p.q=base;p.k=validCol(d.k)?d.k:null;p.v=cleanPhrase(d.v);p.a=validLook(d.a)?d.a:null;p.i=validVoice(d.i)&&!Object.entries(S.p).some(([q,o])=>q!==pid&&o&&!o.off&&o.i===d.i)?d.i:null;   // premier arrivé, premier servip.e=validEf(d.e)?d.e:0;
 }
 
 let lastStatus="Hors salon";
@@ -1131,7 +1158,7 @@ async function awake(){
   try{const w=wake=await navigator.wakeLock.request("screen");w.addEventListener("release",()=>{if(wake===w)wake=null});if(!roomCode)w.release()}catch(e){wake=null}
 }
 /* retour sur la page : si plus rien n'arrive, la connexion est morte sans le dire ; on la relance */
-document.addEventListener("visibilitychange",()=>{if(document.hidden||!roomCode)return;awake();
+document.addEventListener("visibilitychange",()=>{if(document.hidden||!roomCode)return;if(seatLost())return joinRoom(roomCode);awake();
   setTimeout(()=>{if(cli&&roomCode&&Date.now()-lastIn>6000&&(!isHost||Object.keys(S.p).length>1))cli.kick()},3500)});
 /* recherche d'un salon : on n'abandonne pas tant que la personne n'annule pas */
 function renderSeek(){
@@ -1253,7 +1280,8 @@ function resumeRoom(){
   S={g:validGame(r.S.g)?r.S.g:null,p:r.S.p,b:r.S.b&&typeof r.S.b=="object"?r.S.b:{},bk:Number.isFinite(r.S.bk)?r.S.bk:0,m:validMatch(r.S.m)?r.S.m:null,c:validCfg(r.S.c)?r.S.c:readCfg(),a:r.S.a||null};
   mode=S.c.x?1:0;if(S.c.pw)powers=cleanPw(S.c.pw);
   const c=S.c;$("du").value=c.dur;$("mi").value=c.min;$("rd").value=c.rounds;$("lg").value=lang2(c.lang);$("gq").value=gridQ(c.q);
-  for(const k of Object.keys(S.p))if(k!="host")seen.set(k,Date.now());   // les amis ont 15 s pour se manifester
+  born.clear();heard.clear();calm=Date.now()+9000;
+  for(const k of Object.keys(S.p))if(k!="host"){seen.set(k,Date.now());heard.set(k,Date.now())}   // les amis ont 15 s pour se manifester
   if(!nm.value)nm.value=cleanName(S.p.host.n);
   openRoom(r.code);say("Te revoilà ! Ton salon et les scores sont là.","good");return true;
 }
@@ -1277,7 +1305,8 @@ function openRoom(code){
       if(old)c.publish(TOPIC+old+"/down",moveMsg(code),{retain:true});       // l'ancien lien mène au nouveau salon
       broadcast()},
     (topic,d)=>{const pid=typeof d.from=="string"?d.from.slice(0,24):"";if(!pid||pid=="host")return;
-      const isNew=!S.p[pid];seen.set(pid,Date.now());if(!isNew)delete S.p[pid].off;
+      const isNew=!S.p[pid];seen.set(pid,Date.now());if(!isNew)delete S.p[pid].off;else if(d.t!="bye")born.set(pid,Date.now());
+      heard.set(pid,Date.now());
       if(Number.isFinite(d.q)&&d.t!="w"){if(d.q<=(ups.get(pid)||0))return;ups.set(pid,d.q)}
       if(d.t=="ping"){if(isNew)handle(pid,{...d,t:"hi"});else if(validVoice(d.i)&&S.p[pid].i!==d.i)setProfile(S.p[pid],d,pid);return}   // le son voulu s'est peut-être libéré
       handle(pid,d)});
@@ -1285,8 +1314,9 @@ function openRoom(code){
   let beat=Date.now();
   timers.push(setInterval(()=>{          // battement de cœur + départs
     const now=Date.now();
-    if(now-beat>9000)for(const k of Object.keys(S.p))seen.set(k,now);   // c'est l'hôte qui s'était absenté, pas les joueurs
+    if(now-beat>9000){calm=now+9000;for(const k of Object.keys(S.p))seen.set(k,now)}   // c'est l'hôte qui s'était absenté, pas les joueurs
     beat=now;
+    for(const k of Object.keys(S.p))seatBack(k);
     for(const k of Object.keys(S.p))if(k!="host"&&now-(seen.get(k)||0)>15000){
       // parti après avoir rendu ses mots : on garde son score jusqu'à la manche suivante
       if(S.g&&S.bk!==S.g.id&&((S.p[k].w&&S.p[k].w.r===S.g.id)||chaosLive()))S.p[k].off=1;   // un téléphone en veille garde ses points, sa jauge et son pouvoir
@@ -1297,8 +1327,8 @@ function openRoom(code){
 }
 function joinRoom(code){
   code=norm(code).slice(0,6);if(code.length<4)return say("Entre le code du salon (5 caractères).","bad");
-  if(roomCode&&!isHost)send({t:"bye"});
-  leaveRoom();isHost=false;myId=tabId();roomCode=code;setStatus("Connexion au relais…");say("");setHash(code);renderSeek();
+  if(roomCode&&!isHost&&roomCode!==code)send({t:"bye"});
+  leaveRoom();isHost=false;myId=seatId(code);roomCode=code;keepSeat();setStatus("Connexion au relais…");say("");setHash(code);renderSeek();
   cli=connect("down",()=>{if(!gotState)setStatus("Recherche du salon…");send({t:"hi",...profile()})},
     (topic,d)=>{if(d.t=="mv")return moved(d,code);
       if(!roomCode)return;
@@ -1327,7 +1357,7 @@ function send(msg){
 }
 function validGame(g){return g&&typeof g=="object"&&Number.isFinite(g.id)&&Number.isFinite(g.seed)&&Number.isFinite(g.start)&&[60,120,180,240].includes(g.dur)&&(g.min===undefined||[3,4,5].includes(g.min))}
 const wordList=l=>Array.isArray(l)?l.slice(0,200).filter(x=>typeof x=="string").map(norm).filter(x=>x.length>=3&&x.length<=16):[];
-function cleanPlayers(){for(const k in S.p){const q=S.p[k];q.w=null;q.c=0;q.r=0;for(const f of ["s","j","o","h","st","im","ik","iz","z","fg","lg","an","he","hi","go","lu"])delete q[f]}}
+function cleanPlayers(){for(const k in S.p){const q=S.p[k];q.w=null;q.c=0;q.r=0;for(const f of ["kw","s","j","o","h","st","im","ik","iz","z","fg","lg","an","he","hi","go","lu"])delete q[f]}}
 function handle(pid,d){               // côté hôte uniquement
   if(!isHost||!d||typeof d!="object")return;
   if(d.t=="x"){                       // réaction : relayée telle quelle, sans toucher à la partie
@@ -1346,8 +1376,8 @@ function handle(pid,d){               // côté hôte uniquement
     if(chaosLive()){if(d.lu)delete p.lu;chaosWord(pid,p,len,d.d);broadcast()}
     return;
   }
-  if(d.t=="hi"||d.t=="n")setProfile(p,d,pid);
-  else if(d.t=="w"&&S.g&&d.r===S.g.id)p.w={r:d.r,l:wordList(d.l),...(S.g.x?{d:wordList(d.d)}:{})};
+  if(d.t=="hi"||d.t=="n"){setProfile(p,d,pid);seatBack(pid)}
+  else if(d.t=="w"&&S.g&&d.r===S.g.id)p.w=joinWords({r:d.r,l:wordList(d.l),...(S.g.x?{d:wordList(d.d)}:{})},p.kw);
   else if(d.t=="o"){if(!S.g||!S.g.x||d.r!==S.g.id||!Array.isArray(p.o)||!chaosLive())return;chaosUse(pid,p,d.k?1:0)}
   else if(d.t=="r"){if(S.g&&Date.now()<S.g.start+S.g.dur*1000)return;p.r=d.v?1:0}
   else if((d.t=="go"||d.t=="reset"||d.t=="cfg"||d.t=="stop")&&pid!="host")return;   // réservé à l'hôte
@@ -1860,7 +1890,7 @@ $("cp").addEventListener("click",async()=>{
   const link=location.href.split("#")[0]+"#"+roomCode;
   try{await navigator.clipboard.writeText(link);say(tr("Lien copié : ","Link copied: ")+link,"good")}catch(e){say(tr("Lien à envoyer : ","Link to send: ")+link)}
 });
-nm.addEventListener("change",()=>{const v=cleanName(nm.value);nm.value=v;store.set("lx-name",v);shareProfile()});
+nm.addEventListener("change",()=>{const v=cleanName(nm.value);nm.value=v;store.set("lx-name",v);keepSeat();shareProfile()});
 
 function tick(){
   if(!game){phase="idle";return}
@@ -2041,7 +2071,7 @@ function awardsHTML(){const a=awards();if(!a.length)return"";const me=S.p[myId]&
 /* « 14 mots trouvés », et combien ont été trouvés aussi par d'autres */
 function countLabel(p){const n=p.list.length,d=p.list.filter(x=>x.st=="dup").length;
   return tr(`${n} mot${s_(n)} trouvé${s_(n)}`,`${n} word${s_(n)} found`,`${n} palabra${s_(n)} encontrada${s_(n)}`)+(d?tr(`, dont ${d} en commun`,`, ${d} shared`,`, ${d} en común`):"")}
-function verdictHTML(){const v=verdict();return v?`<div class="verdict${v.fin?" final":""}"><b>${esc(v.title)}</b>${esc(v.text)}</div>`:""}
+function verdictHTML(){const v=verdict();return v?`<div class="verdict${v.fin?" final":""}"><b>${esc(v.title).replace(/ ([!?:])/g,"\u00a0$1")}</b>${esc(v.text).replace(/ ([!?:»])/g,"\u00a0$1")}</div>`:""}
 const roundLabel=()=>S.m?`${tr("Manche","Round")} ${S.m.k}${S.m.n?"/"+S.m.n:""}${game&&game.x?" · "+T("Chaos"):""}`:"";
 function renderMatch(){
   renderTabs();
@@ -2055,7 +2085,7 @@ function renderMatch(){
   $("go").disabled=live||!roomCode;
   if(goArmed&&!live)$("go").textContent=T("Lancer sans attendre ?");
   $("ry").hidden=isHost;$("ry").disabled=live||!me;
-  const ok=!!(me&&me.r),rh=ok?`✔ ${tr("Tu es prêt(e) !","You're ready!","¡Estás listo/a!")}<small>${tr("On attend que l'hôte lance. Toucher pour annuler.","Waiting for the host to start. Tap to cancel.","Esperando a que empiece el anfitrión. Toca para cancelar.")}</small>`:tr("Je suis prêt(e) !","I'm ready!","¡Estoy listo/a!");
+  const ok=!!(me&&me.r),rh=ok?`✓ ${tr("Tu es prêt(e) !","You're ready!","¡Estás listo/a!")}<small>${tr("On attend que l'hôte lance. Toucher pour annuler.","Waiting for the host to start. Tap to cancel.","Esperando a que empiece el anfitrión. Toca para cancelar.")}</small>`:tr("Je suis prêt(e) !","I'm ready!","¡Estoy listo/a!");
   for(const id of ["ry","ry2"]){const b=$(id);if(b.dataset.h!==rh){b.dataset.h=rh;b.innerHTML=rh}b.setAttribute("aria-pressed",String(ok))}
   $("ry2").hidden=isHost||live||!me||!roomCode||rvOn();
   const c=isHost?readCfg():S.c;$("cf").hidden=isHost||!c;$("opb").hidden=!isHost;
@@ -2063,7 +2093,7 @@ function renderMatch(){
   if(c)$("cf").textContent=tr("Réglages de l'hôte : ","Host settings: ","Ajustes del anfitrión: ")+cfg;
   const ob=isHost?`<i aria-hidden="true">▾</i>${tr("Réglages","Settings","Ajustes")}<small>${cfg}</small>`:"";if($("opb").dataset.h!==ob){$("opb").dataset.h=ob;$("opb").innerHTML=ob}
   const rs=live||!guests?"":(wait.length?tr(`Prêts : ${guests-wait.length} sur ${guests}`,`Ready: ${guests-wait.length} of ${guests}`,`Listos: ${guests-wait.length} de ${guests}`):T(isHost?"Tout le monde est prêt, tu peux lancer !":"Tout le monde est prêt, l'hôte peut lancer."))
-    +`<div class="rdl">${Object.entries(S.p).filter(([k,p])=>k!="host"&&p&&!p.off).map(([k,p])=>`<span class="r${p.r?" ok":""}">${badge(k)}${esc(cleanName(p.n)||T("Joueur"))} ${p.r?`<b aria-label="${tr("prêt","ready","listo")}">✔</b>`:`<i aria-label="${tr("pas encore prêt","not ready yet","aún no")}">…</i>`}</span>`).join("")}</div>`;
+    +`<div class="rdl">${Object.entries(S.p).filter(([k,p])=>k!="host"&&p&&!p.off).map(([k,p])=>`<span class="r${p.r?" ok":""}">${badge(k)}${esc(cleanName(p.n)||T("Joueur"))} ${p.r?`<b aria-label="${tr("prêt","ready","listo")}">✓</b>`:`<i aria-label="${tr("pas encore prêt","not ready yet","aún no")}">…</i>`}</span>`).join("")}</div>`;
   if($("rs").dataset.h!==rs){$("rs").dataset.h=rs;$("rs").innerHTML=rs}
   $("mn").textContent=game?[roundLabel(),T(wordsLabel(game.lang)),T(game.min+" lettres min.")].filter(Boolean).join(" · "):"";
 }
