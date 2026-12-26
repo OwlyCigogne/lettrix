@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="lettrix-version" content="2026-12-20-12">
+<meta name="lettrix-version" content="2026-12-26-1">
 <title>Lettrix entre amis</title>
 <link rel="icon" href="icone-32.png?2" sizes="32x32" type="image/png">
 <link rel="icon" href="icone.svg?2" type="image/svg+xml">
@@ -37,7 +37,7 @@ main{max-width:1240px;margin:0 auto;padding:16px;display:grid;grid-template-colu
 .cell{aspect-ratio:1;background:var(--cube);color:var(--cubeInk);border-radius:16px;display:grid;place-items:center;font-weight:800;font-size:clamp(28px,7vw,54px);box-shadow:inset 0 -6px 0 #d9d1bc,0 3px 0 rgba(0,0,0,.18);cursor:pointer;position:relative}
 .gw{position:relative;isolation:isolate}
 /* ordre des couches : case, puis trait, puis lettre. Ne pas mettre de transform sur .cell, la lettre repasserait sous le trait */
-.cell .l,.cell .u{z-index:2}.cell .l{position:relative}
+.cell .l{position:relative;z-index:2}
 .arrows{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none;overflow:visible}
 .arrows path{fill:#fff;stroke:var(--line);stroke-width:5;stroke-linejoin:round;paint-order:stroke}
 .wd{height:46px;line-height:46px;text-align:center;font-size:36px;font-weight:800;letter-spacing:2px;white-space:nowrap;overflow:hidden}
@@ -64,7 +64,6 @@ html[lang=es] .wd:empty::before{content:"Desliza sobre las letras"}
 .cell.on .l{animation:pop .18s}
 .cell.hint{background:#ffe7a1}.cell.okc{background:#c4f0d5;box-shadow:inset 0 -6px 0 #8fd3ab}
 .cell.first::after{content:"";position:absolute;inset:5px 5px 10px;border-radius:12px;border:3px solid currentColor;opacity:.75}
-.cell .u{position:absolute;bottom:8%;width:28%;height:4px;border-radius:2px;background:currentColor;opacity:.45}
 .cover{position:absolute;inset:14px;border-radius:14px;background:rgba(13,26,51,.9);display:grid;place-items:center;text-align:center;padding:20px}
 .cover b{font-size:72px;line-height:1;color:var(--num);display:block}
 .cover[hidden]{display:none}
@@ -235,7 +234,7 @@ input,select{border:3px solid var(--line);border-radius:14px}
 .cell.gold:not(.on){background:#ffc928;box-shadow:inset 0 3px 0 #fff0a8,inset 0 -6px 0 #d18f00}
 .cell.tip1:not(.on),.cell.tip2:not(.on){background:#c9b8ff;box-shadow:inset 0 3px 0 #fff,inset 0 -6px 0 #9478e0}
 .cell.tip1::before,.cell.tip2::before{content:"1";position:absolute;top:4%;left:9%;font-size:.36em;line-height:1.2;z-index:3}.cell.tip2::before{content:"2"}
-.grid.fog .cell .l,.grid.fog .cell .u{filter:blur(13px);transition:filter .15s}.grid.fog .cell.clr .l,.grid.fog .cell.clr .u,.grid.fog .cell.on .l,.grid.fog .cell.on .u{filter:none}
+.grid.fog .cell .l{filter:blur(13px);transition:filter .15s}.grid.fog .cell.clr .l,.grid.fog .cell.on .l{filter:none}
 .grid.fog .cell:not(.clr):not(.on){background:#d6d3de}
 .grid.ants .cell .l{rotate:16deg;animation:wig .32s ease-in-out infinite alternate}.grid.ants .cell:nth-child(even) .l{rotate:-20deg;animation-duration:.41s}.grid.ants .cell:nth-child(3n) .l{rotate:34deg;animation-duration:.27s}
 @keyframes wig{from{transform:translate(-9%,5%) rotate(-12deg)}to{transform:translate(9%,-6%) rotate(12deg)}}
@@ -398,7 +397,7 @@ body.room.live #vb:not([hidden]){display:block}#vb[aria-pressed=false]::after{co
 #cxb span{position:relative}
 #ca{min-height:24px;line-height:24px;margin-top:4px;text-align:center;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ca.bad{color:#ffab97}#ca.good{color:var(--ok)}
-.cell.ink .l,.cell.ink .u{opacity:0}
+.cell.ink .l{opacity:0}
 .cell.ink::before{content:"";position:absolute;inset:7% 9% 12% 7%;background:#1a1030;border-radius:47% 53% 38% 62%/55% 42% 58% 45%;box-shadow:inset 8px 8px 0 -3px #43307a;z-index:3}
 .gw.spin{animation:spin .56s ease-in-out;pointer-events:none}
 @keyframes spin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(.55)}100%{transform:rotate(360deg) scale(1)}}
@@ -1858,7 +1857,7 @@ function roll(seed,lang){const r=rng(seed);const d=(lang=="en"?DICE_EN:lang=="es
 const G=$("g");
 function drawGrid(){
   const L=cells.length?cells:Array(16).fill("");
-  G.innerHTML=L.map((c,i)=>`<div class="cell${c=="QU"?" q":""}" data-i="${i}"><span class="l">${c=="QU"?"Qu":esc(c)}</span>${"MWNZ".includes(c)&&c?'<span class="u"></span>':""}</div>`).join("");
+  G.innerHTML=L.map((c,i)=>`<div class="cell${c=="QU"?" q":""}" data-i="${i}"><span class="l">${c=="QU"?"Qu":esc(c)}</span></div>`).join("");
 }
 const near=(a,b)=>a!=b&&Math.abs(a%4-b%4)<=1&&Math.abs((a>>2)-(b>>2))<=1;
 function findPath(w,all,need=-1){   // all : sans tenir compte des cases gelées ; need : case par laquelle il faut passer
