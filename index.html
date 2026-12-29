@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="lettrix-version" content="2026-12-26-1">
+<meta name="lettrix-version" content="2026-12-29-1">
 <title>Lettrix entre amis</title>
 <link rel="icon" href="icone-32.png?2" sizes="32x32" type="image/png">
 <link rel="icon" href="icone.svg?2" type="image/svg+xml">
@@ -114,6 +114,7 @@ dialog.flat{position:fixed;inset:0;margin:auto;height:fit-content;z-index:50}
 .cnt{font-size:15px;font-weight:500;color:var(--mute);margin-top:-4px}
 .you{font-size:12px;color:var(--mute);font-weight:400}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.mh{margin:14px 0 6px;font-size:15px}.mh small{margin-left:6px;font-weight:500;opacity:.7}.mb{width:100%;margin-top:12px}
 .status{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
 .status i{width:8px;height:8px;border-radius:50%;background:#888}.status.live i{background:var(--ok)}.status.err i{background:var(--acc)}
 .rules{max-width:1240px;margin:0 auto;padding:0 16px 32px;color:var(--mute);font-size:14px}
@@ -2322,6 +2323,8 @@ $("rd").addEventListener("change",renderMatch);
 $("opb").addEventListener("click",()=>$("opb").setAttribute("aria-expanded",String($("opb").getAttribute("aria-expanded")!="true")));
 /* on ne redessine la liste que si elle a changé : sinon un toucher en cours, sur un mot, se perdait */
 let plHTML="";
+/* fin de manche : la manche dont on a déplié tous les mots ratés */
+let missOpen=null;const missChip=w=>`<button type="button" class="chip" data-w="${esc(w)}">${esc(nice(w))}<small>${pts(w)}</small></button>`;
 function setPl(h){if(h!==plHTML){plHTML=h;$("pl").innerHTML=h}}
 function renderPlayers(){
   setView();renderBoard();renderMatch();showBestOnCover();
@@ -2336,8 +2339,9 @@ function renderPlayers(){
       <div class="chips">${p.list.length?p.list.map(x=>`<button type="button" class="chip ${x.st}" data-w="${esc(x.w)}">${esc(nice(x.w))}<small>${x.pts||""}${multTag(x.k)}</small></button>`).join(""):`<span class="note">${T("Aucun mot.")}</span>`}</div></div>`).join("")
       +(waiting?`<p class="note">${tr(`En attente de ${waiting} joueur${s_(waiting)}`,`Waiting for ${waiting} player${s_(waiting)}`,`Esperando a ${waiting} jugador${waiting==1?"":"es"}`)}…</p>`:"")
       +`<p class="note">${T("Touche un mot pour voir sa définition.")}</p>`
-      +(()=>{const all=possible();if(!all)return"";const got=new Set(r.flatMap(p=>p.list.map(x=>x.w)));const miss=all.filter(w=>!got.has(w)).slice(0,12);
-        return `<p class="note">${tr(`Cette grille contenait ${all.length} mots.`,`This grid had ${all.length} words.`,`Este tablero tenía ${all.length} palabras.`)}${miss.length?tr(" Les plus longs que personne n'a trouvés :"," The longest ones nobody found:"):""}</p>`+(miss.length?`<div class="chips" style="margin-top:6px">${miss.map(w=>`<button type="button" class="chip" data-w="${esc(w)}">${esc(nice(w))}<small>${pts(w)}</small></button>`).join("")}</div>`:"")})());
+      +(()=>{const all=possible();if(!all)return"";const got=new Set(r.flatMap(p=>p.list.map(x=>x.w)));const rest=all.filter(w=>!got.has(w)),open=missOpen==game.id,miss=open?rest:rest.slice(0,12);
+        return `<p class="note">${tr(`Cette grille contenait ${all.length} mots.`,`This grid had ${all.length} words.`,`Este tablero tenía ${all.length} palabras.`)}${!miss.length?"":open?tr(` Les ${rest.length} que personne n'a trouvés :`,` The ${rest.length} nobody found:`,` Las ${rest.length} que nadie encontró:`):tr(" Les plus longs que personne n'a trouvés :"," The longest ones nobody found:")}</p>`+(open?[...new Set(rest.map(w=>w.length))].map(n=>[n,rest.filter(w=>w.length==n)]).map(([n,l])=>`<h4 class="mh">${n} ${tr("lettres","letters","letras")}<small>${l.length}</small></h4><div class="chips">${l.map(missChip).join("")}</div>`).join(""):miss.length?`<div class="chips" style="margin-top:6px">${miss.map(missChip).join("")}</div>`:"")
+          +(rest.length>12?`<button type="button" class="alt mb" id="mob" aria-expanded="${open}">${open?tr("Réduire la liste","Show fewer","Reducir la lista"):tr(`Voir les ${rest.length} mots ratés`,`See all ${rest.length} missed words`,`Ver las ${rest.length} palabras no encontradas`)}</button>`:"")})());
   }else{
     $("pt").textContent=T("Joueurs");
     const ps=peerList();
@@ -2345,7 +2349,7 @@ function renderPlayers(){
       +(!roomCode?`<p class="note">${T("Crée ou rejoins un salon pour jouer.")}</p>`:ps.length<2?`<p class="note">${T("Personne d'autre pour l'instant. Envoie le lien à tes amis.")}</p>`:""));
   }
 }
-$("pl").addEventListener("click",e=>{const b=e.target.closest("button[data-w]");if(!b||!game)return;openWord(b.dataset.w)});
+$("pl").addEventListener("click",e=>{if(game&&e.target.closest("#mob")){const y=scrollY,h=document.documentElement;h.style.overflowAnchor="none";setTimeout(()=>h.style.overflowAnchor="",400);missOpen=missOpen==game.id?null:game.id;renderPlayers();const m=$("mob");if(m){m.focus({preventScroll:true});if(missOpen==null)m.scrollIntoView({block:"center"});else scrollTo(0,y)}return}const b=e.target.closest("button[data-w]");if(!b||!game)return;openWord(b.dataset.w)});
 
 /* fiche d'un mot : définition prise sur le Wiktionnaire (seul le mot touché est envoyé) */
 let wfToken=0;const defs=new Map();
