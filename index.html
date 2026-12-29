@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="lettrix-version" content="2026-12-29-4">
+<meta name="lettrix-version" content="2026-12-29-5">
 <title>Lettrix entre amis</title>
 <link rel="icon" href="icone-32.png?2" sizes="32x32" type="image/png">
 <link rel="icon" href="icone.svg?2" type="image/svg+xml">
@@ -49,7 +49,8 @@ html[lang=es] .wd:empty::before{content:"Desliza sobre las letras"}
 .wd.good{color:var(--ok);animation:pop .25s}.wd.bad{color:#ff8f78;animation:shake .3s}
 .say .msg{text-align:center;margin:0 0 8px;height:24px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #rh{width:100%;margin-bottom:8px}:is(#mks,#dyb){width:100%;margin-top:10px}:is(#mks,#dyb) small{display:block;font:400 13px/1.3 Rubik,system-ui,sans-serif;opacity:.8}
-body.solo :is(.cdb,#cp,#sah){display:none}body.day :is(#opb,#flds,#go,#pwl,#scp,#tbC){display:none!important}body:not(.day.done) #dsr{display:none}#dsr{width:100%}
+body.solo :is(.cdb,#cp,#sah){display:none}body.day :is(#opb,#flds,#go,#pwl,#scp,#tbC){display:none!important}body:not(.day.done) :is(#dsr,#lbp){display:none}#dsr{width:100%}
+.lb{list-style:none;margin:10px 0 0;padding:0}.lb li{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px}.lb li.me{background:var(--bg)}.lb li>b{min-width:1.6em;text-align:right;font:400 18px/1 var(--fun);color:var(--num)}.lb .nn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb strong{font-variant-numeric:tabular-nums}.lb .gap{justify-content:center;padding:0}.lb button{padding:4px 10px;min-height:36px}.lbf{justify-content:space-between;margin-top:12px}#lbp .wide{width:100%;margin-top:12px}#lbp .lw{font-size:14px;opacity:.75;padding:10px 4px}#ldn{width:100%;min-height:50px}
 .wd.again{color:#7fd0ff;animation:nod .35s}
 .chip.again{animation:ring 1s;background:#7fd0ff;color:#140c30}
 @keyframes nod{0%,100%{transform:translateY(0)}35%{transform:translateY(5px)}70%{transform:translateY(-2px)}}
@@ -164,7 +165,7 @@ body:not(.room):not(.done) .inroom{display:none}
   .big{font-size:34px}
   #mk{flex:1 1 100%}#code{flex:1 1 120px;width:auto}
   #out .you{flex:1 1 100%;text-align:center}
-  body.room.done #res{order:-1}
+  body.room.done :is(#res,#lbp){order:-1}
   body.room:not(.live){padding-bottom:190px}
   body.room:not(.live) .cta{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--card);box-shadow:0 -8px 24px rgba(0,0,0,.35)}
   .cta button{width:100%;min-height:52px;font-size:18px}
@@ -613,6 +614,7 @@ html.paper .cell[class]{box-shadow:0 3px 0 var(--e,var(--cube2)),2px 5px 5px rgb
       <p class="msg" id="m2" aria-live="polite" style="margin-bottom:0;overflow-wrap:anywhere"></p>
       <p class="note" id="hint">Une personne crée le salon et envoie le lien (ou le code) aux autres. Aucun compte nécessaire.</p>
     </div>
+    <div class="panel" id="lbp"></div>
     <div class="panel inroom" id="res">
       <h2 id="pt">Joueurs</h2>
       <div id="pl"></div>
@@ -1299,6 +1301,7 @@ function dropGame(){                  // plus de manche à l'écran : retour à 
 }
 /* keep : salon fermé par l'hôte ; on reste à l'écoute, au cas où il en ouvre un autre */
 function leaveRoom(keep){
+  lbClose();
   for(const t of timers)clearInterval(t),clearTimeout(t);timers=[];
   if(!keep){try{cli&&cli.end()}catch(e){}cli=null}
   try{wake&&wake.release()}catch(e){}if($("ld").open)$("ld").close();
@@ -1344,7 +1347,7 @@ function openLeave(next){
   $("ldb").innerHTML=l.join("");$("ld").dataset.next=next||"";if(!$("ld").open)$("ld").showModal();
 }
 $("ld").addEventListener("click",e=>{
-  const b=e.target.closest("[data-l]");if(!b)return;const a=b.dataset.l,next=$("ld").dataset.next;$("ld").close();if(a=="day")return startDay();
+  const b=e.target.closest("[data-l]");if(!b)return;const a=b.dataset.l,next=$("ld").dataset.next;$("ld").close();if(a=="day")return startDay();if(a=="lbj")return lbJoin($("ldn").value);if(a=="lba")return lbUnlock($("ldn").value);if(a=="lbr"&&lb)return lbSend(Math.max(Date.now(),...[...lb.rows.values()].map(x=>x.at)),[]);if(a.startsWith("lbx:")&&lb)return lbSend(lb.mk.r,[...new Set([...lb.mk.b,a.slice(4)])]);
   if(a=="quit")quitRoom();
   else if(a=="next"){quitRoom();joinRoom(next)}
   else if(a=="stop"||a=="mode"){if(!isHost)return;if(a=="mode")mode=modeNow()?0:1;send({t:"stop"});showTab(false);
@@ -1435,6 +1438,108 @@ $("dsr").addEventListener("click",async()=>{
   try{await navigator.clipboard.writeText(t);dayCopied=Date.now();renderMatch();setTimeout(renderMatch,2600)}catch(e){say(t)}
 });
 let dayCopied=0;
+/* classement du jour : un message gardé par joueur sur les relais, sans serveur. Chaque appareil recompte les points à partir des mots (jamais affichés).
+   Remise à zéro : seul un ordre signé est accepté ; la clé qui signe est chiffrée ici par le code de gestion. */
+const LB={pub:"BGwBtHa7Wdl5iY5BQxHOZNPEASfnV3WyEih42aXWCuxyFiYgN1dShCi/yIcLJdeVETehJ42mnlxn3DNIuqWyQFA=",salt:"BCKcs0l8ypRLOsByYVEu9A==",iv:"hsandjnf+ArFdMZt",ct:"MAnKt2mH0ebeMc1m7TpKkiel3bCkW/59Cdkfx3Fl6t+LVcOJlMe8OTaRHdhwrYCLsEGVZdp149ycu6A+5RGTvU0i81YzFW8P43lodEpGwaO6lyAIjFdUAX9gsCyX3cGU1qfMB/A6xfrLgv/A5D5rjcFMx0f1qGoJKQdCxy5Wv4zPYebehzxWmLUboyW/Qc7z1c8Fj4gzMXaG2A=="};
+const LBX=location.hostname=="localhost"?"essai/":"",lbTopic=(d,l)=>TOPIC+LBX+"jour/"+d+"/"+l+"/",LBO={retain:true,qos:1,properties:{messageExpiryInterval:172800}};
+const lbId=()=>{let i=store.get("lx-lb-id",null);if(typeof i!="string"||!/^[a-z0-9]{8,16}$/.test(i)){i=rid();store.set("lx-lb-id",i)}return i};
+const lbName=s=>cleanName(String(s||"").replace(/[\u202a-\u202e\u2066-\u2069\u200b-\u200f]/g,"").replace(/[\u0300-\u036f]{2,}/g,"")),lbKey=l=>"lx-lb-"+l;
+const lbMine=()=>{const m=store.get(lbKey(day.l),null);return m&&m.day===day.d?m:null};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),enb64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),utf=s=>new TextEncoder().encode(s);
+let lb=null,lbSign=null,lbMng=false,lbNote="";
+/* seul le premier relais garde les messages ; le second ne fait que les transmettre en direct */
+const lbUp=()=>!!lb&&lb.c.some(c=>c.keep&&c.connected);
+function lbConnect(up,msg){return BROKERS.map(u=>{try{const c=mqtt.connect(u,{clientId:"lx_"+rid(),clean:true,protocolVersion:5,keepalive:30,reconnectPeriod:4000,connectTimeout:10000});c.keep=u==BROKERS[0];c.on("connect",()=>up(c));if(msg)c.on("message",(t,b)=>msg(t,b,c));c.on("error",()=>{});return c}catch(e){return null}}).filter(Boolean)}
+function lbClose(){if(lb){const l=lb;lb=null;for(const c of l.c)try{c.end(!c.connected)}catch(e){}}lbMng=false;lbNote=""}
+const lbMsg=m=>JSON.stringify({n:m.n,k:m.k,a:m.a,l:m.l,at:m.at});
+function lbPut(cs,l,d,m){for(const c of cs)if(c.connected)c.publish(lbTopic(d,l)+lbId(),lbMsg(m),LBO,e=>{if(e||!c.keep)return;const x=store.get(lbKey(l),null);if(x&&x.at===m.at&&!x.ok){x.ok=1;store.set(lbKey(l),x);renderLB()}})}
+function lbOpen(){
+  if(lb||!day||phase!="done"||!window.mqtt)return;
+  const L=lb={d:day.d,l:day.l,rows:new Map(),mk:{n:0,r:0,b:[]},c:[],ready:false,seen:new Set()},T0=lbTopic(L.d,L.l),m=lbMine();
+  if(m)L.rows.set(lbId(),{...m});
+  const old=store.get("lx-lb-mk-"+L.l,null);if(old&&old.d===L.d&&old.o)lbOrder(L,old.o);
+  L.c=lbConnect(c=>{if(lb!==L)return;c.subscribe(T0+"+",()=>setTimeout(()=>{if(lb!==L||!c.keep)return;L.ready=true;const x=lbMine();   // ce que le relais a perdu, on le lui rend
+      if(L.mk.n&&!L.seen.has("_adm")&&c.connected)c.publish(T0+"_adm",JSON.stringify(L.mk),LBO);
+      if(x&&!x.no&&!L.seen.has(lbId()))lbPut([c],L.l,L.d,x);renderLB()},1800))},(t,b,c)=>{
+    if(lb!==L||!t.startsWith(T0))return;const id=t.slice(T0.length);if(c.keep&&b.length)L.seen.add(id);
+    if(!b.length){if(id!="_adm"&&!(id===lbId()&&lbMine())){L.rows.delete(id);renderLB()}return}
+    if(b.length>6000)return;let d;try{d=JSON.parse(b.toString())}catch(e){return}if(!d||typeof d!="object")return;
+    if(id=="_adm")return lbOrder(L,d);
+    if(!/^[a-z0-9]{8,16}$/.test(id)||!Array.isArray(d.l)||!Number.isFinite(d.at)||d.at>Date.now()+6e5||!L.rows.has(id)&&L.rows.size>=500)return;
+    const o=L.rows.get(id);if(o&&o.at>d.at)return;L.rows.set(id,{n:d.n,k:d.k,a:d.a,l:d.l,at:d.at});clearTimeout(L.t);L.t=setTimeout(renderLB,150)});
+  const c=store.get("lx-lb-adm",null);if(typeof c=="string"&&!lbSign)lbUnlock(c,true);
+}
+const lbSay=(L,o)=>utf([L.d,L.l,o.n,o.r,o.b.join(",")].join("|"));
+async function lbOrder(L,o){
+  if(!Number.isFinite(o.n)||!Number.isFinite(o.r)||!Array.isArray(o.b)||typeof o.s!="string"||o.n<=L.mk.n||o.n>Date.now()+6e5)return;
+  try{const k=await crypto.subtle.importKey("raw",unb64(LB.pub),{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
+    if(!await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},k,unb64(o.s),lbSay(L,o)))return}catch(e){return}
+  if(o.n<=L.mk.n)return;L.mk=o;store.set("lx-lb-mk-"+L.l,{d:L.d,o});if(lb!==L)return;
+  const m=lbMine();if(m&&m.at<=o.r){store.set(lbKey(L.l),null);L.rows.delete(lbId())}else if(m&&!m.no&&o.b.includes(lbId())){m.no=1;store.set(lbKey(L.l),m)}
+  renderLB();
+}
+async function lbUnlock(code,quiet){
+  const c=String(code||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  try{
+    const b=await crypto.subtle.importKey("raw",utf(c),"PBKDF2",false,["deriveKey"]),a=await crypto.subtle.deriveKey({name:"PBKDF2",hash:"SHA-256",salt:unb64(LB.salt),iterations:200000},b,{name:"AES-GCM",length:256},false,["decrypt"]);
+    lbSign=await crypto.subtle.importKey("pkcs8",await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(LB.iv)},a,unb64(LB.ct)),{name:"ECDSA",namedCurve:"P-256"},false,["sign"]);
+    store.set("lx-lb-adm",c);if(!quiet){lbMng=true;lbNote=""}
+  }catch(e){if(quiet)store.set("lx-lb-adm",null);else lbNote=tr("Ce code n'est pas le bon.","That code is not right.","Ese código no es correcto.")}
+  renderLB();
+}
+async function lbSend(r,b){                 // ordre signé : tout ce qui date d'avant r est effacé, les joueurs de b sont retirés
+  const L=lb;if(!L||!lbSign)return;
+  if(!lbUp()){lbNote=tr("Pas de réseau : réessaie dans un instant.","No network: try again in a moment.","Sin conexión: inténtalo en un momento.");return renderLB()}
+  const o={n:Math.max(Date.now(),L.mk.n+1),r,b};o.s=enb64(await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},lbSign,lbSay(L,o)));
+  const out=[...L.rows].filter(([id,x])=>x.at<=r||b.includes(id)).map(([id])=>id),T0=lbTopic(L.d,L.l);
+  for(const c of L.c)if(c.connected){c.publish(T0+"_adm",JSON.stringify(o),LBO);for(const id of out)c.publish(T0+id,"",{retain:true,qos:1})}
+  await lbOrder(L,o);for(const id of out)L.rows.delete(id);lbNote=tr("C'est fait.","Done.","Hecho.");renderLB();
+}
+function lbJoin(n){
+  if(!lb||!day||phase!="done")return;n=lbName(n);if(!n){lbNote=tr("Il faut un nom ou un surnom.","You need a name or nickname.","Hace falta un nombre o apodo.");return renderLB()}
+  store.set("lx-lb-name",n);const m={day:day.d,n,k:myCol,a:myLook,l:found.slice(0,200),at:Math.max(Date.now(),lb.mk.r+1)};
+  store.set(lbKey(day.l),m);lb.rows.set(lbId(),{...m});lbNote="";lbPut(lb.c,day.l,day.d,m);renderLB();
+}
+function lbDrop(){if(!lb||!lbUp())return;store.set(lbKey(lb.l),null);lb.rows.delete(lbId());for(const c of lb.c)if(c.connected)c.publish(lbTopic(lb.d,lb.l)+lbId(),"",{retain:true,qos:1});lbNote="";renderLB()}
+/* score ajouté sans réseau : il part dès que le jeu est rouvert avec internet, même depuis l'accueil */
+function lbFlush(){
+  if(lb||!window.mqtt||navigator.onLine===false)return;
+  for(const l of LANGS){const m=store.get(lbKey(l),null);if(!m||m.ok||m.no||m.day!==today())continue;
+    const cs=lbConnect(c=>lbPut([c],l,m.day,m));setTimeout(()=>{for(const c of cs)try{c.end(!c.connected)}catch(e){}},12000)}
+}
+addEventListener("online",()=>setTimeout(lbFlush,1500));
+const lbPts=x=>{if(x.s===undefined&&DICT)x.s=[...new Set(wordList(x.l))].filter(w=>w.length>=game.min&&DICT.has(w)&&findPath(w,true)).reduce((a,w)=>a+pts(w),0);return x.s||0};
+function renderLB(){
+  if(!day||phase!="done"||!lb||!game)return;
+  const L=lb,m=lbMine(),my=lbId(),mk=L.mk,meS=((results()||[]).find(p=>p.me)||{score:0}).score;
+  const all=[...L.rows].filter(([id,x])=>x.at>mk.r&&!mk.b.includes(id)&&lbPts(x)>0).map(([id,x])=>({id,n:lbName(x.n)||T("Joueur"),k:validCol(x.k)?x.k:0,a:validLook(x.a)?x.a:null,s:lbPts(x),at:x.at})).sort((a,b)=>b.s-a.s||a.at-b.at);
+  all.forEach((x,i)=>x.r=i&&all[i-1].s===x.s?all[i-1].r:i+1);
+  const row=x=>`<li class="${x.id===my?"me":""}"><b>${x.r}</b><span class="av">${cubeSvg(x.a,COLORS[x.k])}</span><span class="nn">${esc(x.n)}${x.id===my?` <span class="you">${T("(toi)")}</span>`:""}</span><strong>${x.s}</strong>${lbMng?`<button type="button" class="alt" data-lbx="${x.id}" aria-label="${esc(tr("Retirer ","Remove ","Quitar ")+x.n)}">✕</button>`:""}</li>`;
+  const top=lbMng?all:all.slice(0,20),mine=all.find(x=>x.id===my),up=lbUp();
+  let h=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${tr("Classement du jour","Today's leaderboard","Clasificación del día")}</h2>${lbMng?`<button type="button" class="alt" data-lb="end">${tr("Terminer","Done","Terminar")}</button>`:""}</div>`;
+  h+=all.length?`<ol class="lb">${top.map(row).join("")}${mine&&!top.includes(mine)?`<li class="gap">…</li>${row(mine)}`:""}</ol>`:`<p class="note">${!L.ready?(navigator.onLine===false?tr("Pas de réseau : le classement s'affichera quand tu en auras.","No network: the leaderboard will show once you're online.","Sin conexión: la clasificación aparecerá cuando tengas red."):tr("On cherche les scores…","Looking for scores…","Buscando puntuaciones…")):tr("Personne pour l'instant. La première place est libre !","Nobody yet. First place is free!","Nadie por ahora. ¡El primer puesto está libre!")}</p>`;
+  if(lbMng)h+=`<button type="button" class="wide" data-lb="reset"${all.length?"":" disabled"}>${tr("Effacer tout le classement","Clear the whole leaderboard","Borrar toda la clasificación")}</button>`;
+  else if(m&&m.no)h+=`<p class="note">${tr("Ton score a été retiré du classement.","Your score was removed from the leaderboard.","Tu puntuación se ha quitado de la clasificación.")}</p>`;
+  else if(!m)h+=meS>0?`<button type="button" class="wide" data-lb="join">${tr(`Ajouter mon score (${meS} pts)`,`Add my score (${meS} pts)`,`Añadir mi puntuación (${meS} pts)`)}</button>`:"";
+  else if(!m.ok)h+=`<p class="note">${up?tr("Envoi de ton score…","Sending your score…","Enviando tu puntuación…"):tr("Ton score partira dès que tu auras du réseau.","Your score will be sent once you're online.","Tu puntuación se enviará cuando tengas conexión.")}</p>`;
+  if(lbNote)h+=`<p class="note" role="status">${esc(lbNote)}</p>`;
+  if(!lbMng)h+=`<div class="row lbf">${m&&m.ok&&!m.no?`<button type="button" class="alt" data-lb="drop">${tr("Retirer mon score","Remove my score","Quitar mi puntuación")}</button>`:"<span></span>"}<button type="button" class="lw" data-lb="mng">${tr("Gérer","Manage","Gestionar")}</button></div>`;
+  const e=$("lbp");if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}
+}
+function lbAsk(t,p,inp,btn,act,max){
+  $("ldt").textContent=t;$("ldp").textContent=p;
+  $("ldb").innerHTML=(inp===null?"":`<input id="ldn" maxlength="${max}" value="${esc(inp)}" aria-label="${esc(t)}" autocomplete="off" autocapitalize="${act=="lba"?"characters":"words"}">`)+`<button type="button" data-l="${act}">${btn}</button><button type="button" data-l="no" class="alt">${tr("Annuler","Cancel","Cancelar")}</button>`;
+  $("ld").dataset.next="";if(!$("ld").open)$("ld").showModal();
+}
+$("lbp").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||!lb)return;const x=b.dataset.lbx,a=b.dataset.lb;
+  if(x){const r=lb.rows.get(x);return lbAsk(tr("Retirer ce score ?","Remove this score?","¿Quitar esta puntuación?"),r?lbName(r.n):"",null,tr("Retirer","Remove","Quitar"),"lbx:"+x)}
+  if(a=="join")lbAsk(tr("Ton nom dans le classement","Your name on the leaderboard","Tu nombre en la clasificación"),tr("Toute personne qui a le lien du jeu pourra le voir. Mets plutôt un surnom que ton nom complet.","Anyone with the game link can see it. Use a nickname rather than your full name.","Cualquiera con el enlace del juego podrá verlo. Mejor un apodo que tu nombre completo."),store.get("lx-lb-name","")||cleanName(nm.value),tr("Ajouter mon score","Add my score","Añadir mi puntuación"),"lbj",20);
+  else if(a=="drop")lbDrop();
+  else if(a=="end"){lbMng=false;lbNote="";renderLB()}
+  else if(a=="mng"){lbNote="";if(lbSign){lbMng=true;renderLB()}else lbAsk(tr("Gérer le classement","Manage the leaderboard","Gestionar la clasificación"),tr("Réservé à la personne qui s'occupe du jeu. Tape le code de gestion.","For the person who runs the game. Enter the management code.","Reservado a quien gestiona el juego. Escribe el código de gestión."),"",tr("Valider","Confirm","Confirmar"),"lba",24)}
+  else if(a=="reset")lbAsk(tr("Effacer tout le classement ?","Clear the whole leaderboard?","¿Borrar toda la clasificación?"),tr("Tous les scores d'aujourd'hui seront effacés, chez tout le monde. On ne peut pas les récupérer.","All of today's scores will be erased for everyone. They can't be recovered.","Se borrarán todas las puntuaciones de hoy, para todos. No se pueden recuperar."),null,tr("Tout effacer","Clear all","Borrar todo"),"lbr");
+});
 
 function savedHost(k="lx-host"){
   const r=store.get(k,null);
@@ -2394,6 +2499,7 @@ function renderPlayers(){
   setView();renderBoard();renderMatch();showBestOnCover();
   const r=rvOn()?null:results(),totals=Object.fromEntries(Object.entries(boardView().b).map(([n,e])=>[n,e.t]));
   if(!game)renderCover();
+  if(day&&phase=="done"){lbOpen();renderLB()}
   if(!$("tabP").hidden)renderVoices();
   if(r){
     celebrate();const pod=podiumHTML(),end=isFinal();$("pt").textContent=pod?tr("Score de la partie","Game score","Puntuación de la partida"):T("Résultats de la manche");
@@ -2703,6 +2809,7 @@ $("tu").addEventListener("close",()=>{clearInterval(tuT);store.set("lx-tuto",1)}
 for(const b of document.querySelectorAll("[data-tuto]"))b.addEventListener("click",openTuto);
 
 drawGrid();applyUI();setInterval(tick,250);
+setTimeout(lbFlush,4000);
 newbie=!store.get("lx-tuto",0)&&!store.get("lx-name","")&&!savedHost();
 /* page rechargée ou rouverte par l'hôte : on reprend le salon tout seul */
 const h=norm(location.hash).slice(0,6),hs=savedHost();let mineTab=null;try{mineTab=sessionStorage.getItem("lx-hosting")}catch(e){}
