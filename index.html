@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="lettrix-version" content="2026-12-29-2">
+<meta name="lettrix-version" content="2026-12-29-3">
 <title>Lettrix entre amis</title>
 <link rel="icon" href="icone-32.png?2" sizes="32x32" type="image/png">
 <link rel="icon" href="icone.svg?2" type="image/svg+xml">
@@ -48,7 +48,8 @@ html[lang=es] .wd:empty::before{content:"Desliza sobre las letras"}
 #ui{margin-left:auto;background:var(--card);flex:none;font-family:var(--fun);width:auto;min-height:42px;padding:0 4px 0 10px}
 .wd.good{color:var(--ok);animation:pop .25s}.wd.bad{color:#ff8f78;animation:shake .3s}
 .say .msg{text-align:center;margin:0 0 8px;height:24px;line-height:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#rh{width:100%;margin-bottom:8px}
+#rh{width:100%;margin-bottom:8px}#mks{width:100%;margin-top:10px}#mks small{display:block;font:400 13px/1.3 Rubik,system-ui,sans-serif;opacity:.8}
+body.solo :is(.cdb,#cp,#sah){display:none}
 .wd.again{color:#7fd0ff;animation:nod .35s}
 .chip.again{animation:ring 1s;background:#7fd0ff;color:#140c30}
 @keyframes nod{0%,100%{transform:translateY(0)}35%{transform:translateY(5px)}70%{transform:translateY(-2px)}}
@@ -114,7 +115,7 @@ dialog.flat{position:fixed;inset:0;margin:auto;height:fit-content;z-index:50}
 .cnt{font-size:15px;font-weight:500;color:var(--mute);margin-top:-4px}
 .you{font-size:12px;color:var(--mute);font-weight:400}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
-.mgt{margin:0 0 12px}.mg{position:sticky;top:6px;z-index:5;display:flex;gap:12px;align-items:center;margin:0 0 12px;padding:10px;border-radius:14px;background:var(--card);box-shadow:0 0 0 2px var(--edge,var(--line)),0 6px 0 rgba(18,8,51,.25)}
+.mgt{margin:0 0 12px}.mg{position:sticky;top:6px;z-index:1;display:flex;gap:12px;align-items:center;margin:0 0 12px;padding:10px;border-radius:14px;background:var(--card);box-shadow:0 0 0 2px var(--edge,var(--line)),0 6px 0 rgba(18,8,51,.25)}
 .mg svg{flex:none;width:min(52%,230px);display:block}.mg text{font:800 30px var(--fun);text-anchor:middle;fill:var(--cubeInk)}.mg .e{fill:var(--cube2)}.mg .c{fill:var(--cube)}.mg .on .c{fill:var(--acc)}.mg .on .e{fill:#a82a22}.mg text.on{fill:#fff}.mg text.k{font:700 20px Rubik,system-ui,sans-serif;fill:#fff}.mg path{fill:none;stroke:#9c231b;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
 .mgi{flex:1;min-width:0;display:grid;gap:7px;justify-items:start}.mgi b{font:400 21px/1.1 var(--fun);overflow-wrap:anywhere}.mgi .note{margin:0}.mgi button{padding:7px 12px;font-size:14px;min-height:40px}
 .mh{margin:14px 0 6px;font-size:15px}.mh small{margin-left:6px;font-weight:500;opacity:.7}.mb{width:100%;margin-top:12px}
@@ -573,7 +574,7 @@ html.paper .cell[class]{box-shadow:0 3px 0 var(--e,var(--cube2)),2px 5px 5px rgb
     </div>
     <div id="tabJ" role="tabpanel" aria-labelledby="tbJ">
     <div class="panel">
-      <h2>Salon</h2>
+      <h2 id="sah">Salon</h2>
       <div class="row"><input id="nm" placeholder="Ton prénom" aria-label="Ton prénom" maxlength="20" style="flex:1 1 160px"></div>
       <div id="out">
         <div id="sr" hidden><div><div class="you" id="srt"></div><div class="big" id="src"></div></div><button id="srx" type="button" class="alt"></button></div>
@@ -583,11 +584,12 @@ html.paper .cell[class]{box-shadow:0 3px 0 var(--e,var(--cube2)),2px 5px 5px rgb
           <input id="code" placeholder="CODE" aria-label="Code du salon" maxlength="6">
           <button id="jn" type="button" class="alt">Rejoindre</button>
         </div>
+        <button id="mks" type="button" class="alt"></button>
         <div class="row" style="row-gap:0"><button type="button" class="alt hw" data-tuto>Comment jouer ?</button><button id="ins" type="button" class="alt hw" hidden></button></div>
       </div>
       <div id="in" hidden>
         <div class="row" style="margin-top:12px;justify-content:space-between">
-          <div><div class="you">Code du salon</div><div class="big" id="cd"></div></div>
+          <div class="cdb"><div class="you">Code du salon</div><div class="big" id="cd"></div></div>
           <div class="row"><button id="cp" type="button" class="alt">Copier le lien</button><button id="qt" type="button" class="alt">Quitter</button></div>
         </div>
         <button id="opb" type="button" class="alt" aria-expanded="false" aria-controls="flds" hidden></button>
@@ -713,7 +715,7 @@ const EN={
 "3 lettres : 2 pts":"3 letters: 2 pts","4 : 4 pts":"4: 4 pts","5 : 6 pts":"5: 6 pts","6 : 8 pts":"6: 8 pts","7 : 10 pts":"7: 10 pts","8+ : 14 pts":"8+: 14 pts","Trouvé à plusieurs : moitié":"Found by several: half",
 "Partager les scores":"Share the scores","Récapitulatif des scores en image":"Picture of the scores","Partager l'image":"Share picture","Télécharger l'image":"Download picture","Copier le texte":"Copy text","Fermer":"Close","Voir le texte du récap":"Show the recap text",
 "Rouge":"Red","Vert":"Green","Bleu":"Blue","Jaune":"Yellow","Violet":"Purple","Rose":"Pink","Turquoise":"Turquoise","Citron":"Lime","Crépuscule":"Twilight","Forêt":"Forest","Volcan":"Volcano","Lagon":"Lagoon","Minuit":"Midnight",
-"Joueur":"Player","Un joueur":"A player","Joueurs":"Players","Hors salon":"Not in a room","Module de connexion non chargé":"Connection module not loaded","Impossible de charger le module de connexion. Vérifie ta connexion internet puis recharge la page.":"Could not load the connection module. Check your internet connection, then reload the page.",
+"Joueur":"Player","Un joueur":"A player","Joueurs":"Players","En solo":"Solo","Hors salon":"Not in a room","Module de connexion non chargé":"Connection module not loaded","Impossible de charger le module de connexion. Vérifie ta connexion internet puis recharge la page.":"Could not load the connection module. Check your internet connection, then reload the page.",
 "Reconnexion au relais…":"Reconnecting…","Relais injoignable, nouvelle tentative…":"Relay unreachable, trying again…","Ouverture du salon…":"Opening the room…","Salon ouvert":"Room open","Hors ligne : mode solo":"Offline: solo mode",
 "Entre le code du salon (5 caractères).":"Enter the room code (5 characters).","Connexion au relais…":"Connecting…","Recherche du salon…":"Looking for the room…","Connecté":"Connected","Salon introuvable":"Room not found",
 "Aucun salon ouvert avec ce code. Vérifie le code, ou demande à l'hôte de garder sa page ouverte.":"No open room with this code. Check the code, or ask the host to keep their page open.","On attend le retour de l'hôte…":"Waiting for the host to come back…","Te revoilà ! Ton salon et les scores sont là.":"Welcome back! Your room and the scores are here.","Ton salon continue dans un autre onglet.":"Your room is now running in another tab.",
@@ -764,7 +766,7 @@ const ES={
 "3 lettres : 2 pts":"3 letras: 2 pts","4 : 4 pts":"4: 4 pts","5 : 6 pts":"5: 6 pts","6 : 8 pts":"6: 8 pts","7 : 10 pts":"7: 10 pts","8+ : 14 pts":"8+: 14 pts","Trouvé à plusieurs : moitié":"Encontrada por varios: la mitad",
 "Partager les scores":"Compartir los puntos","Récapitulatif des scores en image":"Imagen con el resumen de los puntos","Partager l'image":"Compartir la imagen","Télécharger l'image":"Descargar la imagen","Copier le texte":"Copiar el texto","Fermer":"Cerrar","Voir le texte du récap":"Ver el texto del resumen",
 "Rouge":"Rojo","Vert":"Verde","Bleu":"Azul","Jaune":"Amarillo","Violet":"Violeta","Rose":"Rosa","Turquoise":"Turquesa","Citron":"Lima","Crépuscule":"Crepúsculo","Forêt":"Bosque","Volcan":"Volcán","Lagon":"Laguna","Minuit":"Medianoche",
-"Joueur":"Jugador","Un joueur":"Un jugador","Joueurs":"Jugadores","Hors salon":"Fuera de sala","Module de connexion non chargé":"Módulo de conexión no cargado","Impossible de charger le module de connexion. Vérifie ta connexion internet puis recharge la page.":"No se pudo cargar el módulo de conexión. Comprueba tu conexión a internet y recarga la página.",
+"Joueur":"Jugador","Un joueur":"Un jugador","Joueurs":"Jugadores","En solo":"En solitario","Hors salon":"Fuera de sala","Module de connexion non chargé":"Módulo de conexión no cargado","Impossible de charger le module de connexion. Vérifie ta connexion internet puis recharge la page.":"No se pudo cargar el módulo de conexión. Comprueba tu conexión a internet y recarga la página.",
 "Reconnexion au relais…":"Reconectando…","Relais injoignable, nouvelle tentative…":"Sin conexión, nuevo intento…","Ouverture du salon…":"Abriendo la sala…","Salon ouvert":"Sala abierta","Hors ligne : mode solo":"Sin conexión: modo solitario",
 "Entre le code du salon (5 caractères).":"Escribe el código de la sala (5 caracteres).","Connexion au relais…":"Conectando…","Recherche du salon…":"Buscando la sala…","Connecté":"Conectado","Salon introuvable":"Sala no encontrada",
 "Aucun salon ouvert avec ce code. Vérifie le code, ou demande à l'hôte de garder sa page ouverte.":"No hay ninguna sala abierta con este código. Compruébalo, o pide al anfitrión que deje su página abierta.","On attend le retour de l'hôte…":"Esperando al anfitrión…","Te revoilà ! Ton salon et les scores sont là.":"¡Hola de nuevo! Tu sala y los puntos siguen aquí.","Ton salon continue dans un autre onglet.":"Tu sala sigue en otra pestaña.",
@@ -1213,7 +1215,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(rehang);rehang
    Chaque message porte un numéro q qui ne fait que monter : le double (ou un message en retard) est ignoré */
 const BROKERS=["wss://broker.hivemq.com:8884/mqtt","wss://broker.emqx.io:8084/mqtt"],TOPIC="lettrix-jeu-v9/";   // v3 : depuis l'espagnol, une ancienne page ne peut pas entrer dans un nouveau salon
 let lastSent=0,lastQ=0;const ups=new Map(),nextQ=()=>lastSent=Math.max(Date.now(),lastSent+1);
-let cli=null,isHost=false,myId=null,roomCode="",timers=[],seen=new Map(),lastState=0,gotState=false,lastIn=0,newbie=false;
+let cli=null,isHost=false,myId=null,roomCode="",solo=false,timers=[],seen=new Map(),lastState=0,gotState=false,lastIn=0,newbie=false;
 /* état partagé (tenu par l'hôte) ; b = tableau des scores, bk = dernière manche comptée, m = partie {n: manches prévues (0 = libre), k: manche en cours} */
 let S={g:null,p:{},b:{},bk:0,m:null,c:null};   // c = réglages choisis par l'hôte
 const lang2=l=>LANGS.includes(l)?l:"fr";
@@ -1261,13 +1263,13 @@ function setProfile(p,d,pid){
 
 let lastStatus="Hors salon";
 function setStatus(t,k){const s=$("st");lastStatus=t;s.className="status"+(k?" "+k:"");s.querySelector("span").textContent=T(t)}
-function renderHint(){$("hint").textContent=T(!roomCode||$("in").hidden?"Une personne crée le salon et envoie le lien (ou le code) aux autres. Aucun compte nécessaire.":isHost?"Tu es l'hôte : toi seul(e) choisis les réglages et lances les manches. Envoie le lien à tes amis. Si ta page se ferme, rouvre le jeu sur cet appareil pour retrouver ton salon.":"Tu as rejoint le salon. L'hôte choisit les réglages et lance quand tout le monde est prêt.")}
+function renderHint(){$("hint").textContent=solo?tr("Tu joues en solo. Choisis tes réglages entre deux parties. Si la page se ferme, tu pourras reprendre ici.","You are playing solo. Change the settings between games. If the page closes, you can pick up here.","Juegas en solitario. Cambia los ajustes entre partidas. Si se cierra la página, podrás seguir aquí."):T(!roomCode||$("in").hidden?"Une personne crée le salon et envoie le lien (ou le code) aux autres. Aucun compte nécessaire.":isHost?"Tu es l'hôte : toi seul(e) choisis les réglages et lances les manches. Envoie le lien à tes amis. Si ta page se ferme, rouvre le jeu sur cet appareil pour retrouver ton salon.":"Tu as rejoint le salon. L'hôte choisit les réglages et lance quand tout le monde est prêt.")}
 function newCode(){const A="ABCDEFGHJKLMNPQRSTUVWXYZ";let c="";for(let i=0;i<5;i++)c+=A[Math.floor(Math.random()*A.length)];return c}
 const rid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 function enterRoom(code){
   roomCode=code;$("cd").textContent=code;$("out").hidden=true;$("in").hidden=false;
   $("go").disabled=phase=="play"||phase=="count";
-  setHash(code);renderHint();renderSeek();awake();
+  setHash(solo?"":code);renderHint();renderSeek();awake();
 }
 function setHash(code){try{history.replaceState(null,"",code?"#"+code:location.pathname+location.search)}catch(e){if(code)location.hash=code}}
 /* écran du téléphone gardé allumé tant qu'on est dans un salon : un écran qui s'éteint coupe la connexion */
@@ -1298,7 +1300,7 @@ function leaveRoom(keep){
   for(const t of timers)clearInterval(t),clearTimeout(t);timers=[];
   if(!keep){try{cli&&cli.end()}catch(e){}cli=null}
   try{wake&&wake.release()}catch(e){}if($("ld").open)$("ld").close();
-  isHost=false;myId=null;roomCode="";S={g:null,p:{},b:{},bk:0,m:null,c:null};seen.clear();ups.clear();lastQ=0;gotState=false;
+  isHost=false;myId=null;roomCode="";solo=false;S={g:null,p:{},b:{},bk:0,m:null,c:null};seen.clear();ups.clear();lastQ=0;gotState=false;
   try{sessionStorage.removeItem("lx-hosting")}catch(e){}
   // la manche du salon quitté ne doit pas déborder sur le suivant
   dropGame();
@@ -1317,7 +1319,7 @@ function moved(d,from){
 /* départ voulu : on prévient les autres au lieu de disparaître */
 function quitRoom(){
   if(isHost){
-    const r=store.get("lx-host",null);if(r&&r.own===OWN)store.set("lx-host",null);   // rien à reprendre
+    const r=store.get(HK(),null);if(r&&r.own===OWN)store.set(HK(),null);   // rien à reprendre
     if(cli)cli.publish(TOPIC+roomCode+"/down",moveMsg(null),{retain:true});
   }else send({t:"bye"});
   leaveRoom();say("");renderResume();checkVersion();
@@ -1327,16 +1329,16 @@ const inParty=()=>!!roomCode&&(phase=="play"||phase=="count"||!!(S.m&&S.m.n>0&&S
 function openLeave(next){
   if(!roomCode)return;
   const b=(a,t,s,c)=>`<button type="button" data-l="${a}"${c?` class="${c}"`:""}>${t}${s?`<small>${s}</small>`:""}</button>`,x=modeNow(),l=[];
-  const stay=tr("Tout le monde reste dans le salon.","Everyone stays in the room.","Todos se quedan en la sala.");
-  if(next)l.push(b("next",tr(`Rejoindre le salon ${next}`,`Join room ${next}`,`Entrar en la sala ${next}`),isHost?tr("Ton salon sera fermé.","Your room will close.","Tu sala se cerrará."):""));
+  const stay=solo?"":tr("Tout le monde reste dans le salon.","Everyone stays in the room.","Todos se quedan en la sala.");
+  if(next)l.push(b("next",tr(`Rejoindre le salon ${next}`,`Join room ${next}`,`Entrar en la sala ${next}`),solo?tr("Ta partie en solo s'arrêtera.","Your solo game will stop.","Tu partida en solitario se detendrá."):isHost?tr("Ton salon sera fermé.","Your room will close.","Tu sala se cerrará."):""));
   else{
     if(isHost&&inParty())l.push(b("mode",x?tr("Recommencer en mode normal","Restart in normal mode","Reiniciar en modo normal"):tr("Recommencer en mode Chaos","Restart in Chaos mode","Reiniciar en modo Caos"),stay),
       b("stop",tr("Recommencer dans le même mode","Restart in the same mode","Reiniciar en el mismo modo"),stay));
-    l.push(b("quit",isHost?tr("Fermer le salon","Close the room","Cerrar la sala"):tr("Quitter le salon","Leave the room","Salir de la sala"),isHost?tr("Tout le monde sort.","Everyone leaves.","Todos salen."):tr("Tu pourras revenir avec le même lien.","You can come back with the same link.","Podrás volver con el mismo enlace."),"alt"));
+    l.push(solo?b("quit",tr("Arrêter le solo","Stop playing solo","Dejar de jugar en solitario"),"","alt"):b("quit",isHost?tr("Fermer le salon","Close the room","Cerrar la sala"):tr("Quitter le salon","Leave the room","Salir de la sala"),isHost?tr("Tout le monde sort.","Everyone leaves.","Todos salen."):tr("Tu pourras revenir avec le même lien.","You can come back with the same link.","Podrás volver con el mismo enlace."),"alt"));
   }
   l.push(b("no",tr("Annuler","Cancel","Cancelar"),"","alt"));
-  $("ldt").textContent=next?tr("Changer de salon ?","Switch rooms?","¿Cambiar de sala?"):isHost?tr("Que veux-tu faire ?","What do you want to do?","¿Qué quieres hacer?"):tr("Quitter le salon ?","Leave the room?","¿Salir de la sala?");
-  $("ldp").textContent=next?tr(`Tu es dans le salon ${roomCode}.`,`You are in room ${roomCode}.`,`Estás en la sala ${roomCode}.`):isHost&&inParty()?tr("Recommencer arrête la partie en cours.","Restarting stops the current game.","Reiniciar detiene la partida actual."):"";
+  $("ldt").textContent=next&&solo?tr("Rejoindre ce salon ?","Join this room?","¿Entrar en esta sala?"):next?tr("Changer de salon ?","Switch rooms?","¿Cambiar de sala?"):isHost?tr("Que veux-tu faire ?","What do you want to do?","¿Qué quieres hacer?"):tr("Quitter le salon ?","Leave the room?","¿Salir de la sala?");
+  $("ldp").textContent=next&&solo?"":next?tr(`Tu es dans le salon ${roomCode}.`,`You are in room ${roomCode}.`,`Estás en la sala ${roomCode}.`):isHost&&inParty()?tr("Recommencer arrête la partie en cours.","Restarting stops the current game.","Reiniciar detiene la partida actual."):"";
   $("ldb").innerHTML=l.join("");$("ld").dataset.next=next||"";if(!$("ld").open)$("ld").showModal();
 }
 $("ld").addEventListener("click",e=>{
@@ -1381,41 +1383,48 @@ function pub(sub,obj){if(cli&&cli.connected)try{cli.publish(TOPIC+roomCode+"/"+s
 /* retour de l'hôte : l'état du salon est gardé dans son navigateur à chaque envoi (3 h au plus).
    own = l'onglet qui tient le salon ; s'il est repris ailleurs, l'ancien onglet lâche la main */
 const OWN=rid(),HOST_KEEP=3*3600*1000;
-function savedHost(){
-  const r=store.get("lx-host",null);
+/* partie en solo : même moteur que l'hôte, sans relais, et gardée à part pour ne pas écraser un vrai salon */
+const SOLO="SOLO",HK=()=>solo?"lx-solo":"lx-host";
+function savedHost(k="lx-host"){
+  const r=store.get(k,null);
   if(!r||typeof r!="object"||typeof r.code!="string"||!/^[A-Z]{4,6}$/.test(r.code)||!r.S||typeof r.S!="object"||!r.S.p||typeof r.S.p!="object"||!r.S.p.host)return null;
   const age=Date.now()-r.at;return age<HOST_KEEP?{...r,alive:!r.gone&&age<8000}:null;
 }
 function saveHost(gone){          // faux si un autre onglet a repris ce salon
-  const r=store.get("lx-host",null);
+  const r=store.get(HK(),null);
   if(r&&r.own!==OWN&&hosting)return false;   // repris, ou remplacé par un salon plus récent, dans un autre onglet
-  store.set("lx-host",{code:roomCode,S,q:lastSent,own:OWN,at:Date.now(),gone:!!gone});hosting=true;return true;
+  store.set(HK(),{code:roomCode,S,q:lastSent,own:OWN,at:Date.now(),gone:!!gone});hosting=true;return true;
 }
 let hosting=false;
 const foundKey=()=>isHost?"lx-found-host":"lx-found";   // hôte et invité dans le même navigateur : listes séparées
-function resumeRoom(){
-  const r=savedHost();if(!r)return false;
-  leaveRoom();lastSent=Math.max(lastSent,+r.q||0);
+function resumeRoom(k){
+  const r=savedHost(k);if(!r)return false;
+  leaveRoom();solo=k=="lx-solo";lastSent=Math.max(lastSent,+r.q||0);
   S={g:validGame(r.S.g)?r.S.g:null,p:r.S.p,b:r.S.b&&typeof r.S.b=="object"?r.S.b:{},bk:Number.isFinite(r.S.bk)?r.S.bk:0,m:validMatch(r.S.m)?r.S.m:null,c:validCfg(r.S.c)?r.S.c:readCfg(),a:r.S.a||null};
   mode=S.c.x?1:0;if(S.c.pw)powers=cleanPw(S.c.pw);
   const c=S.c;$("du").value=c.dur;$("mi").value=c.min;$("rd").value=c.rounds;$("lg").value=lang2(c.lang);$("gq").value=gridQ(c.q);
   born.clear();heard.clear();calm=Date.now()+9000;
   for(const k of Object.keys(S.p))if(k!="host"){seen.set(k,Date.now());heard.set(k,Date.now())}   // les amis ont 15 s pour se manifester
   if(!nm.value)nm.value=cleanName(S.p.host.n);
-  openRoom(r.code);say("Te revoilà ! Ton salon et les scores sont là.","good");return true;
+  openRoom(r.code);say(solo?tr("Te revoilà ! Ta partie est là.","Welcome back! Your game is here.","¡Aquí estás de nuevo! Tu partida sigue aquí."):"Te revoilà ! Ton salon et les scores sont là.","good");return true;
 }
-function renderResume(){const r=roomCode?null:savedHost(),b=$("rh");b.hidden=!r||r.alive;if(!b.hidden)b.textContent=tr("Reprendre mon salon ","Back to my room ")+r.code}
+const soloLeft=()=>{const r=savedHost("lx-solo");return !!r&&!r.alive&&!!(r.S.m&&r.S.m.n>0&&r.S.m.k<r.S.m.n||r.S.g&&Date.now()<r.S.g.start+r.S.g.dur*1000)};
+let kept=false;
+function renderSolo(){const h=(soloLeft()?tr("Reprendre ma partie en solo","Resume my solo game","Seguir mi partida en solitario"):tr("Jouer en solo","Play solo","Jugar en solitario"))+(kept?`<small>${tr("Marche aussi sans réseau","Works offline too","También funciona sin conexión")}</small>`:""),b=$("mks");if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}}
+$("mks").addEventListener("click",()=>{if(roomCode)return;if(soloLeft()&&resumeRoom("lx-solo"))return;createRoom(true);$("go").click()});
+function renderResume(){renderSolo();const r=roomCode?null:savedHost(),b=$("rh");b.hidden=!r||r.alive;if(!b.hidden)b.textContent=tr("Reprendre mon salon ","Back to my room ")+r.code}
 $("rh").addEventListener("click",()=>{if(!resumeRoom())renderResume()});
 addEventListener("pagehide",()=>{if(isHost&&roomCode)saveHost(true)});
 setInterval(renderResume,2000);
 
-addEventListener("storage",e=>{if(e.key=="lx-host"&&e.newValue&&isHost&&roomCode&&hosting)broadcast()});   // un seul salon ouvert à la fois par navigateur
-function createRoom(){
+addEventListener("storage",e=>{if(e.key==HK()&&e.newValue&&isHost&&roomCode&&hosting)broadcast()});   // un seul salon ouvert à la fois par navigateur
+function createRoom(alone){
   if(roomCode&&!isHost)send({t:"bye"});
-  leaveRoom();S={g:null,p:{host:{...profile(),w:null}},b:{},bk:0,m:null,c:readCfg()};openRoom(newCode());
+  leaveRoom();solo=!!alone;S={g:null,p:{host:{...profile(),w:null}},b:{},bk:0,m:null,c:readCfg()};openRoom(solo?SOLO:newCode());
 }
 function openRoom(code){
   isHost=true;myId="host";hosting=false;enterRoom(code);try{sessionStorage.setItem("lx-hosting",code)}catch(e){}
+  if(solo){broadcast();return setStatus("En solo","live")}
   const last=store.get("lx-last",null),old=last&&CODE.test(last.code)&&last.code!==code&&Date.now()-last.at<HOST_KEEP?last.code:null;
   store.set("lx-last",{code,at:Date.now()});
   broadcast();setStatus("Ouverture du salon…");
@@ -1681,7 +1690,7 @@ document.addEventListener("keydown",e=>{
 });
 
 function broadcast(){
-  if(!saveHost()){const same=(store.get("lx-host",null)||{}).code===roomCode;leaveRoom();
+  if(!saveHost()){const same=(store.get(HK(),null)||{}).code===roomCode;leaveRoom();
     say(same?"Ton salon continue dans un autre onglet.":tr("Tu as ouvert un nouveau salon dans un autre onglet : celui-ci est fermé.","You opened a new room in another tab: this one is closed.","Abriste una sala nueva en otra pestaña: esta está cerrada."));return}
   const now=Date.now(),msg={t:"s",s:S,now};
   pub("down",msg);
@@ -2159,7 +2168,7 @@ function applyUI(){
 }
 $("ui").addEventListener("change",()=>{UI=$("ui").value;store.set("lx-ui",UI);applyUI()});
 /* l'état de l'écran, utilisé par la mise en page */
-function setView(){const c=document.body.classList;c.toggle("room",!!roomCode&&!$("in").hidden);c.toggle("live",phase=="play"||phase=="count");c.toggle("done",phase=="done");c.toggle("reveal",rvOn())}
+function setView(){const c=document.body.classList;c.toggle("solo",solo);c.toggle("room",!!roomCode&&!$("in").hidden);c.toggle("live",phase=="play"||phase=="count");c.toggle("done",phase=="done");c.toggle("reveal",rvOn())}
 
 /* joueurs et résultats */
 function peerList(){
@@ -2349,7 +2358,7 @@ function renderPlayers(){
     $("pt").textContent=T("Joueurs");
     const ps=peerList();
     setPl(ps.map(p=>`<div class="pl">${badge(p.pid)}<strong>${esc(p.name)}${p.me?` <span class="you">${T("(toi)")}</span>`:""}${p.pid=="host"?` <span class="you">${T("hôte")}</span>`:""}<span class="ttl">${esc(titleOf(p.pid))}</span></strong><span class="you">${phase=="play"&&game&&game.x?"":phase=="play"?`${p.c||0} ${tr("mot"+s_(p.c),"word"+(p.c==1?"":"s"))}`:totals[p.name]?totals[p.name]+" pts":""}</span></div>`).join("")
-      +(!roomCode?`<p class="note">${T("Crée ou rejoins un salon pour jouer.")}</p>`:ps.length<2?`<p class="note">${T("Personne d'autre pour l'instant. Envoie le lien à tes amis.")}</p>`:""));
+      +(!roomCode?`<p class="note">${T("Crée ou rejoins un salon pour jouer.")}</p>`:ps.length<2&&!solo?`<p class="note">${T("Personne d'autre pour l'instant. Envoie le lien à tes amis.")}</p>`:""));
   }
 }
 $("pl").addEventListener("click",e=>{if(game&&e.target.closest("#mob")){const y=scrollY,h=document.documentElement;h.style.overflowAnchor="none";setTimeout(()=>h.style.overflowAnchor="",400);missOpen=missOpen==game.id?null:game.id;renderPlayers();const m=$("mob");if(m){m.focus({preventScroll:true});if(missOpen==null)m.scrollIntoView({block:"center"});else scrollTo(0,y)}return}const b=e.target.closest("button[data-w]");if(game&&e.target.closest("#mgt")){keepY(()=>{mgOpen=!mgOpen;renderPlayers()});$("mgt")?.focus({preventScroll:true});return}if(game&&mgW&&e.target.closest("#mgd")){openWord(mgW.w);return}if(!b||!game)return;if(mgOpen&&$("mgt")){const k=[...$("pl").querySelectorAll("button[data-w]")].indexOf(b);keepY(()=>{mgW={id:game.id,w:b.dataset.w};renderPlayers()});$("pl").querySelectorAll("button[data-w]")[k]?.focus({preventScroll:true});return}openWord(b.dataset.w)});
@@ -2582,10 +2591,19 @@ function ensureDict(l){
 function useDict(l){dictLang=l;DICT=DICTS[l]||null;ensureDict(l)}
 function dictReady(){
   if(!DICTS[dictLang]){DICT=false;say("Dictionnaire indisponible : les mots ne seront pas vérifiés.","bad");return}
-  DICT=DICTS[dictLang];solved.clear();if(!game||game.lang!=dictLang)return;
+  DICT=DICTS[dictLang];setTimeout(keepOffline,3000);solved.clear();if(!game||game.lang!=dictLang)return;
   const bad=found.filter(w=>!DICT.has(w));
   if(bad.length){found=found.filter(w=>DICT.has(w));saveFound();renderMine();say(tr("Retirés (hors dictionnaire) : ","Removed (not in the dictionary): ")+bad.join(", "),"bad")}
   renderPlayers();showBestOnCover();
+}
+/* sans réseau : sw.js garde une copie du jeu ; on lui donne la liste de ce que la page a chargé (mots, polices…) */
+function keepOffline(){
+  if(!("serviceWorker" in navigator)||!DICT)return;
+  navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage({keep:performance.getEntriesByType("resource").map(x=>x.name).concat(document.querySelector('link[rel=stylesheet]').href,[...document.scripts].map(s=>s.src).filter(Boolean))}));
+}
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&"kept" in e.data){kept=!!e.data.kept;renderSolo()}});
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 $("lg").value=lang2(store.get("lx-words",UI));useDict($("lg").value);
 
@@ -2638,7 +2656,8 @@ newbie=!store.get("lx-tuto",0)&&!store.get("lx-name","")&&!savedHost();
 const h=norm(location.hash).slice(0,6),hs=savedHost();let mineTab=null;try{mineTab=sessionStorage.getItem("lx-hosting")}catch(e){}
 renderResume();
 if(newbie&&!h){newbie=false;openTuto()}      // avec un lien d'invitation, le tutoriel attend qu'on soit dans le salon
-if(hs&&(mineTab===hs.code&&(!h||h===hs.code)||(h===hs.code&&!hs.alive)))resumeRoom();
+if(!h&&mineTab===SOLO&&resumeRoom("lx-solo"));
+else if(hs&&(mineTab===hs.code&&(!h||h===hs.code)||(h===hs.code&&!hs.alive)))resumeRoom();
 else if(h&&hs&&h===hs.code){$("code").value=h;say("Ton salon continue dans un autre onglet.")}
 else if(h)linkIn(h);
 }
